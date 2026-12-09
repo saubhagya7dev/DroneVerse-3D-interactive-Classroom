@@ -28,29 +28,16 @@ function buildShowroom() {
     context.stroke();
   }
 
-  function clippedCard(context, x, y, width, height, fill) {
-    context.beginPath();
-    context.moveTo(x + 10, y);
-    context.lineTo(x + width, y);
-    context.lineTo(x + width, y + height - 10);
-    context.lineTo(x + width - 10, y + height);
-    context.lineTo(x, y + height);
-    context.lineTo(x, y + 10);
-    context.closePath();
-    context.fillStyle = fill;
-    context.fill();
-  }
-
   const floor = cv(1600, 1200);
   const floorInk = floor.getContext("2d");
   const floorGradient = floorInk.createRadialGradient(710, 565, 100, 760, 590, 965);
-  floorGradient.addColorStop(0, "#282d32");
-  floorGradient.addColorStop(0.58, "#1e2328");
+  floorGradient.addColorStop(0, "#303940");
+  floorGradient.addColorStop(0.58, "#1c242b");
   floorGradient.addColorStop(1, "#111519");
   floorInk.fillStyle = floorGradient;
   floorInk.fillRect(0, 0, floor.width, floor.height);
-  for (let x = 0; x <= floor.width; x += 65) trace(floorInk, [[x, 0], [x, floor.height]], "#a6bac019");
-  for (let y = 0; y <= floor.height; y += 65) trace(floorInk, [[0, y], [floor.width, y]], "#a6bac019");
+  for (let x = 0; x <= floor.width; x += 65) trace(floorInk, [[x, 0], [x, floor.height]], "#a6bac00e");
+  for (let y = 0; y <= floor.height; y += 65) trace(floorInk, [[0, y], [floor.width, y]], "#a6bac00e");
   for (const [sx, sy] of [[1,1],[-1,1],[1,-1],[-1,-1]]) {
     floorInk.save();
     floorInk.translate(sx > 0 ? 71 : floor.width - 71, sy > 0 ? 63 : floor.height - 63);
@@ -58,6 +45,20 @@ function buildShowroom() {
     trace(floorInk, [[0, 145], [0, 28], [28, 0], [174, 0]], SHOWROOM_GOLD, 3);
     trace(floorInk, [[12, 101], [12, 34], [34, 12], [121, 12]], "#fdc30064", 1.5);
     floorInk.restore();
+  }
+  const floorCenter = [800, 600];
+  for (const [radius, color, width] of [[206, "#c5d9df25", 1.6], [219, "#fdc30035", 1.2], [262, "#c5d9df15", 1]]) {
+    floorInk.beginPath();
+    floorInk.arc(...floorCenter, radius, 0, Math.PI * 2);
+    floorInk.strokeStyle = color;
+    floorInk.lineWidth = width;
+    floorInk.stroke();
+  }
+  for (let tick = 0; tick < 72; tick++) {
+    const angle = tick * Math.PI / 36;
+    const inner = tick % 6 === 0 ? 245 : 254;
+    const at = radius => [floorCenter[0] + Math.cos(angle) * radius, floorCenter[1] + Math.sin(angle) * radius];
+    trace(floorInk, [at(inner), at(262)], tick % 6 === 0 ? "#fdc30065" : "#aec6d222", 1.5);
   }
   const deck = paintTexture(floor);
   exhibit("brandedDisplayDeck", G2.plane(1940, 1420), deck);
@@ -81,70 +82,152 @@ function buildShowroom() {
     return exhibit(name, geometry, texture, center);
   }
 
-  const catalog = new Image();
-  const logo = new Image();
-  const displays = [];
-  const aircraft = [["RUDRA MR1- 5", 0], ["RUDRA 8", 1], ["RUDRA MR2- 10", 2], ["VIKAS", 3]];
-  const counterUas = [["ARJUNA", 4], ["DRISHTI", 5], ["GANDIVA", 6], ["TRISHUL I", 7], ["TRISHUL II", 8]];
 
-  function crop(context, index, x, y, width, height) {
-    if (!catalog.complete || !catalog.naturalWidth) return;
-    context.drawImage(catalog, (index % 4) * 320, Math.floor(index / 4) * 200, 320, 200, x, y, width, height);
+  function title(context, content, x, y, size, color = "#ecf1f4") {
+    context.fillStyle = color;
+    context.font = "700 " + size + "px 'Bahnschrift SemiCondensed', 'Arial Narrow', Arial, sans-serif";
+    context.fillText(content, x, y);
   }
 
-  function displayCanvas(title, type, items, center, right, width) {
+  function micro(context, content, x, y, size = 19, color = "#b8c7ce") {
+    context.fillStyle = color;
+    context.font = size + "px Consolas, monospace";
+    context.fillText(content, x, y);
+  }
+
+  function mural(context, image, x, y, width, height) {
+    if (!image.naturalWidth) return;
+    const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
+    const sourceWidth = width / scale, sourceHeight = height / scale;
+    context.drawImage(image, (image.naturalWidth - sourceWidth) / 2, (image.naturalHeight - sourceHeight) / 2,
+      sourceWidth, sourceHeight, x, y, width, height);
+  }
+
+  function field(context) {
+    context.fillStyle = "#10171e";
+    context.fillRect(0, 0, 1600, 700);
+    for (let x = -300; x <= 1700; x += 110) {
+      trace(context, [[x, 0], [x + 470, 700]], "#8cabbc11", 1);
+    }
+    trace(context, [[0, 633], [442, 633], [473, 608], [1360, 608], [1391, 633], [1600, 633]], "#fdc30049", 1.65);
+  }
+
+  function registrationCorners(context, x, y, width, height) {
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+      const cx = sx < 0 ? x : x + width;
+      const cy = sy < 0 ? y : y + height;
+      trace(context, [[cx - sx * 27, cy], [cx, cy], [cx, cy - sy * 27]], "#fdc300bd", 2);
+    }
+  }
+
+  function airframeDrawing(context, x, y) {
+    context.save();
+    context.translate(x, y);
+    context.scale(0.86, 0.86);
+    const outline = "#a5d3e5b3", detail = "#6caab985", gold = "#e8b64fbd";
+    context.setLineDash([5, 9]);
+    trace(context, [[-177, 0], [177, 0]], detail);
+    trace(context, [[0, -173], [0, 173]], detail);
+    context.setLineDash([]);
+    for (const [radius, stroke] of [[164, "#80a9c331"], [145, "#80a9c349"]]) {
+      context.beginPath();
+      context.arc(0, 0, radius, 0, Math.PI * 2);
+      context.strokeStyle = stroke;
+      context.lineWidth = 1.5;
+      context.stroke();
+    }
+    const rim = [[-104,-73],[-85,-95],[85,-95],[104,-73],[104,73],[85,95],[-85,95],[-104,73],[-104,-73]];
+    trace(context, rim, outline, 2);
+    trace(context, rim.map(([px, py]) => [px * 0.94, py * 0.94]), detail);
+    const body = [[-18,-85],[18,-85],[24,-63],[23,-39],[17,-23],[20,22],[23,52],[16,77],[-16,77],[-23,52],[-20,22],[-17,-23],[-23,-39],[-24,-63],[-18,-85]];
+    trace(context, body, outline, 2);
+    for (const [sx, sy] of [[-1,-1],[-1,1],[1,-1],[1,1]]) {
+      context.save();
+      context.scale(sx, sy);
+      trace(context, [[18, 36], [42, 42], [81, 80], [95, 75], [50, 31], [22, 21]], outline, 1.6);
+      context.translate(88, 80);
+      for (const radius of [8, 15, 24]) {
+        context.beginPath();
+        context.arc(0, 0, radius, 0, Math.PI * 2);
+        context.strokeStyle = radius === 15 ? gold : outline;
+        context.lineWidth = radius === 15 ? 1.3 : 1.6;
+        context.stroke();
+      }
+      for (let blade = 0; blade < 3; blade++) {
+        context.rotate(Math.PI * 2 / 3);
+        context.beginPath();
+        context.moveTo(7, 3);
+        context.bezierCurveTo(28, 3, 52, -7, 62, -10);
+        context.bezierCurveTo(64, -15, 43, -13, 30, -10);
+        context.lineTo(7, -3);
+        context.strokeStyle = outline;
+        context.stroke();
+      }
+      context.restore();
+    }
+    for (const py of [-25, 8, 40]) {
+      context.strokeStyle = detail;
+      context.lineWidth = 1.2;
+      context.strokeRect(-13, py - 4, 26, 8);
+    }
+    context.strokeStyle = outline;
+    context.strokeRect(-8, -75, 16, 11);
+    trace(context, [[-106, -116], [-106, -139], [105, -139], [105, -116]], gold, 1.3);
+    trace(context, [[118, -90], [139, -90], [139, 90], [118, 90]], gold, 1.3);
+    context.restore();
+  }
+
+  function display(name, center, right, width, art, draw) {
     const canvas = cv(1600, 700);
+    const context = canvas.getContext("2d");
     const texture = paintTexture(canvas);
-    wallPanel(type, center, right, width, 700, texture);
+    wallPanel(name, center, right, width, 700, texture);
+    const image = new Image();
     function redraw() {
-      const context = canvas.getContext("2d");
-      const background = context.createLinearGradient(0, 0, 0, 700);
-      background.addColorStop(0, "#151b20");
-      background.addColorStop(0.5, "#1b2228");
-      background.addColorStop(1, "#13181c");
-      context.fillStyle = background;
-      context.fillRect(0, 0, 1600, 700);
-      for (let x = -360; x < 1700; x += 150) trace(context, [[x, 0], [x + 640, 700]], "#9eb1bb10", 1.5);
-      trace(context, [[0, 646], [101, 646], [141, 607], [1459, 607], [1501, 646], [1600, 646]], "#fdc30052", 2);
-      trace(context, [[55, 192], [92, 155], [1505, 155], [1547, 113]], "#fdc300aa", 2);
-      const flightSystems = items === aircraft;
-      const displayStart = flightSystems ? 74 : 473;
-      if (logo.complete && logo.naturalWidth) context.drawImage(logo, displayStart, 165, 295, 57);
-      context.fillStyle = "#eff3f5";
-      context.font = "700 51px 'Arial Narrow', Arial, sans-serif";
-      context.textBaseline = "alphabetic";
-      context.fillText(title, displayStart, 285);
-      const gap = 15;
-      const cellWidth = flightSystems ? 164 : 200;
-      const top = 316;
-      for (const [i, [name, index]] of items.entries()) {
-        const left = displayStart + i * (cellWidth + gap);
-        clippedCard(context, left, top, cellWidth, 172, "#263039");
-        // Frame the catalog images with the clipped gold tabs used on the print pages.
-        const imageWidth = cellWidth - 16;
-        crop(context, index, left + 8, top + 8, imageWidth, 115);
-        clippedCard(context, left + 8, top + 126, imageWidth, 36, SHOWROOM_GOLD);
-        context.fillStyle = "#141619";
-        context.font = "800 22px Arial, sans-serif";
-        context.fillText(name, left + 19, top + 150, imageWidth - 22);
-      }
-      if (flightSystems) {
-        clippedCard(context, 798, top, 207, 172, "#e0e6e9");
-        crop(context, 9, 806, top + 8, 191, 117);
-        context.fillStyle = "#263039";
-        context.font = "700 19px Arial, sans-serif";
-        context.fillText("RUDRA MR1- 5 AIRFRAME", 808, top + 150, 188);
-      }
+      field(context);
+      draw(context, image);
       texture.map.dirty = true;
     }
-    displays.push(redraw);
+    image.onload = redraw;
+    image.src = art;
     redraw();
   }
 
-  displayCanvas("UAV & TRAINING SYSTEMS", "aircraftCatalogWall", aircraft, [-880, 353, 57], [0, 0, -1], 1500);
-  displayCanvas("COUNTER-UAS SYSTEMS", "equipmentCatalogWall", counterUas, [-106, 353, 790], [-1, 0, 0], 1548);
-  catalog.onload = logo.onload = () => displays.forEach(redraw => redraw());
-  catalog.src = "{{SHOWROOM_CATALOG}}";
-  logo.src = "{{DRONEVERSE_LOGO}}";
+  display("flightMural", [-106, 353, 790], [-1, 0, 0], 1548, "{{SHOWROOM_HERO}}", (context, image) => {
+    const x = 439, y = 190, width = 1097, height = 309;
+    mural(context, image, x, y, width, height);
+    const shade = context.createLinearGradient(x, 0, x + width, 0);
+    shade.addColorStop(0, "#080d15f9");
+    shade.addColorStop(0.48, "#080d158a");
+    shade.addColorStop(0.73, "#080d1521");
+    shade.addColorStop(1, "#080d1536");
+    context.fillStyle = shade;
+    context.fillRect(x, y, width, height);
+    registrationCorners(context, x, y, width, height);
+    micro(context, "DRONEVERSE FLIGHT SYSTEMS", 540, 275, 20, SHOWROOM_GOLD);
+    title(context, "RUDRA MR1- 5", 535, 350, 73);
+    trace(context, [[542, 371], [698, 371], [713, 386], [839, 386]], "#fdc300c0", 2);
+    micro(context, "5-INCH FPV PLATFORM", 544, 411, 21);
+    micro(context, "COUNTER-UAS", 540, 545, 19, SHOWROOM_GOLD);
+    micro(context, "ARJUNA  /  DRISHTI  /  GANDIVA  /  TRISHUL I & II", 540, 580, 20);
+  });
+
+  display("airframeEngineeringWall", [-880, 353, 57], [0, 0, -1], 1500, "{{SHOWROOM_TERRAIN}}", (context, image) => {
+    const x = 63, y = 186, width = 1132, height = 313;
+    mural(context, image, x, y, width, height);
+    context.fillStyle = "#0b1520a0";
+    context.fillRect(x, y, width, height);
+    for (let ix = x + 20; ix < x + width; ix += 45) trace(context, [[ix, y], [ix, y + height]], "#a8ceda18");
+    for (let iy = y + 20; iy < y + height; iy += 45) trace(context, [[x, iy], [x + width, iy]], "#a8ceda18");
+    registrationCorners(context, x, y, width, height);
+    micro(context, "RUDRA MR1- 5", 116, 265, 24, SHOWROOM_GOLD);
+    title(context, "AIRFRAME", 109, 337, 68);
+    title(context, "STUDY", 109, 403, 68);
+    micro(context, "ILLUSTRATED TOP VIEW", 116, 446, 20);
+    airframeDrawing(context, 770, 342);
+    micro(context, "UAV & TRAINING", 116, 545, 19, SHOWROOM_GOLD);
+    micro(context, "RUDRA MR1- 5  /  RUDRA 8  /  RUDRA MR2- 10  /  VIKAS", 116, 580, 22);
+  });
+
   return room;
 }

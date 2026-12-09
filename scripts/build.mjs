@@ -34,12 +34,13 @@ async function readSource(path) {
   return (await readFile(new URL(path, root), "utf8")).replaceAll("\r\n", "\n");
 }
 
-const [template, css, diagnostics, logo, catalog, sections] = await Promise.all([
+const [template, css, diagnostics, logo, hero, terrain, sections] = await Promise.all([
   readSource("src/index.html"),
   readSource("src/styles/classroom.css"),
   readSource("src/app/startup-diagnostics.js"),
   readFile(new URL("assets/droneverse-logo.svg", root)),
-  readFile(new URL("assets/showroom-catalog.jpg", root)),
+  readFile(new URL("assets/showroom-flight-mural.jpg", root)),
+  readFile(new URL("assets/showroom-terrain.jpg", root)),
   Promise.all(classroomSections.map((section) => readSource("src/" + section))),
 ]);
 
@@ -48,7 +49,8 @@ const html = template
   .replace("{{STARTUP_DIAGNOSTICS}}", () => diagnostics)
   .replace("{{CLASSROOM_JS}}", () => sections.join(""))
   .replaceAll("{{DRONEVERSE_LOGO}}", () => "data:image/svg+xml;base64," + logo.toString("base64"))
-  .replaceAll("{{SHOWROOM_CATALOG}}", () => "data:image/jpeg;base64," + catalog.toString("base64"));
+  .replaceAll("{{SHOWROOM_HERO}}", () => "data:image/jpeg;base64," + hero.toString("base64"))
+  .replaceAll("{{SHOWROOM_TERRAIN}}", () => "data:image/jpeg;base64," + terrain.toString("base64"));
 
 if (/\{\{[A-Z_]+\}\}/.test(html)) {
   throw new Error("The release contains an unresolved build placeholder.");
