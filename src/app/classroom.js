@@ -948,8 +948,11 @@
     const of = settings.ctrl === "of", ana = settings.video === "analog";
     if (!of) {
       const controller = radio.ud.antenna.wp([0, 9, 0]);
-      const aircraft = ctx.antL.wp([54, 0, 0]);
-      paths.push({ pts: up(controller, aircraft, 110), mat: rfMat.rc, n: 19, speed: 0.44, size: 4.3 });
+      const frontAntenna = ctx.antL.wp([54, 0, 0]);
+      const rearAntenna = ctx.antR.wp([-165, 0, 0]);
+      for (const [antenna, height] of [[frontAntenna, 86], [rearAntenna, 140]]) {
+        paths.push({ pts: up(controller, antenna, height), mat: rfMat.rc, n: 16, speed: 0.44, size: 3.1 });
+      }
       for (const key of ["antc-1", "antc1"]) {
         paths.push({ pts: wPts(wp(key)).reverse(), mat: rfMat.rc, n: 8, speed: 0.55, size: 1.4 });
       }
