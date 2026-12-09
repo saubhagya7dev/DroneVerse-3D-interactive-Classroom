@@ -27,7 +27,7 @@
   servoEx.rot = [0, 2.36, 0];
   world.add(servoEx);
   var radio = buildRadio();
-  radio.pos = [40, 0, 480];
+  radio.pos = [-32, 0, 480];
   radio.rot = [0, 2.5, 0];
   world.add(radio);
   var goggles2 = buildGoggles();
