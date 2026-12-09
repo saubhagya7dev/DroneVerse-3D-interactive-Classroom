@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>RUDRA MR1-5 | Droneverse 3D Classroom</title>
+<style>
+{{CLASSROOM_CSS}}</style>
+</head>
+<body class="dark">
+<div id="bg"></div>
+<canvas id="gl"></canvas>
+<div id="mk"></div>
+<div id="title" class="ui glass rudra-title"><img class="brand-logo" src="{{DRONEVERSE_LOGO}}" alt="Droneverse white and gold logo"><div class="brand-copy"><b>Droneverse 3D Classroom</b><span id="cfgPill">RUDRA MR1-5 · 5-inch EW platform</span></div><span id="crumb"></span></div>
+<div id="master" class="ui">
+  <button id="masterTab" class="glass" title="Master links"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg><b>MASTER</b></button>
+  <div id="masterMenu" class="glass"></div>
+</div>
+<div id="rail" class="ui"></div>
+<button id="gear" class="ui glass" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+<div id="settings" class="ui glass"></div>
+<div id="fbar" class="ui glass"></div>
+<div id="co" class="ui glass"><button class="x">×</button><div class="in"></div></div>
+<div id="hint" class="ui glass">Drag to rotate · right-drag / two fingers to pan · scroll / pinch to zoom · click any part</div>
+<div id="toast" class="ui glass"></div>
+<div id="sticks" class="ui glass"></div>
+<div id="pip" class="ui glass"><div id="pipOsd"></div></div>
+<div id="panel" class="ui glass"><header><span id="ptitle"></span><button id="pclose" style="font-size:16px;color:var(--ink3)">×</button></header><div class="body" id="pbody"></div></div>
+<div id="svp" class="ui glass"></div>
+<div id="dlgbg"></div>
+<div id="dlg" class="glass"><header><b id="dlgt"></b><button class="dx">×</button></header><div id="dlgtabs"></div><div id="dlgbody"></div></div>
+<div id="labbar" class="ui glass"></div>
+<div id="labtask" class="ui glass"></div>
+<div id="heat" class="ui glass"></div>
+<div id="loader"><div><span>Building the classroom…</span><i></i></div></div>
+<script>
+{{STARTUP_DIAGNOSTICS}}(() => {
+  try {
+  var __defProp = Object.defineProperty;
+  var __export = (target, all) => {
+    for (var name in all)
+      __defProp(target, name, { get: all[name], enumerable: true });
+  };
+
+{{CLASSROOM_JS}}  } catch (error) {
+    window.__classroomFail(error);
+    console.error("Droneverse classroom initialization failed:", error);
+  }
+})();
+
+</script>
+</body>
+</html>

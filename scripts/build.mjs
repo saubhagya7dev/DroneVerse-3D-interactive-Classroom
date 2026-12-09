@@ -1,0 +1,81 @@
+import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { Script } from "node:vm";
+
+const root = new URL("../", import.meta.url);
+const releaseName = "release/RUDRA_MR1-5_DroneVerse_3D_Classroom.html";
+const release = new URL(releaseName, root);
+
+// v19's sections share a scope and initialize in this order.
+const classroomSections = [
+  "engine/math.js",
+  "engine/gl.js",
+  "engine/geometry.js",
+  "engine/textures.js",
+  "aircraft/shared/kit.js",
+  "aircraft/shared/parts.js",
+  "aircraft/rudra-mr1-5/electronics.js",
+  "aircraft/rudra-mr1-5/airframe.js",
+  "aircraft/rudra-mr1-5/wiring.js",
+  "aircraft/shared/analog.js",
+  "aircraft/shared/fibre.js",
+  "aircraft/rudra-mr1-5/variants.js",
+  "aircraft/rudra-mr1-5/accessories.js",
+  "content/rudra-mr1-5/guides.js",
+  "content/rudra-mr1-5/configuration.js",
+  "features/classroom-ui.js",
+  "features/soldering-lab.js",
+  "app/classroom.js",
+];
+
+async function readSource(path) {
+  return (await readFile(new URL(path, root), "utf8")).replaceAll("\r\n", "\n");
+}
+
+const [template, css, diagnostics, logo, sections] = await Promise.all([
+  readSource("src/index.html"),
+  readSource("src/styles/classroom.css"),
+  readSource("src/app/startup-diagnostics.js"),
+  readFile(new URL("assets/droneverse-logo.svg", root)),
+  Promise.all(classroomSections.map((section) => readSource("src/" + section))),
+]);
+
+const html = template
+  .replace("{{CLASSROOM_CSS}}", () => css)
+  .replace("{{STARTUP_DIAGNOSTICS}}", () => diagnostics)
+  .replace("{{CLASSROOM_JS}}", () => sections.join(""))
+  .replaceAll("{{DRONEVERSE_LOGO}}", () => "data:image/svg+xml;base64," + logo.toString("base64"));
+
+if (/\{\{[A-Z_]+\}\}/.test(html)) {
+  throw new Error("The release contains an unresolved build placeholder.");
+}
+
+const script = html.match(/<script>\n([\s\S]*)<\/script>/)?.[1];
+if (!script || /<\/script/i.test(script)) {
+  throw new Error("Expected one inline classroom script.");
+}
+new Script(script, { filename: releaseName });
+
+const expected = Buffer.from(html);
+const current = await readFile(release).catch((error) => {
+  if (error.code !== "ENOENT") throw error;
+  return null;
+});
+
+if (process.argv.includes("--check")) {
+  if (!current?.equals(expected)) {
+    throw new Error("The shareable HTML is out of date. Run node scripts/build.mjs.");
+  }
+  console.log("Verified " + releaseName);
+} else {
+  if (!current?.equals(expected)) {
+    await mkdir(new URL("./", release), { recursive: true });
+    const temporary = new URL(releaseName + "." + process.pid + ".tmp", root);
+    await writeFile(temporary, expected, { flag: "wx" });
+    try {
+      await rename(temporary, release);
+    } finally {
+      await rm(temporary, { force: true });
+    }
+  }
+  console.log("Built " + releaseName);
+}

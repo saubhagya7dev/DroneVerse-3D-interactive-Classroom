@@ -1,0 +1,6 @@
+# Preserve the build inputs and the generated HTML across platforms.
+*.html text eol=lf
+*.js text eol=lf
+*.mjs text eol=lf
+*.css text eol=lf
+assets/*.svg -text
