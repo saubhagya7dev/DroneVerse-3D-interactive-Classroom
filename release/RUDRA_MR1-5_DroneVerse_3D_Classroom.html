@@ -109,6 +109,14 @@ input[type=range]{width:120px;accent-color:var(--acc)}
 .wc{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;padding:2px 6px;border-radius:6px;background:rgba(0,0,0,.04)}
 .wc i{width:10px;height:10px;border-radius:50%;border:1px solid rgba(0,0,0,.25)}
 /* hint, toast */
+#flowLegend{right:56px;bottom:16px;max-width:min(360px,calc(100vw - 32px));padding:9px 12px;font-size:11.5px;pointer-events:none}
+#flowLegend[hidden]{display:none}
+#flowLegend .flow-colors{display:flex;flex-wrap:wrap;gap:5px 13px;font-weight:700}
+#flowLegend .flow-colors span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+#flowLegend .flow-control::before{background:#3a8bff}
+#flowLegend .flow-video::before{background:#ff6a00}
+#flowLegend .flow-note{margin-top:5px;color:var(--ink2)}
+@media(max-width:700px){#flowLegend{right:16px;bottom:137px}}
 #hint{left:50%;bottom:16px;transform:translateX(-50%);padding:6px 12px;font-size:11.5px;color:var(--ink2);transition:opacity .6s;white-space:nowrap}
 #toast{left:50%;top:14px;transform:translateX(-50%) translateY(-220%);padding:8px 14px;font-weight:600;transition:transform .3s,visibility .3s;visibility:hidden;max-width:80vw;text-align:center}
 #toast.on{transform:translateX(-50%) translateY(0);visibility:visible}
@@ -310,6 +318,13 @@ input[type=range]{accent-color:var(--acc)}
 <div id="toast" class="ui glass"></div>
 <div id="sticks" class="ui glass"></div>
 <div id="pip" class="ui glass"><div id="pipOsd"></div></div>
+<div id="flowLegend" class="ui glass" hidden>
+  <div class="flow-colors">
+    <span class="flow-control">Controller to aircraft</span>
+    <span class="flow-video">Aircraft to goggles</span>
+  </div>
+  <div class="flow-note">Simulated control path. EW hardware compatibility is covered in the controller guide.</div>
+</div>
 <div id="panel" class="ui glass"><header><span id="ptitle"></span><button id="pclose" style="font-size:16px;color:var(--ink3)">×</button></header><div class="body" id="pbody"></div></div>
 <div id="svp" class="ui glass"></div>
 <div id="dlgbg"></div>
@@ -6201,7 +6216,7 @@ const RUDRA_CONTROLLER = {
     moduleLabel.pos = [0, -1.23, 13];
     module.add(moduleLabel);
     add("antennaNeck", G2.rbox(15, 13, 34, 4, 4), shellUpper, [0, 5, -35], module);
-    plate("T-shapedAntenna", [[-38, 5], [-34, 11], [34, 11], [38, 5], [35, -10], [-35, -10]], [], 9, 3.3, shellUpper, [0, 4, -56], module);
+    const antenna = plate("T-shapedAntenna", [[-38, 5], [-34, 11], [34, 11], [38, 5], [35, -10], [-35, -10]], [], 9, 3.3, shellUpper, [0, 4, -56], module);
     const rearId = decal(41, 8, label(820, 160, [{ t: "RUDRA 5 CONTROLLER", s: 62, w: 900, c: "#adb1ba" }]));
     rearId.rot[2] = Math.PI;
     rearId.pos = [0, 4.96, 10];
@@ -6215,7 +6230,7 @@ const RUDRA_CONTROLLER = {
     }
     for (const node of screws.nodes("rearAdjustmentPorts")) radio.add(node);
 
-    radio.ud = { gl, gr };
+    radio.ud = { gl, gr, antenna };
     part(radio, {
       key: "radio", name: RUDRA_CONTROLLER.name, cat: "el", sys: ["rc"], level: 0,
       anchor: [0, 65, -4], short: "Gamepad-style body · Hall-effect gimbals · removable radio module",
@@ -7135,9 +7150,11 @@ function buildGoggles() {
         st2.pip = st2.rf;
         if (st2.rf) {
           if (st2.focus) a.back();
+          if (st2.iso) a.setIso(null);
+          this.hideHint();
           const of = a.settings.ctrl === "of";
-          a.setOrbit(of ? { theta: 2.05, phi: 0.9, r: 1900, target: [-170, 120, 230] } : { theta: 2.2, phi: 0.95, r: 1350, target: [0, 200, 40] });
-          this.toast(of ? "Blue = RC over fibre (1550 nm down) \xB7 orange = video back (1310 nm) \xB7 yellow = serial on the drone \xB7 green = motor phases" : `Blue = aircraft control antenna feeds \xB7 orange = 5.8 GHz ${a.settings.video} video \xB7 yellow = serial \xB7 green = motor phases`, 4600);
+          a.setOrbit(of ? { theta: 2.05, phi: 0.9, r: 1900, target: [-170, 120, 230] } : { theta: 2.54, phi: 0.95, r: 1140, target: [-170, 60, 185] });
+          if (of) this.toast( "Blue = RC over fibre (1550 nm down) \xB7 orange = video back (1310 nm) \xB7 yellow = serial on the drone \xB7 green = motor phases", 4600);
         }
       }
       if (k === "explode") {
@@ -7316,6 +7333,7 @@ function buildGoggles() {
       });
       $("#sticks").classList.toggle("on", st2.sticks && a.mode === "class");
       $("#pip").classList.toggle("on", st2.pip && a.mode === "class");
+      $("#flowLegend").hidden = !st2.rf || a.mode !== "class" || s.ctrl === "of";
       $("#svp").classList.toggle("on", !!st2.servoLink && a.mode === "class");
       this.syncServoPanel();
       if (this.exSlider) this.exSlider.value = Math.round(st2.explode * 100);
@@ -9965,6 +9983,9 @@ function buildGoggles() {
     const paths = [];
     const of = settings.ctrl === "of", ana = settings.video === "analog";
     if (!of) {
+      const controller = radio.ud.antenna.wp([0, 9, 0]);
+      const aircraft = ctx.antL.wp([54, 0, 0]);
+      paths.push({ pts: up(controller, aircraft, 110), mat: rfMat.rc, n: 19, speed: 0.44, size: 4.3 });
       for (const key of ["antc-1", "antc1"]) {
         paths.push({ pts: wPts(wp(key)).reverse(), mat: rfMat.rc, n: 8, speed: 0.55, size: 1.4 });
       }

@@ -200,9 +200,11 @@
         st2.pip = st2.rf;
         if (st2.rf) {
           if (st2.focus) a.back();
+          if (st2.iso) a.setIso(null);
+          this.hideHint();
           const of = a.settings.ctrl === "of";
-          a.setOrbit(of ? { theta: 2.05, phi: 0.9, r: 1900, target: [-170, 120, 230] } : { theta: 2.2, phi: 0.95, r: 1350, target: [0, 200, 40] });
-          this.toast(of ? "Blue = RC over fibre (1550 nm down) \xB7 orange = video back (1310 nm) \xB7 yellow = serial on the drone \xB7 green = motor phases" : `Blue = aircraft control antenna feeds \xB7 orange = 5.8 GHz ${a.settings.video} video \xB7 yellow = serial \xB7 green = motor phases`, 4600);
+          a.setOrbit(of ? { theta: 2.05, phi: 0.9, r: 1900, target: [-170, 120, 230] } : { theta: 2.54, phi: 0.95, r: 1140, target: [-170, 60, 185] });
+          if (of) this.toast( "Blue = RC over fibre (1550 nm down) \xB7 orange = video back (1310 nm) \xB7 yellow = serial on the drone \xB7 green = motor phases", 4600);
         }
       }
       if (k === "explode") {
@@ -381,6 +383,7 @@
       });
       $("#sticks").classList.toggle("on", st2.sticks && a.mode === "class");
       $("#pip").classList.toggle("on", st2.pip && a.mode === "class");
+      $("#flowLegend").hidden = !st2.rf || a.mode !== "class" || s.ctrl === "of";
       $("#svp").classList.toggle("on", !!st2.servoLink && a.mode === "class");
       this.syncServoPanel();
       if (this.exSlider) this.exSlider.value = Math.round(st2.explode * 100);

@@ -129,7 +129,7 @@ const RUDRA_CONTROLLER = {
     moduleLabel.pos = [0, -1.23, 13];
     module.add(moduleLabel);
     add("antennaNeck", G2.rbox(15, 13, 34, 4, 4), shellUpper, [0, 5, -35], module);
-    plate("T-shapedAntenna", [[-38, 5], [-34, 11], [34, 11], [38, 5], [35, -10], [-35, -10]], [], 9, 3.3, shellUpper, [0, 4, -56], module);
+    const antenna = plate("T-shapedAntenna", [[-38, 5], [-34, 11], [34, 11], [38, 5], [35, -10], [-35, -10]], [], 9, 3.3, shellUpper, [0, 4, -56], module);
     const rearId = decal(41, 8, label(820, 160, [{ t: "RUDRA 5 CONTROLLER", s: 62, w: 900, c: "#adb1ba" }]));
     rearId.rot[2] = Math.PI;
     rearId.pos = [0, 4.96, 10];
@@ -143,7 +143,7 @@ const RUDRA_CONTROLLER = {
     }
     for (const node of screws.nodes("rearAdjustmentPorts")) radio.add(node);
 
-    radio.ud = { gl, gr };
+    radio.ud = { gl, gr, antenna };
     part(radio, {
       key: "radio", name: RUDRA_CONTROLLER.name, cat: "el", sys: ["rc"], level: 0,
       anchor: [0, 65, -4], short: "Gamepad-style body · Hall-effect gimbals · removable radio module",

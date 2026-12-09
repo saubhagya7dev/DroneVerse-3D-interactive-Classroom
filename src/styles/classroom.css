@@ -102,6 +102,14 @@ input[type=range]{width:120px;accent-color:var(--acc)}
 .wc{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;padding:2px 6px;border-radius:6px;background:rgba(0,0,0,.04)}
 .wc i{width:10px;height:10px;border-radius:50%;border:1px solid rgba(0,0,0,.25)}
 /* hint, toast */
+#flowLegend{right:56px;bottom:16px;max-width:min(360px,calc(100vw - 32px));padding:9px 12px;font-size:11.5px;pointer-events:none}
+#flowLegend[hidden]{display:none}
+#flowLegend .flow-colors{display:flex;flex-wrap:wrap;gap:5px 13px;font-weight:700}
+#flowLegend .flow-colors span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+#flowLegend .flow-control::before{background:#3a8bff}
+#flowLegend .flow-video::before{background:#ff6a00}
+#flowLegend .flow-note{margin-top:5px;color:var(--ink2)}
+@media(max-width:700px){#flowLegend{right:16px;bottom:137px}}
 #hint{left:50%;bottom:16px;transform:translateX(-50%);padding:6px 12px;font-size:11.5px;color:var(--ink2);transition:opacity .6s;white-space:nowrap}
 #toast{left:50%;top:14px;transform:translateX(-50%) translateY(-220%);padding:8px 14px;font-weight:600;transition:transform .3s,visibility .3s;visibility:hidden;max-width:80vw;text-align:center}
 #toast.on{transform:translateX(-50%) translateY(0);visibility:visible}
