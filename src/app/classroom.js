@@ -583,7 +583,7 @@
     battery: { phi: 0.85 },
     servo: { phi: 1.05 },
     radio: { phi: 0.82, theta: 2.91 },
-    goggles: { phi: 1.15, theta: 2.05 },
+    goggles: { phi: 0.98, theta: 2.77 },
     rx: { phi: 0.75 },
     gps: { phi: 0.8 },
     vtx: { phi: 0.7 },
@@ -653,11 +653,14 @@
     }
     const pre = VIEW[p.key] || VIEW[(p.key.match(/^[a-z]+/) || [""])[0]] || {};
     const boardish = ["fc", "esc", "rx", "gps", "radio", "goggles", "goggles04", "groundStation", "groundStationHD"].includes(p.key);
-    const framing = p.pointOnly ? 1.25 : p.key === "radio" ? 0.68 : boardish ? 0.82 : 1;
+    const framing = p.pointOnly ? 1.25 : ["radio", "goggles"].includes(p.key) ? 0.68 : boardish ? 0.82 : 1;
     const dist = rad / Math.tan(cam.fov / 2) * framing + 12;
     const t = { target: center, r: clamp(dist, 40, 4e3) };
     if (pre.phi !== void 0) t.phi = pre.phi;
-    if (pre.theta !== void 0) t.theta = pre.theta + (st.flip && (p.key === "radio" || p.parentKey === "radio") ? Math.PI : 0);
+    const viewKey = p.parentKey || p.key;
+    const rearAccessory = st.flip && ["radio", "goggles"].includes(viewKey);
+    if (pre.theta !== void 0) t.theta = pre.theta + (rearAccessory ? Math.PI : 0);
+    if (rearAccessory && viewKey === "goggles") t.phi = 1.37;
     setOrbit(t, instant);
   }
   function back() {
@@ -721,6 +724,9 @@
       radio.off[1] = st.flip ? 71 : 0;
       followFocus = null;
       frameFocus(byKey.radio);
+    } else if (f.key === "goggles" || f.parentKey === "goggles") {
+      followFocus = null;
+      frameFocus(byKey.goggles);
     } else setOrbit({ phi: 0.62 });
   }
   var ptr = { down: false, x: 0, y: 0, sx: 0, sy: 0, btn: 0, moved: false, touches: /* @__PURE__ */ new Map(), pinch: 0 };
@@ -946,10 +952,10 @@
       }
       paths.push({ pts: wPts(wp("vtx_3")), mat: rfMat.sig, n: 8, speed: 0.6, size: 1.1 });
       if (ana) {
-        const a = ctx.antV.wp([0, 39, 0]), g = goggles2.wp([-70, 120, -40]);
-        paths.push({ pts: up(a, g, 70), mat: rfMat.vid, n: 14, speed: 0.45, size: 2.6 }, { pts: wPts(wp("ua_2")).reverse(), mat: rfMat.vid, n: 6, speed: 0.5, size: 1 }, { pts: wPts(wp("ca_2")), mat: rfMat.vid, n: 6, speed: 0.5, size: 1 });
+        const a = ctx.antV.wp([0, 39, 0]), g = goggles2.ud.receiver.wp([-14, 7.5, -2.85]);
+        paths.push({ pts: up(a, g, 70), mat: rfMat.vid, n: 14, speed: 0.45, size: 2.6 }, { pts: wPts(wp("vtx_1")).reverse(), mat: rfMat.vid, n: 6, speed: 0.5, size: 1 }, { pts: wPts(wp("cam_2")), mat: rfMat.vid, n: 6, speed: 0.5, size: 1 });
       } else {
-        const gg = goggles2.wp([-64, 112, -30]);
+        const gg = goggles2.ud.receiver.wp([0, 3, -2.7]);
         const auA = ctx.antR.wp([201, 0, 0]);
         const auB = ctx.antL.wp([54, 0, 0]);
         paths.push({ pts: up(auA, gg, 70), mat: rfMat.vid, n: 12, speed: 0.45, size: 2.6 }, { pts: up(auB, gg, 50), mat: rfMat.vid, n: 8, speed: 0.45, size: 2.2 }, { pts: wPts(wp("mipi")), mat: rfMat.vid, n: 6, speed: 0.5, size: 1 });

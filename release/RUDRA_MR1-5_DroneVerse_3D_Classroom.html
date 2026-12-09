@@ -5765,7 +5765,7 @@ layout(location=0) in vec3 aP; uniform mat4 uM, uVP; out vec3 vW; void main(){ v
     g4.pos = goggles3.pos.slice();
     g4.rot = goggles3.rot.slice();
     world2.add(g4);
-    tag2(g4, ["analog"]);
+    tag2(g4, ["of", "analog"]);
     part(g4, {
       key: "goggles04",
       name: "Goggles \xB7 Skyzone SKY04X Pro (analog)",
@@ -6070,90 +6070,6 @@ layout(location=0) in vec3 aP; uniform mat4 uM, uVP; out vec3 vW; void main(){ v
     pp("case", "Case + mounting ears", [-13.85, 18.5, 0], "Translucent PA case \xB7 2 \xD7 M2 ears", ["Ears 32.2 mm overall, holes \u224827.7 mm apart", "Gear dome holds the output shaft bushing"], ears);
     return { root, servo: sv };
   }
-  function buildGoggles() {
-    const g = N("goggles");
-    const Wd = 176, Ht = 78, Dp = 92, y0 = 4;
-    const body = N("gBody", G2.rbox(Wd, Ht, Dp, 16, 4), MAT.goggle);
-    body.pos = [0, y0 + Ht / 2, 0];
-    g.add(body);
-    const cover = N("gCover", G2.rbox(Wd - 10, Ht - 10, 6, 13, 4), M({ color: hex("#1f2125"), metal: 0.6, rough: 0.28, clear: 0.7 }));
-    cover.pos = [0, y0 + Ht / 2, -Dp / 2 - 2];
-    g.add(cover);
-    const ledM = M({ color: hex("#28c8ff"), emis: [0.06, 0.55, 0.95], rough: 0.3, unlit: false });
-    const lb = new Batch();
-    lb.add(ledM, cg("gled", () => G2.rbox(54, 2.2, 1.2, 1, 1)), [-40, y0 + 16, -Dp / 2 - 5.2]);
-    lb.add(ledM, cg("gled", () => G2.rbox(54, 2.2, 1.2, 1, 1)), [40, y0 + 16, -Dp / 2 - 5.2]);
-    for (const nd of lb.nodes("gLeds")) g.add(nd);
-    const logo = decal(54, 9, label(800, 140, [{ t: "DRONEVERSE", s: 110, w: 800, c: "rgba(230,232,236,0.9)" }]));
-    logo.rot = [Math.PI / 2, 0, Math.PI];
-    logo.pos = [0, y0 + Ht / 2 + 6, -Dp / 2 - 5.05];
-    g.add(logo);
-    const xl = decal(30, 6, label(500, 100, [{ t: "ANALOG 5.8", s: 80, w: 800, c: "rgba(210,212,216,0.8)", ls: 3 }]));
-    xl.pos = [0, y0 + Ht + 0.02, -20];
-    g.add(xl);
-    const ab = new Batch();
-    for (const [x, z] of [[-64, -30], [64, -30], [-48, 16], [48, 16]]) {
-      ab.add(MAT.goldPin, cg("rpsma", () => G2.cyl(3.2, 7, 6)), [x, y0 + Ht + 3.5, z]);
-      ab.add(MAT.plasticBlack, cg("stubby", () => G2.lathe([[0, 0], [5, 0], [5, 26], [4, 30], [0, 31]], 24, { crease: 40 })), [x, y0 + Ht + 7, z]);
-    }
-    for (const nd of ab.nodes("gAnts")) g.add(nd);
-    const cb = new Batch();
-    for (const z of [22, 32]) cb.add(MAT.plasticDark, cg("gbtn", () => G2.cyl(3.2, 2.4, 18)), [62, y0 + Ht + 1.2, z]);
-    cb.add(MAT.plasticDark, cg("gjoy", () => G2.lathe([[0, 0], [3.2, 0], [3.2, 2], [2.2, 4.4], [0, 4.6]], 18, { crease: 40 })), [72, y0 + Ht, 28]);
-    for (const x of [-20, 20]) cb.add(MAT.aluBlack, cg("gknob", () => G2.cyl(6, 4, 24)), [x, y0 - 1.6, -6]);
-    for (const [x, w] of [[-62, 7], [-50, 8], [-38, 8], [52, 12]]) cb.add(MAT.hole, cg("gport" + w, () => G2.rbox(w, 0.6, 3.4, 1, 1)), [x, y0 + 0.1, 8]);
-    cb.add(MAT.hole, cg("gdc", () => {
-      const c = G2.cyl(3, 1, 18);
-      G2.xf(c, [0, 0, 0], [0, 0, Math.PI / 2]);
-      return c;
-    }), [Wd / 2 + 0.2, y0 + 30, 10]);
-    for (const z of [-26, -18, -10, -2]) cb.add(MAT.hole, cg("gvent", () => G2.rbox(1, 16, 3, 0.5, 1)), [-Wd / 2 - 0.2, y0 + 42, z]);
-    for (const nd of cb.nodes("gCtl")) g.add(nd);
-    const lens = new Batch();
-    for (const x of [-32, 32]) {
-      lens.add(MAT.glass, cg("glens", () => {
-        const s = G2.sphere(16, 32, 14);
-        G2.xf(s, [0, 0, 0], [0, 0, 0], [1, 1, 0.25]);
-        return s;
-      }), [x, y0 + 40, Dp / 2 - 4]);
-      lens.add(MAT.lensRing, cg("glring", () => {
-        const t = G2.torus(16.5, 1.4, 40, 8);
-        G2.xf(t, [0, 0, 0], [Math.PI / 2, 0, 0]);
-        return t;
-      }), [x, y0 + 40, Dp / 2 - 3]);
-    }
-    lens.add(MAT.hole, cg("gir", () => G2.rbox(4, 3, 1, 0.6, 1)), [0, y0 + 52, Dp / 2 - 2]);
-    for (const nd of lens.nodes("gLens")) g.add(nd);
-    const fb = new Batch();
-    const zf = Dp / 2 + 11;
-    fb.add(MAT.foam, cg("gfT", () => G2.rbox(160, 12, 22, 5, 2)), [0, y0 + 64, zf]);
-    fb.add(MAT.foam, cg("gfB", () => G2.rbox(160, 10, 22, 4, 2)), [0, y0 + 14, zf]);
-    fb.add(MAT.foam, cg("gfS", () => G2.rbox(14, 46, 22, 5, 2)), [-73, y0 + 39, zf]);
-    fb.add(MAT.foam, cg("gfS", () => G2.rbox(14, 46, 22, 5, 2)), [73, y0 + 39, zf]);
-    fb.add(MAT.foam, cg("gfN", () => G2.rbox(26, 18, 22, 6, 2)), [0, y0 + 22, zf]);
-    for (const nd of fb.nodes("gFoam")) g.add(nd);
-    const strap = N("gStrap", G2.tube(G2.catmull([[-86, y0 + 42, 32], [-96, y0 + 18, 70], [-84, 1.6, 120], [-30, 1.4, 160], [30, 1.4, 160], [84, 1.6, 120], [96, y0 + 18, 70], [86, y0 + 42, 32]], 6), 0, 0, { flat: [26, 2.2] }), MAT.leather);
-    strap.ud.noFrame = true;
-    g.add(strap);
-    g.ud = { cover, leds: ledM };
-    part(g, {
-      key: "goggles",
-      name: "FPV goggles · generic 5.8GHz analog receiver model",
-      cat: "el",
-      sys: ["video"],
-      level: 0,
-      anchor: [0, 96, -10],
-      short: "Generic analog-compatible FPV goggles · model not specified",
-      lines: ["The supplied manuals specify 5.8GHz analog video; they do not identify a goggles make or model.", "This generic 3D model represents goggles with a compatible 5.8GHz analog receiver only.", "Receiver band, channel, antenna type, display, DVR, power input and weight depend on the goggles actually supplied.", "Do not treat the model geometry or connector positions as a product specification."]
-    });
-    const gp = (key, name, anchor, short, lines) => point(g, anchor, { key: "goggles." + key, name, parentKey: "goggles", short, lines, sys: ["video"], cat: "el" });
-    gp("ant", "5.8GHz receive antenna connections", [-64, y0 + Ht + 30, -30], "Receiver antenna details depend on goggles", ["Use antennas and connector types specified by the actual analog goggles or receiver module.", "The supplied manuals do not specify the goggles antenna count or polarization."]);
-    gp("cover", "Goggles housing", [40, y0 + 16, -Dp / 2 - 6], "Generic educational representation", ["Exact housing and receiver-bay details are not specified."]);
-    gp("ports", "Goggles ports", [-50, y0 - 2, 8], "Connector layout not specified", ["Refer to the actual goggles manual for video input and power connections."]);
-    gp("lens", "Optics / display", [0, y0 + 52, Dp / 2], "Generic visual placeholder", ["Optical and display specifications are not provided in the supplied drone manuals."]);
-    return g;
-  }
-
   function smoothLoop(ctrl, n = 6) {
     const out = [];
     const P = ctrl;
@@ -6313,6 +6229,260 @@ const RUDRA_CONTROLLER = {
     detail("ant", "Rear radio module and T-shaped antenna", [0, 11, -83], RUDRA_CONTROLLER.radio, [RUDRA_CONTROLLER.compatibility]);
     return radio;
   }
+const PILOT_GOGGLES = {
+  name: "FPV.One Pilot Goggles",
+  specs: [
+    ["Screen", "1280 × 960 pixels · 4:3 native or 16:9 (720p)"],
+    ["Viewing angle", "37° normal · 33° race mode"],
+    ["Interpupillary distance (IPD)", "56–74 mm"],
+    ["Focus adjustment", "−4 D to +4 D"],
+    ["Integrated DVR", "1280 × 960 · 50/60 fps · H.264 MP4"],
+    ["Recording storage", "microSD · up to 2 TB per the manual"],
+    ["Power input", "6–25 V DC (2–6S Li-ion) · 2.1 × 5.5 mm barrel"],
+    ["Typical consumption", "2.8 W"],
+    ["Video inputs", "Analog receiver bay, 3.5 mm AV in, and micro-HDMI"],
+    ["Audio and head tracking", "Audio out / mic in · separate 3.5 mm head-tracker output"],
+    ["Module bays", "Standard high-power 5 V receiver bay · secondary bay with 5 V, SDIO and UART"],
+    ["Weight", "256 g without battery"],
+    ["Dimensions", "177 × 107 × 72 mm"]
+  ],
+  receiver: "The goggles use a compatible receiver module for the aircraft’s 5.8 GHz analog video."
+};
+
+function buildGoggles() {
+  const goggles = N("goggles");
+  const graphite = M({ color: hex("#202229"), rough: 0.61 });
+  const charcoal = M({ color: hex("#14161a"), rough: 0.63 });
+  const ridge = M({ color: hex("#30323a"), rough: 0.5, metal: 0.2 });
+  const recess = M({ color: hex("#090a0d"), rough: 0.83 });
+  const face = M({ color: hex("#15161a"), rough: 0.87 });
+  const blue = M({ color: hex("#31abf5"), emis: [0.02, 0.27, 0.68], rough: 0.26 });
+  const orange = M({ color: hex("#ff7934"), emis: [0.72, 0.18, 0.02], rough: 0.26 });
+
+  function mesh(name, geometry, material, position = [0, 0, 0], parent = goggles) {
+    const node = N(name, geometry, material);
+    node.pos = position;
+    parent.add(node);
+    return node;
+  }
+
+  function panel(name, points, outward, material) {
+    const geometry = G2.G();
+    const normal = v3.norm(v3.cross(v3.sub(points[1], points[0]), v3.sub(points[2], points[0])));
+    const reversed = v3.dot(normal, outward) < 0;
+    const facing = reversed ? v3.scale(normal, -1) : normal;
+    points.forEach(p => pushV(geometry, p, facing, [p[0] * 0.02, p[2] * 0.02]));
+    for (let i = 1; i < points.length - 1; i++) {
+      geometry.i.push(0, reversed ? i + 1 : i, reversed ? i : i + 1);
+    }
+    return mesh(name, geometry, material);
+  }
+
+  function beveled(name, outline, holes, height, bevel, material, position, parent = goggles) {
+    const {caps, sides} = G2.bevelPlate(outline, holes, height, bevel, {});
+    return mesh(name, G2.merge([caps, sides]), material, position, parent);
+  }
+
+  // Cross-sections for the pointed brow, faceted cheeks, and wearer-side curve.
+  const sections = [
+    [[0, 55, -54], [0, 42, -58], [0, 16, -54], [0, 7, -45], [0, 23, 19], [0, 62, 23]],
+    [[49, 58, -43], [49, 44, -49], [49, 16, -43], [49, 8, -31], [49, 11, 28], [49, 62, 31]],
+    [[78, 61, -30], [85, 43, -36], [87, 21, -28], [78, 8, -19], [78, 15, 40], [78, 65, 43]]
+  ];
+  const outward = [[0, 0.8, -1], [0, 0, -1], [0, -0.8, -1], [0, -1, 0], [0, 0, 1], [0, 1, 0]];
+  const surfaces = [ridge, charcoal, graphite, charcoal, recess, graphite];
+  for (const side of [-1, 1]) {
+    const rings = sections.map(section => section.map(([x, y, z]) => [side * x, y, z]));
+    for (let span = 0; span < rings.length - 1; span++) {
+      const a = rings[span], b = rings[span + 1];
+      for (let edge = 0; edge < a.length; edge++) {
+        const next = (edge + 1) % a.length;
+        panel("housingFacet", [a[edge], b[edge], b[next]], outward[edge], surfaces[edge]);
+        panel("housingFacet", [a[edge], b[next], a[next]], outward[edge], edge === 5 && span === 0 ? ridge : surfaces[edge]);
+      }
+    }
+    const tip = [side * 87, 35, 14];
+    const cap = rings[2];
+    for (let edge = 0; edge < cap.length; edge++) {
+      panel("sideFacet", [cap[edge], cap[(edge + 1) % cap.length], tip], [side, 0, 0], edge % 2 ? graphite : ridge);
+    }
+  }
+
+  const badge = decal(32, 6, label(640, 120, [{ t: "FPV.ONE PILOT", s: 49, w: 800, c: "#d6d9df" }]));
+  G2.xf(badge.geo, [23, 31, 0], [Math.PI / 2, 0, Math.PI]);
+  for (let i = 0; i < badge.geo.p.length; i += 3) {
+    badge.geo.p[i + 2] = -57.2 + 0.18 * badge.geo.p[i];
+  }
+  goggles.add(badge);
+
+  // Buttons and their recesses follow the top panels, including the mirrored clusters.
+  for (const side of [-1, 1]) {
+    for (const [i, [x, z]] of [[54, -9], [54, -24], [39, -13]].entries()) {
+      mesh("buttonSeat", G2.cyl(i === 2 ? 4.8 : 4.15, 1.6, 28), recess, [side * x, 61.2, z]);
+      mesh(i === 2 ? "menuJoystick" : "topPushButton",
+        i === 2 ? G2.lathe([[0, 0], [3.1, 0], [3.1, 2], [2.2, 3.1], [0, 3.6]], 24) : G2.cyl(3.15, 1.25, 24),
+        graphite, [side * x, 62, z]);
+    }
+    const button = [[-7,-4],[7,-4],[0,6]];
+    const facePoints = button.map(([x, z]) => [side * 22 + x, -(-25 + z * side)]);
+    beveled(side === 1 ? "powerButton" : "fanButton", facePoints, [], 1.6, 0.45, charcoal, [0, 59.7, 0]);
+    if (side === 1) {
+      mesh("powerIndicator", G2.torus(2, 0.38, 22, 6), orange, [22, 61.4, -25]);
+      mesh("powerIndicatorStem", G2.rbox(0.85, 0.55, 2.4, 0.2, 1), orange, [22, 61.5, -27]);
+    } else {
+      for (const [dx, dz] of [[0,-1.8],[-1.8,1],[1.8,1]]) {
+        mesh("fanIndicator", G2.cyl(0.95, 0.5, 14), blue, [-22 + dx, 61.5, -25 + dz]);
+      }
+    }
+  }
+  beveled("centreTopFacet", [[-13, 16], [13, 16], [5, 37], [-5, 37]], [], 1.4, 0.35, ridge, [0, 58.4, 0]);
+  mesh("multifunctionConnector", G2.rbox(11, 1.45, 3.2, 0.8, 2), recess, [0, 59.1, -42]);
+
+  // The reference shows an accessory receiver profile in the left bay.
+  const receiver = N("receiverBay");
+  receiver.pos = [-64, 32, -44];
+  receiver.rot[1] = 0.29;
+  goggles.add(receiver);
+  mesh("receiverTrim", G2.rbox(37, 27, 4.7, 3, 4), ridge, [0, 0, 0], receiver);
+  mesh("receiverScreen", G2.rbox(21, 11.5, 1, 1.2, 3), recess, [0, 2, -2.7], receiver);
+  const perforations = new Batch();
+  const hole = G2.cyl(0.72, 0.5, 10);
+  for (let row = 0; row < 8; row++) {
+    for (let col = 0; col < 12; col++) {
+      const x = -15.5 + col * 2.72 + (row % 2) * 0.85;
+      const y = -10.2 + row * 2.64;
+      if (Math.abs(x) < 11.7 && y > -4.7 && y < 8.6) continue;
+      if ((x < -10 && (y > 6 || y < -5)) || (x > 10 && y < -3)) continue;
+      perforations.add(recess, hole, [x, y, -2.48], [Math.PI / 2, 0, 0]);
+    }
+  }
+  for (const node of perforations.nodes("receiverPerforations")) receiver.add(node);
+  function roundPort(name, radius, position, parent) {
+    const rim = mesh(name + "Rim", G2.torus(radius - 0.42, 0.5, 24, 8), ridge, position, parent);
+    rim.rot[0] = Math.PI / 2;
+    const socket = mesh(name, G2.cyl(radius - 0.44, 0.6, 24), recess, position, parent);
+    socket.rot[0] = Math.PI / 2;
+  }
+  roundPort("receiverJackUpper", 3.7, [-14, 7.5, -2.85], receiver);
+  roundPort("receiverJackLower", 3.7, [-14, -7.5, -2.85], receiver);
+  roundPort("receiverDial", 3.65, [14, -4.8, -3], receiver);
+
+  for (const side of [-1, 1]) {
+    const cheek = N("sideIO");
+    cheek.pos = [side * 82, 34, 3];
+    cheek.rot[1] = -side * Math.PI * 0.46;
+    goggles.add(cheek);
+    if (side < 0) {
+      mesh("audioCover", G2.rbox(13, 24, 2.8, 2.2, 3), charcoal, [0, 0, -2], cheek);
+      roundPort("audioOutMicIn", 2.35, [0, 5, -3.6], cheek);
+      roundPort("headTrackerOut", 2.35, [0, -5, -3.6], cheek);
+    } else {
+      mesh("secondaryBay", G2.rbox(24, 30, 2.2, 2.3, 3), graphite, [5, 0, -2], cheek);
+      mesh("moduleFFC", G2.rbox(3.1, 13, 0.75, 0.4, 2), recess, [8, 0, -3.3], cheek);
+      roundPort("dcBarrel", 3.55, [-10, 8.5, -3.5], cheek);
+      roundPort("avInput", 2.2, [-10, -0.8, -3.4], cheek);
+      mesh("microHDMI", G2.rbox(6.4, 2.7, 0.9, 0.6, 2), recess, [-10, -8.2, -3.35], cheek);
+    }
+    for (const z of [-21, -13, -5]) {
+      mesh("coolingIntake", G2.rbox(7.5, 1.15, 3.4, 0.5, 2), recess, [side * 69, 11.7, z]);
+    }
+    mesh("ipdSlider", G2.rbox(14, 2.45, 5, 1, 2), charcoal, [side * 32, 7.8, -22]);
+    const wheel = mesh("focusWheel", G2.cyl(5.1, 3.4, 18), ridge, [side * 32, 7.8, -15]);
+    wheel.rot[2] = Math.PI / 2;
+  }
+
+  const rearCurve = x => 25 + 0.0031 * x * x;
+  const maskOutline = [[-80, 62], [80, 62], [83, 41], [76, 15], [59, 9], [21, 11], [10, 17],
+    [0, 24], [-10, 17], [-21, 11], [-59, 9], [-76, 15], [-83, 41]];
+  const eyeHoles = [-33, 33].map(x => S.rrect(x, 37, 46, 27, 5, 5));
+  const {caps, sides} = G2.bevelPlate(maskOutline, eyeHoles, 2, 0.55, {});
+  const rearMask = G2.merge([caps, sides]);
+  G2.xf(rearMask, [0, 0, 0], [Math.PI / 2, 0, 0]);
+  for (let i = 0; i < rearMask.p.length; i += 3) rearMask.p[i + 2] += rearCurve(rearMask.p[i]);
+  mesh("recessedFaceplate", rearMask, face);
+
+  const cushionMap = cv(128, 128);
+  const paint = cushionMap.getContext("2d");
+  paint.fillStyle = "#24252a";
+  paint.fillRect(0, 0, 128, 128);
+  for (let y = 8; y < 128; y += 16) {
+    for (let x = 4; x < 124; x += 16) {
+      paint.fillStyle = "#0c0c0f";
+      paint.beginPath();
+      paint.ellipse(x + (y % 32 === 8 ? 6 : 0), y, 1.5, 2.2, 0.35, 0, 2 * Math.PI);
+      paint.fill();
+    }
+  }
+  const upholstery = M({ color: [1, 1, 1], map: R.tex(cushionMap), rough: 0.82 });
+  const padLine = [[-6,22],[-17,14],[-39,11],[-62,10],[-76,17],[-81,36],[-78,61],[-65,64],[-31,65],
+    [0,65],[31,65],[65,64],[78,61],[81,36],[76,17],[62,10],[39,11],[17,14],[6,22]];
+  const padPath = G2.catmull(padLine.map(([x, y]) => [x, y, rearCurve(x) + 3.5]), 5);
+  const foam = G2.tube(padPath, 5, 12, { uvs: 0.045 });
+  for (let i = 0; i < foam.uv.length; i += 2) foam.uv[i] *= 1.6;
+  mesh("perforatedFaceCushion", foam, upholstery);
+  const coating = M({ color: hex("#7ea9d8"), metal: 0.55, rough: 0.13, clear: 0.88, env: 1.1 });
+  for (const x of [-33, 33]) {
+    const eye = N("opticalAssembly");
+    eye.pos = [x, 37, rearCurve(x) + 1.6];
+    goggles.add(eye);
+    mesh("eyeWell", G2.rbox(44, 25, 5, 4.5, 3), recess, [0, 0, -3.3], eye);
+    const lens = mesh("convexLens", G2.sphere(8.7, 36, 16), coating, [0, 0, 0.5], eye);
+    lens.scl = [1, 1, 0.39];
+    for (const [radius, material, z] of [[11, charcoal, 0], [9.5, ridge, 1.7]]) {
+      const ring = mesh("lensRetainer", G2.torus(radius, 0.85, 36, 10), material, [0, 0, z], eye);
+      ring.rot[0] = Math.PI / 2;
+    }
+    mesh("diopterSlot", G2.rbox(11, 20, 2.4, 1.45, 2), charcoal, [x < 0 ? 14.5 : -14.5, 0, 1.4], eye);
+  }
+  function maskSurfaceAt(x, y) {
+    let depth = rearCurve(x) + 2;
+    const { p, i } = rearMask;
+    for (let index = 0; index < i.length; index += 3) {
+      const a = i[index] * 3, b = i[index + 1] * 3, c = i[index + 2] * 3;
+      const bx = p[b] - p[a], by = p[b + 1] - p[a + 1];
+      const cx = p[c] - p[a], cy = p[c + 1] - p[a + 1];
+      const area = bx * cy - by * cx;
+      if (Math.abs(area) < 1e-6) continue;
+      const u = ((x - p[a]) * cy - (y - p[a + 1]) * cx) / area;
+      const v = (bx * (y - p[a + 1]) - by * (x - p[a])) / area;
+      if (u < 0 || v < 0 || u + v > 1) continue;
+      depth = Math.max(depth, p[a + 2] * (1 - u - v) + p[b + 2] * u + p[c + 2] * v);
+    }
+    return depth;
+  }
+  const cardDepth = maskSurfaceAt(-33, 53.5);
+  const sensorDepth = maskSurfaceAt(18, 55);
+  mesh("microSDRecess", G2.rbox(14, 5.5, 2.2, 1.45, 4), ridge, [-33, 53.5, cardDepth]);
+  mesh("microSDSlot", G2.rbox(11.2, 1.7, 1, 0.55, 3), recess, [-33, 53.5, cardDepth + 1.35]);
+  mesh("standbySensor", G2.rbox(4.2, 3.1, 1.65, 0.65, 2), recess, [18, 55, sensorDepth + 0.5]);
+  mesh("standbySensorWindow", G2.rbox(1.7, 1.3, 0.55, 0.25, 2), ridge, [18, 55, sensorDepth + 1.4]);
+
+  for (const x of [-83, 83]) {
+    const loop = beveled("strapLoop", S.rrect(0, 0, 10, 45, 2.1, 3), [S.rrect(0, 0, 3.4, 34, 1.2, 3)], 3, 0.75,
+      ridge, [x, 36, 46]);
+    loop.rot[0] = Math.PI / 2;
+  }
+  const strapPath = G2.catmull([[-83,36,47],[-94,29,69],[-89,13,104],[-56,13,132],[0,13,148],
+    [56,13,132],[89,13,104],[94,29,69],[83,36,47]], 6);
+  const strap = mesh("fabricHeadStrap", G2.tube(strapPath, 0, 0, { flat: [1.9, 22] }), MAT.leather);
+  strap.ud.noFrame = true;
+
+  goggles.ud = { receiver };
+  part(goggles, {
+    key: "goggles", name: PILOT_GOGGLES.name, cat: "el", sys: ["video"], level: 0,
+    anchor: [0, 69, -17], short: "1280 × 960 display · adjustable optics · integrated DVR",
+    lines: ["37° field of view, or 33° in race mode. IPD adjusts from 56 to 74 mm; focus from −4 D to +4 D.",
+      PILOT_GOGGLES.receiver, "Use the goggles guide for power, recording and connector specifications."]
+  });
+  const detail = (key, name, anchor, short, lines) =>
+    point(goggles, anchor, { key: "goggles." + key, name, parentKey: "goggles", short, lines, sys: ["video"], cat: "el" });
+  detail("ant", "Analog receiver bay", [-64, 32, -48], "Removable 5 V receiver module", [PILOT_GOGGLES.receiver, "The front insert depicts the accessory shown in the reference. Antenna connectors depend on the fitted module."]);
+  detail("cover", "Top controls", [38, 66, -15], "Power, fan, two menu joysticks and four push buttons", ["Left joystick opens the main menu. Right joystick opens the DVR menu.", "Dedicated buttons check battery, start or stop recording, and change receiver channel."]);
+  detail("ports", "Side inputs and module interfaces", [84, 35, 3], "DC barrel, AV in, micro-HDMI and secondary bay", ["The opposite side carries audio out / mic in and a separate head-tracker connector.", "The secondary bay supports 5 V, SDIO and UART."]);
+  detail("lens", "Eyepieces and diopter slots", [33, 38, rearCurve(33) + 4], "Independently adjustable IPD and focus", ["The underside carries the focus wheels and IPD sliders. A diopter slot is provided at each eyepiece."]);
+  detail("dvr", "microSD slot and standby sensor", [-33, 53.5, cardDepth + 2], "DVR records H.264 MP4 at 50 or 60 fps", ["The card slot is inside the faceplate. The standby sensor is near the other eyepiece."]);
+  return goggles;
+}
   // src/guides.js
   var esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
   var C = { red: "#c4161c", black: "#222", yellow: "#e0b000", white: "#bbb", grey: "#8a8b8e", green: "#1e9b3c", blue: "#1f5fd1", orange: "#ff7a00", brown: "#6e3f1c", nickel: "#9aa1a8", cell: "#2a4f9a", ink: "#1b1e24", mute: "#6b7280" };
@@ -6512,7 +6682,7 @@ const RUDRA_CONTROLLER = {
     intro: "The Orqa Justice analog camera feeds the FC camera/OSD path, then the integrated IRONghost Air Unit DS 5W transmits analog video on 5.8GHz. The Air Unit's frequency range is approximately 5.5–6.0GHz and output selections are 25mW, 100mW, 350mW, 1W, 1.5W, 2.5W and 5W.",
     market: [["Camera", "Orqa Justice · 1200 TVL", "4:3 / 16:9 switchable"], ["Integrated video transmitter", "IRONghost Air Unit DS 5W", "5.8GHz analog · up to 5W"], ["Antenna connectors", "MMCX × 3", "Two control radios and one video RF path"]],
     steps: ["Remove the camera lens cap and connect the Orqa Justice camera to the FC camera input using the correct camera cable.", "Connect Air Unit GND, VID, VBAT and S as shown in the Air Unit / FC connection diagram; do not connect the FC 5V output or the Air Unit T wire when using the standard 5W hybrid cable.", "Feed the Air Unit directly from battery voltage (2S–6S; 5S–6S highly recommended).", "Fit a suitable 5.8GHz antenna to the VTX MMCX connector before applying power.", "Select the band, channel and output power using the compatible Ghost / IRONghost controller menu; the aircraft manual describes sending the settings to the drone.", "Use adequate airflow at high output. Do not leave the aircraft powered on the ground at maximum VTX power for more than 60 seconds without airflow."],
-    diagram: () => chain([["Orqa Justice", "CVBS analog"], ["FC camera input", "OSD path"], ["IRONghost DS 5W", "Integrated 5.8GHz VTX"], ["MMCX antenna", "5.8GHz RF"], ["Analog goggles", "Compatible receiver"]], "Analog video path"),
+    diagram: () => chain([["Orqa Justice", "CVBS analog"], ["FC camera input", "OSD path"], ["IRONghost DS 5W", "Integrated 5.8GHz VTX"], ["MMCX antenna", "5.8GHz RF"], [PILOT_GOGGLES.name, "Compatible receiver module"]], "Analog video path"),
     tips: ["Always connect a suitable 5.8GHz antenna before powering the 5W Air Unit.", "The Air Unit reduces output power if its core temperature exceeds 85°C.", "Provide airflow during high-power operation; static bench operation can cause permanent damage."]
   };
   G3.gps = {
@@ -6551,12 +6721,21 @@ const RUDRA_CONTROLLER = {
     tips: ["The sticks are factory-calibrated. Recalibrate through the companion app after service if needed, and use a 1.5 mm hex driver for rear gimbal adjustment.", "Use the supplied manual and matching firmware utility for updates. Firmware update mode shows a white/blue/blue/white LED pattern."]
   };
   G3.goggles = {
-    title: "FPV goggles · 5.8GHz analog video",
-    intro: "The fitted camera and IRONghost Air Unit DS 5W form an analog 5.8GHz video path. The supplied manuals do not specify a goggles make or model; use goggles with a compatible 5.8GHz analog receiver.",
-    market: [["Compatible receiver", "5.8GHz analog FPV", "Required video format"], ["Goggles model", "Not specified", "Select compatible analog hardware"]],
-    steps: ["Fit the required 5.8GHz receive antennas to the goggles or receiver module.", "Select the same band and channel configured through the compatible Ghost / IRONghost controller menu.", "Confirm a stable picture before flight and check the goggles' DVR or display functions separately."],
-    diagram: () => chain([["Air Unit DS 5W", "5.8GHz analog"], ["5.8GHz antenna", "RF link"], ["Goggle receiver", "Analog"], ["FPV display", "Pilot view"]], "Analog FPV viewing path"),
-    tips: ["The supplied manuals do not specify a goggles brand, screen type, DVR format or antenna polarization."]
+    title: PILOT_GOGGLES.name,
+    intro: "These goggles have dual adjustable eyepieces, a replaceable face cushion, two module bays, and a built-in DVR. " + PILOT_GOGGLES.receiver,
+    specs: PILOT_GOGGLES.specs,
+    steps: [
+      "Adjust IPD and focus separately for each eye until the image feels comfortable. The adjustment controls are on the underside.",
+      "Select the input for your setup. Analog reception requires the installed receiver module and matching channel. External video can use AV in or micro-HDMI.",
+      "Press the left joystick for the main menu and the right joystick for DVR options. The fan button clears fogging and the battery button checks available power.",
+      "Insert a microSD card in the faceplate slot with contacts facing up. Use Quick Record to start or stop capture from the input being viewed."
+    ],
+    diagram: () => chain([["Top", "Power, fan, DVR and menu controls"], ["Sides", "Receiver, expansion bay and I/O"], ["Faceplate", "Lenses, microSD and standby sensor"], ["Underside", "IPD, focus and cooling intakes"]], "Goggles layout"),
+    tips: [
+      "Clean the optics with the dry lens cloth. Cleaning liquids may damage the coating.",
+      "Close the menu before powering off so changed settings are saved.",
+      "The DVR saves five-minute segments and records video and audio from the selected input. Receiver-generated overlays can appear in the recording, while the goggles’ own on-screen indicators are excluded."
+    ]
   };
   G3.hw = {
     title: "Mounts, straps & fasteners",
@@ -6588,7 +6767,7 @@ const RUDRA_CONTROLLER = {
     intro: "This RUDRA MR1- 5 classroom uses the analog-video configuration documented by the supplied aircraft and Air Unit manuals. It does not use a separate TBS Unify VTX or a digital MIPI camera system.",
     market: [["Camera", "Orqa Justice · 1200 TVL", "Fitted analog camera"], ["Video transmitter", "IRONghost Air Unit DS 5W", "Integrated control receiver + analog VTX"], ["Video RF", "5.8GHz · up to 5W", "Selectable power modes"]],
     steps: ["Connect camera +5V and GND to the camera power connector and camera video to the appropriate FC camera input.", "Use the FC camera/OSD path to pass the composite video toward the Air Unit video input.", "Use the documented 5-pin Air Unit hybrid cable: GND, VID, VBAT and S are used; T is listed as not currently used.", "For Betaflight/iNav, Air Unit S connects to FC UART TX. The manual notes that PX4/ArduPilot wiring convention may differ.", "Fit and inspect the 5.8GHz antenna, select a permitted channel and power level, and confirm reception on compatible analog goggles."],
-    diagram: () => chain([["Justice camera", "CVBS"], ["FC", "Camera / OSD"], ["Air Unit DS 5W", "Analog VTX"], ["5.8GHz antenna", "MMCX"], ["Analog goggles", "Video receive"]], "RUDRA MR1- 5 analog video system"),
+    diagram: () => chain([["Justice camera", "CVBS"], ["FC", "Camera / OSD"], ["Air Unit DS 5W", "Analog VTX"], ["5.8GHz antenna", "MMCX"], [PILOT_GOGGLES.name, "Video receive"]], "RUDRA MR1- 5 analog video system"),
     tips: ["Do not power the Air Unit without an antenna.", "Air Unit power comes directly from VBAT, not the FC 5V BEC.", "Do not assume SmartAudio, a separate VTX table, MIPI, or MSP DisplayPort are used by this integrated system."]
   };
   G3.goggles04 = {
@@ -6726,7 +6905,10 @@ const RUDRA_CONTROLLER = {
     return [["Controller", "Compatible IRONghost EW controller (aircraft reference)"], ["Receiver", "IRONghost Air Unit DS 5W integrated dual sub-GHz receiver"], ["Default bands", "915MHz primary + 433MHz secondary/shadow"], ["Protocol", "GHST"], ["Binding", "New aircraft enter binding mode on first power-up; allow approximately 30 seconds"], ["Safety", "Throttle low and arm switch disengaged before binding"]];
   }
   function goggles(c) {
-    return [["Video format", "5.8GHz analog"], ["Transmitter", "IRONghost Air Unit DS 5W integrated analog VTX"], ["Receiver", "Compatible analog 5.8GHz FPV goggles"], ["Channel / power", "Set through the compatible controller menu"], ["Goggles model", "Not specified in the supplied manuals"]];
+    if (c.ctrl === "of" && c.video === "analog") {
+      return [["Goggles", "Legacy SKY04X Pro demo"], ["Input", "Analog AV from the fibre ground module"]];
+    }
+    return [["Goggles", PILOT_GOGGLES.name], ["Aircraft video", PILOT_GOGGLES.receiver], ...PILOT_GOGGLES.specs];
   }
   function ardupilot(c) {
     return [["Flight controller", "Orqa FC 3030 F405 · STM32F405"], ["Firmware note", "The aircraft manual lists ArduPilot as an option; confirm exact target/connector wiring"], ["Control receiver", "IRONghost GHST · check UART direction for firmware"], ["GPS", "Use dedicated GPS/Magnetometer connector"], ["Motor layout", "4 motors · props-out · verify motor mapping with props removed"]];
@@ -6763,6 +6945,7 @@ const RUDRA_CONTROLLER = {
     class: '<path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M7 9.5V15c0 1.5 2.2 3 5 3s5-1.5 5-3V9.5"/>',
     lab: '<path d="M14 4l6 6-9 9H5v-6z"/><path d="M4 20l3-3"/>',
     servo: '<rect x="4" y="8" width="16" height="10" rx="2"/><circle cx="15" cy="8" r="3"/><path d="M15 5v-2M9 13h3"/>',
+    goggles: '<path d="M3 7h18l1 8-5 2-3-3h-4l-3 3-5-2z"/><path d="M5 10h5m4 0h5"/>',
     sticks: '<rect x="2" y="7" width="20" height="12" rx="4"/><circle cx="8" cy="13" r="2"/><circle cx="16" cy="13" r="2"/><path d="M12 7V3"/>',
     rf: '<path d="M5 12a7 7 0 0 1 14 0"/><path d="M8.5 12a3.5 3.5 0 0 1 7 0"/><circle cx="12" cy="12" r="1"/><path d="M12 13v8"/>',
     bom: '<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
@@ -6793,7 +6976,7 @@ const RUDRA_CONTROLLER = {
   var ELNAME = { rc: { rf: "IRONghost dual sub-GHz control", of: "Control link disabled" }, video: { "rf-digital": "Digital video · not fitted", "rf-analog": "5.8GHz analog video", "of-analog": "Analog video · not fitted", "of-digital": "Digital video · not fitted" } };
   var SYSCFG = {
     rc: { "rf-analog": "Compatible EW controller → IRONghost Air Unit DS 5W integrated receiver → GHST serial link → Orqa FC 3030 F405. Default radio bands: 915MHz primary and 433MHz secondary/shadow. The supplied manuals identify AES256 encryption and band-switching features." },
-    video: { "rf-analog": "Orqa Justice analog camera → FC camera input / OSD path → IRONghost Air Unit DS 5W integrated 5.8GHz analog VTX → suitable 5.8GHz antenna → analog FPV goggles. The Air Unit offers selectable output from 25mW to 5W." },
+    video: { "rf-analog": "Orqa Justice analog camera → FC camera input / OSD path → IRONghost Air Unit DS 5W integrated 5.8GHz analog VTX → suitable 5.8GHz antenna → the compatible receiver module in the FPV.One Pilot Goggles. The Air Unit offers selectable output from 25mW to 5W." },
     power: { "rf-analog": "P50B 4S1P Li-ion pack → XT60 → 30x30 60A AM32 ESC / FC battery input. The FC manual specifies 2S–6S input and a 5V 2A BEC. The IRONghost Air Unit requires a direct VBAT feed; do not route its power from the FC 5V output." },
     control: { "rf-analog": "Orqa FC 3030 F405 (STM32F405 + ICM-42688 IMU) → flight-control loop → four motor outputs → 60A AM32 ESC → four 2408 2200KV motors. GHST receiver data from the integrated IRONghost Air Unit is connected to an FC UART." },
     mounts: { "rf-analog": "Carbon-fibre 5-inch X-frame with front-mounted Orqa Justice camera, GPS module, XT60 battery connector and separate sub-GHz / 5.8GHz antenna paths. Keep payload mass centred and do not exceed the manual's 1kg recommended payload." },
@@ -6829,7 +7012,7 @@ const RUDRA_CONTROLLER = {
     build() {
       const a = this.a;
       const mm = $("#masterMenu");
-      const items = [["class", "Classroom", "explain parts"], ["radio", RUDRA_CONTROLLER.name, "inspect the handset"], ["lab", "Soldering lab", "repair trials"], ["servo", "Servo bench", "open & drive"], ["servoLink", "Connect to drone FC", "live PWM", true], ["sticks", "Flight dynamics", "sticks \u2192 motors"], ["rf", "Control & video link", "signal flow"], ["explode", "Exploded view", "all parts"], ["bom", "Parts list", "BOM & specs"], ["quiz", "Quiz", "name the part"]];
+      const items = [["class", "Classroom", "explain parts"], ["radio", RUDRA_CONTROLLER.name, "inspect the handset"], ["goggles", PILOT_GOGGLES.name, "inspect optics and controls"], ["lab", "Soldering lab", "repair trials"], ["servo", "Servo bench", "open & drive"], ["servoLink", "Connect to drone FC", "live PWM", true], ["sticks", "Flight dynamics", "sticks \u2192 motors"], ["rf", "Control & video link", "signal flow"], ["explode", "Exploded view", "all parts"], ["bom", "Parts list", "BOM & specs"], ["quiz", "Quiz", "name the part"]];
       mm.append(el("div", "mhead", "MASTER LINKS · RUDRA MR1- 5"));
       for (const [k, t, s, sub] of items) {
         const b = el("button", "mi" + (sub ? " sub" : ""), `${sub ? '<b class="tw">\u21B3</b>' : svg(k)}<span>${t}</span><em>${s}</em>`);
@@ -6928,9 +7111,9 @@ const RUDRA_CONTROLLER = {
       if (k === "lab") {
         a.setMode("lab");
       }
-      if (k === "radio") {
+      if (k === "radio" || k === "goggles") {
         this.hideHint();
-        a.focusPart(a.byKey.radio);
+        a.focusPart(a.byKey[k]);
       }
       if (k === "servo") {
         if (a.st.servoLink) a.setServoLink(false);
@@ -7176,7 +7359,8 @@ const RUDRA_CONTROLLER = {
         a.settings.designators = !a.settings.designators;
         this.renderFbar();
       }, a.settings.designators);
-      if (guideFor(base.key)) btn(base.key === "radio" ? "Controller guide" : "How to build", () => this.openGuide(base.key));
+      if (base.key === "goggles") btn(st2.flip ? "View front" : "View eyepieces", () => a.toggleFlip(), st2.flip);
+      if (guideFor(base.key)) btn(base.key === "radio" ? "Controller guide" : base.key === "goggles" ? "Goggles guide" : "How to build", () => this.openGuide(base.key));
       btn("Info", () => this.callout(this.coPart ? null : p), !!this.coPart);
       if (base.sys && base.sys.length) {
         const s0 = base.sys[0];
@@ -7215,7 +7399,7 @@ const RUDRA_CONTROLLER = {
       }
       const a = this.a;
       const wires = this.wiresOf(p);
-      co.querySelector(".in").innerHTML = `<h4>${p.name}</h4>${p.short ? `<div class="s">${p.short}</div>` : ""}<ul>${p.lines.map((l) => `<li>${l}</li>`).join("")}</ul>` + (wires.length ? `<div class="wires">${wires.map((w) => `<span class="wc"><i style="background:${WIRE[w.color] || "#ccc"}"></i>${w.label}</span>`).join("")}</div>` : "") + (guideFor(p.key) ? `<div class="acts"><button class="hb" data-k="${p.key}">${p.key.startsWith("radio") ? "Controller guide" : "How to build it"} \u203A</button></div>` : "");
+      co.querySelector(".in").innerHTML = `<h4>${p.name}</h4>${p.short ? `<div class="s">${p.short}</div>` : ""}<ul>${p.lines.map((l) => `<li>${l}</li>`).join("")}</ul>` + (wires.length ? `<div class="wires">${wires.map((w) => `<span class="wc"><i style="background:${WIRE[w.color] || "#ccc"}"></i>${w.label}</span>`).join("")}</div>` : "") + (guideFor(p.key) ? `<div class="acts"><button class="hb" data-k="${p.key}">${p.key.startsWith("radio") ? "Controller guide" : p.key.startsWith("goggles") ? "Goggles guide" : "How to build it"} \u203A</button></div>` : "");
       const hb = co.querySelector(".hb");
       if (hb) hb.onclick = () => this.openGuide(hb.dataset.k);
       co.classList.add("on");
@@ -7310,6 +7494,7 @@ const RUDRA_CONTROLLER = {
       sec(RUDRA_CONTROLLER.name.toUpperCase(), [["Dimensions", RUDRA_CONTROLLER.shell], ["Weight", RUDRA_CONTROLLER.weight], ["Charging", RUDRA_CONTROLLER.charge], ["Reference module", RUDRA_CONTROLLER.radio]]);
       sec("ELECTRONICS & CONNECTOR KIT", [["Orqa FC 3030 F405", "30.5 × 30.5mm mounting centres"], ["FC-to-ESC lead", "8-pin JST-GH · 60mm"], ["IRONghost Hybrid 5W cable", "FC 6-pin → Air Unit 5-pin · 60mm"], ["GPS cable options", "6-pin to open wire / JST-GH"], ["Camera cable", "6-pin to dual 3-pin camera connectors"], ["SiK telemetry cable", "4-pin to open wire"], ["Battery connection", "XT60"]]);
       const sund = [["Steel cable ties + screws for payload", "Recommended mounting method"], ["Battery straps", "Secure battery pack"], ["FC mounting gummies", "Use to isolate FC from vibration"], ["Correct JST-GH connector leads", "Use documented pinouts"], ["5.8GHz antenna", "Connect before powering Air Unit"]];
+      sec(PILOT_GOGGLES.name.toUpperCase(), PILOT_GOGGLES.specs);
       sec("MOUNTING & SAFETY ITEMS", sund);
       const wg = [["FC-to-ESC", "8-pin JST-GH · GND / VBAT / MOT1–MOT4 / TEL / CUR"], ["Air Unit", "GND / VID / VBAT / S / T (T not currently used)"], ["GPS / Magnetometer", "+5V / GND / SCL / SDA / TX3 / RX3"], ["Camera input", "+5V / GND / VID1 or VID2"], ["Controller link", "GHST · Air Unit S → FC UART TX (Betaflight/iNav)"]];
       sec("CONNECTOR SIGNAL REFERENCE", wg);
@@ -7407,10 +7592,10 @@ const RUDRA_CONTROLLER = {
       const g = guideFor(key);
       if (!g) return;
       this.gkey = key;
-      $("#dlgt").textContent = g === G3.radio ? g.title : "How to build it \xB7 " + g.title;
+      $("#dlgt").textContent = g.specs ? g.title : "How to build it \xB7 " + g.title;
       const tabs = $("#dlgtabs");
       tabs.innerHTML = "";
-      const guideTabs = g === G3.radio
+      const guideTabs = g.specs
         ? [["overview", "Overview"], ["specs", "Specifications"], ["build", "Setup"], ["diagram", "Layout"], ["tips", "Care"]]
         : [["overview", "Overview"], ["market", "Market options"], ["build", "How to build"], ["diagram", "Diagram"], ["tips", "Tips & safety"]];
       for (const [k, t] of guideTabs) {
@@ -9416,7 +9601,7 @@ const RUDRA_CONTROLLER = {
     battery: { phi: 0.85 },
     servo: { phi: 1.05 },
     radio: { phi: 0.82, theta: 2.91 },
-    goggles: { phi: 1.15, theta: 2.05 },
+    goggles: { phi: 0.98, theta: 2.77 },
     rx: { phi: 0.75 },
     gps: { phi: 0.8 },
     vtx: { phi: 0.7 },
@@ -9486,11 +9671,14 @@ const RUDRA_CONTROLLER = {
     }
     const pre = VIEW[p.key] || VIEW[(p.key.match(/^[a-z]+/) || [""])[0]] || {};
     const boardish = ["fc", "esc", "rx", "gps", "radio", "goggles", "goggles04", "groundStation", "groundStationHD"].includes(p.key);
-    const framing = p.pointOnly ? 1.25 : p.key === "radio" ? 0.68 : boardish ? 0.82 : 1;
+    const framing = p.pointOnly ? 1.25 : ["radio", "goggles"].includes(p.key) ? 0.68 : boardish ? 0.82 : 1;
     const dist = rad / Math.tan(cam.fov / 2) * framing + 12;
     const t = { target: center, r: clamp(dist, 40, 4e3) };
     if (pre.phi !== void 0) t.phi = pre.phi;
-    if (pre.theta !== void 0) t.theta = pre.theta + (st.flip && (p.key === "radio" || p.parentKey === "radio") ? Math.PI : 0);
+    const viewKey = p.parentKey || p.key;
+    const rearAccessory = st.flip && ["radio", "goggles"].includes(viewKey);
+    if (pre.theta !== void 0) t.theta = pre.theta + (rearAccessory ? Math.PI : 0);
+    if (rearAccessory && viewKey === "goggles") t.phi = 1.37;
     setOrbit(t, instant);
   }
   function back() {
@@ -9554,6 +9742,9 @@ const RUDRA_CONTROLLER = {
       radio.off[1] = st.flip ? 71 : 0;
       followFocus = null;
       frameFocus(byKey.radio);
+    } else if (f.key === "goggles" || f.parentKey === "goggles") {
+      followFocus = null;
+      frameFocus(byKey.goggles);
     } else setOrbit({ phi: 0.62 });
   }
   var ptr = { down: false, x: 0, y: 0, sx: 0, sy: 0, btn: 0, moved: false, touches: /* @__PURE__ */ new Map(), pinch: 0 };
@@ -9779,10 +9970,10 @@ const RUDRA_CONTROLLER = {
       }
       paths.push({ pts: wPts(wp("vtx_3")), mat: rfMat.sig, n: 8, speed: 0.6, size: 1.1 });
       if (ana) {
-        const a = ctx.antV.wp([0, 39, 0]), g = goggles2.wp([-70, 120, -40]);
-        paths.push({ pts: up(a, g, 70), mat: rfMat.vid, n: 14, speed: 0.45, size: 2.6 }, { pts: wPts(wp("ua_2")).reverse(), mat: rfMat.vid, n: 6, speed: 0.5, size: 1 }, { pts: wPts(wp("ca_2")), mat: rfMat.vid, n: 6, speed: 0.5, size: 1 });
+        const a = ctx.antV.wp([0, 39, 0]), g = goggles2.ud.receiver.wp([-14, 7.5, -2.85]);
+        paths.push({ pts: up(a, g, 70), mat: rfMat.vid, n: 14, speed: 0.45, size: 2.6 }, { pts: wPts(wp("vtx_1")).reverse(), mat: rfMat.vid, n: 6, speed: 0.5, size: 1 }, { pts: wPts(wp("cam_2")), mat: rfMat.vid, n: 6, speed: 0.5, size: 1 });
       } else {
-        const gg = goggles2.wp([-64, 112, -30]);
+        const gg = goggles2.ud.receiver.wp([0, 3, -2.7]);
         const auA = ctx.antR.wp([201, 0, 0]);
         const auB = ctx.antL.wp([54, 0, 0]);
         paths.push({ pts: up(auA, gg, 70), mat: rfMat.vid, n: 12, speed: 0.45, size: 2.6 }, { pts: up(auB, gg, 50), mat: rfMat.vid, n: 8, speed: 0.45, size: 2.2 }, { pts: wPts(wp("mipi")), mat: rfMat.vid, n: 6, speed: 0.5, size: 1 });

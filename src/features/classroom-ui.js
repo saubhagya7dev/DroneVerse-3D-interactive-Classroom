@@ -10,6 +10,7 @@
     class: '<path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M7 9.5V15c0 1.5 2.2 3 5 3s5-1.5 5-3V9.5"/>',
     lab: '<path d="M14 4l6 6-9 9H5v-6z"/><path d="M4 20l3-3"/>',
     servo: '<rect x="4" y="8" width="16" height="10" rx="2"/><circle cx="15" cy="8" r="3"/><path d="M15 5v-2M9 13h3"/>',
+    goggles: '<path d="M3 7h18l1 8-5 2-3-3h-4l-3 3-5-2z"/><path d="M5 10h5m4 0h5"/>',
     sticks: '<rect x="2" y="7" width="20" height="12" rx="4"/><circle cx="8" cy="13" r="2"/><circle cx="16" cy="13" r="2"/><path d="M12 7V3"/>',
     rf: '<path d="M5 12a7 7 0 0 1 14 0"/><path d="M8.5 12a3.5 3.5 0 0 1 7 0"/><circle cx="12" cy="12" r="1"/><path d="M12 13v8"/>',
     bom: '<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
@@ -40,7 +41,7 @@
   var ELNAME = { rc: { rf: "IRONghost dual sub-GHz control", of: "Control link disabled" }, video: { "rf-digital": "Digital video · not fitted", "rf-analog": "5.8GHz analog video", "of-analog": "Analog video · not fitted", "of-digital": "Digital video · not fitted" } };
   var SYSCFG = {
     rc: { "rf-analog": "Compatible EW controller → IRONghost Air Unit DS 5W integrated receiver → GHST serial link → Orqa FC 3030 F405. Default radio bands: 915MHz primary and 433MHz secondary/shadow. The supplied manuals identify AES256 encryption and band-switching features." },
-    video: { "rf-analog": "Orqa Justice analog camera → FC camera input / OSD path → IRONghost Air Unit DS 5W integrated 5.8GHz analog VTX → suitable 5.8GHz antenna → analog FPV goggles. The Air Unit offers selectable output from 25mW to 5W." },
+    video: { "rf-analog": "Orqa Justice analog camera → FC camera input / OSD path → IRONghost Air Unit DS 5W integrated 5.8GHz analog VTX → suitable 5.8GHz antenna → the compatible receiver module in the FPV.One Pilot Goggles. The Air Unit offers selectable output from 25mW to 5W." },
     power: { "rf-analog": "P50B 4S1P Li-ion pack → XT60 → 30x30 60A AM32 ESC / FC battery input. The FC manual specifies 2S–6S input and a 5V 2A BEC. The IRONghost Air Unit requires a direct VBAT feed; do not route its power from the FC 5V output." },
     control: { "rf-analog": "Orqa FC 3030 F405 (STM32F405 + ICM-42688 IMU) → flight-control loop → four motor outputs → 60A AM32 ESC → four 2408 2200KV motors. GHST receiver data from the integrated IRONghost Air Unit is connected to an FC UART." },
     mounts: { "rf-analog": "Carbon-fibre 5-inch X-frame with front-mounted Orqa Justice camera, GPS module, XT60 battery connector and separate sub-GHz / 5.8GHz antenna paths. Keep payload mass centred and do not exceed the manual's 1kg recommended payload." },
@@ -76,7 +77,7 @@
     build() {
       const a = this.a;
       const mm = $("#masterMenu");
-      const items = [["class", "Classroom", "explain parts"], ["radio", RUDRA_CONTROLLER.name, "inspect the handset"], ["lab", "Soldering lab", "repair trials"], ["servo", "Servo bench", "open & drive"], ["servoLink", "Connect to drone FC", "live PWM", true], ["sticks", "Flight dynamics", "sticks \u2192 motors"], ["rf", "Control & video link", "signal flow"], ["explode", "Exploded view", "all parts"], ["bom", "Parts list", "BOM & specs"], ["quiz", "Quiz", "name the part"]];
+      const items = [["class", "Classroom", "explain parts"], ["radio", RUDRA_CONTROLLER.name, "inspect the handset"], ["goggles", PILOT_GOGGLES.name, "inspect optics and controls"], ["lab", "Soldering lab", "repair trials"], ["servo", "Servo bench", "open & drive"], ["servoLink", "Connect to drone FC", "live PWM", true], ["sticks", "Flight dynamics", "sticks \u2192 motors"], ["rf", "Control & video link", "signal flow"], ["explode", "Exploded view", "all parts"], ["bom", "Parts list", "BOM & specs"], ["quiz", "Quiz", "name the part"]];
       mm.append(el("div", "mhead", "MASTER LINKS · RUDRA MR1- 5"));
       for (const [k, t, s, sub] of items) {
         const b = el("button", "mi" + (sub ? " sub" : ""), `${sub ? '<b class="tw">\u21B3</b>' : svg(k)}<span>${t}</span><em>${s}</em>`);
@@ -175,9 +176,9 @@
       if (k === "lab") {
         a.setMode("lab");
       }
-      if (k === "radio") {
+      if (k === "radio" || k === "goggles") {
         this.hideHint();
-        a.focusPart(a.byKey.radio);
+        a.focusPart(a.byKey[k]);
       }
       if (k === "servo") {
         if (a.st.servoLink) a.setServoLink(false);
@@ -423,7 +424,8 @@
         a.settings.designators = !a.settings.designators;
         this.renderFbar();
       }, a.settings.designators);
-      if (guideFor(base.key)) btn(base.key === "radio" ? "Controller guide" : "How to build", () => this.openGuide(base.key));
+      if (base.key === "goggles") btn(st2.flip ? "View front" : "View eyepieces", () => a.toggleFlip(), st2.flip);
+      if (guideFor(base.key)) btn(base.key === "radio" ? "Controller guide" : base.key === "goggles" ? "Goggles guide" : "How to build", () => this.openGuide(base.key));
       btn("Info", () => this.callout(this.coPart ? null : p), !!this.coPart);
       if (base.sys && base.sys.length) {
         const s0 = base.sys[0];
@@ -462,7 +464,7 @@
       }
       const a = this.a;
       const wires = this.wiresOf(p);
-      co.querySelector(".in").innerHTML = `<h4>${p.name}</h4>${p.short ? `<div class="s">${p.short}</div>` : ""}<ul>${p.lines.map((l) => `<li>${l}</li>`).join("")}</ul>` + (wires.length ? `<div class="wires">${wires.map((w) => `<span class="wc"><i style="background:${WIRE[w.color] || "#ccc"}"></i>${w.label}</span>`).join("")}</div>` : "") + (guideFor(p.key) ? `<div class="acts"><button class="hb" data-k="${p.key}">${p.key.startsWith("radio") ? "Controller guide" : "How to build it"} \u203A</button></div>` : "");
+      co.querySelector(".in").innerHTML = `<h4>${p.name}</h4>${p.short ? `<div class="s">${p.short}</div>` : ""}<ul>${p.lines.map((l) => `<li>${l}</li>`).join("")}</ul>` + (wires.length ? `<div class="wires">${wires.map((w) => `<span class="wc"><i style="background:${WIRE[w.color] || "#ccc"}"></i>${w.label}</span>`).join("")}</div>` : "") + (guideFor(p.key) ? `<div class="acts"><button class="hb" data-k="${p.key}">${p.key.startsWith("radio") ? "Controller guide" : p.key.startsWith("goggles") ? "Goggles guide" : "How to build it"} \u203A</button></div>` : "");
       const hb = co.querySelector(".hb");
       if (hb) hb.onclick = () => this.openGuide(hb.dataset.k);
       co.classList.add("on");
@@ -557,6 +559,7 @@
       sec(RUDRA_CONTROLLER.name.toUpperCase(), [["Dimensions", RUDRA_CONTROLLER.shell], ["Weight", RUDRA_CONTROLLER.weight], ["Charging", RUDRA_CONTROLLER.charge], ["Reference module", RUDRA_CONTROLLER.radio]]);
       sec("ELECTRONICS & CONNECTOR KIT", [["Orqa FC 3030 F405", "30.5 × 30.5mm mounting centres"], ["FC-to-ESC lead", "8-pin JST-GH · 60mm"], ["IRONghost Hybrid 5W cable", "FC 6-pin → Air Unit 5-pin · 60mm"], ["GPS cable options", "6-pin to open wire / JST-GH"], ["Camera cable", "6-pin to dual 3-pin camera connectors"], ["SiK telemetry cable", "4-pin to open wire"], ["Battery connection", "XT60"]]);
       const sund = [["Steel cable ties + screws for payload", "Recommended mounting method"], ["Battery straps", "Secure battery pack"], ["FC mounting gummies", "Use to isolate FC from vibration"], ["Correct JST-GH connector leads", "Use documented pinouts"], ["5.8GHz antenna", "Connect before powering Air Unit"]];
+      sec(PILOT_GOGGLES.name.toUpperCase(), PILOT_GOGGLES.specs);
       sec("MOUNTING & SAFETY ITEMS", sund);
       const wg = [["FC-to-ESC", "8-pin JST-GH · GND / VBAT / MOT1–MOT4 / TEL / CUR"], ["Air Unit", "GND / VID / VBAT / S / T (T not currently used)"], ["GPS / Magnetometer", "+5V / GND / SCL / SDA / TX3 / RX3"], ["Camera input", "+5V / GND / VID1 or VID2"], ["Controller link", "GHST · Air Unit S → FC UART TX (Betaflight/iNav)"]];
       sec("CONNECTOR SIGNAL REFERENCE", wg);
@@ -654,10 +657,10 @@
       const g = guideFor(key);
       if (!g) return;
       this.gkey = key;
-      $("#dlgt").textContent = g === G3.radio ? g.title : "How to build it \xB7 " + g.title;
+      $("#dlgt").textContent = g.specs ? g.title : "How to build it \xB7 " + g.title;
       const tabs = $("#dlgtabs");
       tabs.innerHTML = "";
-      const guideTabs = g === G3.radio
+      const guideTabs = g.specs
         ? [["overview", "Overview"], ["specs", "Specifications"], ["build", "Setup"], ["diagram", "Layout"], ["tips", "Care"]]
         : [["overview", "Overview"], ["market", "Market options"], ["build", "How to build"], ["diagram", "Diagram"], ["tips", "Tips & safety"]];
       for (const [k, t] of guideTabs) {

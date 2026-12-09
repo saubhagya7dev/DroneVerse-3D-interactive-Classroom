@@ -197,7 +197,7 @@
     intro: "The Orqa Justice analog camera feeds the FC camera/OSD path, then the integrated IRONghost Air Unit DS 5W transmits analog video on 5.8GHz. The Air Unit's frequency range is approximately 5.5–6.0GHz and output selections are 25mW, 100mW, 350mW, 1W, 1.5W, 2.5W and 5W.",
     market: [["Camera", "Orqa Justice · 1200 TVL", "4:3 / 16:9 switchable"], ["Integrated video transmitter", "IRONghost Air Unit DS 5W", "5.8GHz analog · up to 5W"], ["Antenna connectors", "MMCX × 3", "Two control radios and one video RF path"]],
     steps: ["Remove the camera lens cap and connect the Orqa Justice camera to the FC camera input using the correct camera cable.", "Connect Air Unit GND, VID, VBAT and S as shown in the Air Unit / FC connection diagram; do not connect the FC 5V output or the Air Unit T wire when using the standard 5W hybrid cable.", "Feed the Air Unit directly from battery voltage (2S–6S; 5S–6S highly recommended).", "Fit a suitable 5.8GHz antenna to the VTX MMCX connector before applying power.", "Select the band, channel and output power using the compatible Ghost / IRONghost controller menu; the aircraft manual describes sending the settings to the drone.", "Use adequate airflow at high output. Do not leave the aircraft powered on the ground at maximum VTX power for more than 60 seconds without airflow."],
-    diagram: () => chain([["Orqa Justice", "CVBS analog"], ["FC camera input", "OSD path"], ["IRONghost DS 5W", "Integrated 5.8GHz VTX"], ["MMCX antenna", "5.8GHz RF"], ["Analog goggles", "Compatible receiver"]], "Analog video path"),
+    diagram: () => chain([["Orqa Justice", "CVBS analog"], ["FC camera input", "OSD path"], ["IRONghost DS 5W", "Integrated 5.8GHz VTX"], ["MMCX antenna", "5.8GHz RF"], [PILOT_GOGGLES.name, "Compatible receiver module"]], "Analog video path"),
     tips: ["Always connect a suitable 5.8GHz antenna before powering the 5W Air Unit.", "The Air Unit reduces output power if its core temperature exceeds 85°C.", "Provide airflow during high-power operation; static bench operation can cause permanent damage."]
   };
   G3.gps = {
@@ -236,12 +236,21 @@
     tips: ["The sticks are factory-calibrated. Recalibrate through the companion app after service if needed, and use a 1.5 mm hex driver for rear gimbal adjustment.", "Use the supplied manual and matching firmware utility for updates. Firmware update mode shows a white/blue/blue/white LED pattern."]
   };
   G3.goggles = {
-    title: "FPV goggles · 5.8GHz analog video",
-    intro: "The fitted camera and IRONghost Air Unit DS 5W form an analog 5.8GHz video path. The supplied manuals do not specify a goggles make or model; use goggles with a compatible 5.8GHz analog receiver.",
-    market: [["Compatible receiver", "5.8GHz analog FPV", "Required video format"], ["Goggles model", "Not specified", "Select compatible analog hardware"]],
-    steps: ["Fit the required 5.8GHz receive antennas to the goggles or receiver module.", "Select the same band and channel configured through the compatible Ghost / IRONghost controller menu.", "Confirm a stable picture before flight and check the goggles' DVR or display functions separately."],
-    diagram: () => chain([["Air Unit DS 5W", "5.8GHz analog"], ["5.8GHz antenna", "RF link"], ["Goggle receiver", "Analog"], ["FPV display", "Pilot view"]], "Analog FPV viewing path"),
-    tips: ["The supplied manuals do not specify a goggles brand, screen type, DVR format or antenna polarization."]
+    title: PILOT_GOGGLES.name,
+    intro: "These goggles have dual adjustable eyepieces, a replaceable face cushion, two module bays, and a built-in DVR. " + PILOT_GOGGLES.receiver,
+    specs: PILOT_GOGGLES.specs,
+    steps: [
+      "Adjust IPD and focus separately for each eye until the image feels comfortable. The adjustment controls are on the underside.",
+      "Select the input for your setup. Analog reception requires the installed receiver module and matching channel. External video can use AV in or micro-HDMI.",
+      "Press the left joystick for the main menu and the right joystick for DVR options. The fan button clears fogging and the battery button checks available power.",
+      "Insert a microSD card in the faceplate slot with contacts facing up. Use Quick Record to start or stop capture from the input being viewed."
+    ],
+    diagram: () => chain([["Top", "Power, fan, DVR and menu controls"], ["Sides", "Receiver, expansion bay and I/O"], ["Faceplate", "Lenses, microSD and standby sensor"], ["Underside", "IPD, focus and cooling intakes"]], "Goggles layout"),
+    tips: [
+      "Clean the optics with the dry lens cloth. Cleaning liquids may damage the coating.",
+      "Close the menu before powering off so changed settings are saved.",
+      "The DVR saves five-minute segments and records video and audio from the selected input. Receiver-generated overlays can appear in the recording, while the goggles’ own on-screen indicators are excluded."
+    ]
   };
   G3.hw = {
     title: "Mounts, straps & fasteners",
@@ -273,7 +282,7 @@
     intro: "This RUDRA MR1- 5 classroom uses the analog-video configuration documented by the supplied aircraft and Air Unit manuals. It does not use a separate TBS Unify VTX or a digital MIPI camera system.",
     market: [["Camera", "Orqa Justice · 1200 TVL", "Fitted analog camera"], ["Video transmitter", "IRONghost Air Unit DS 5W", "Integrated control receiver + analog VTX"], ["Video RF", "5.8GHz · up to 5W", "Selectable power modes"]],
     steps: ["Connect camera +5V and GND to the camera power connector and camera video to the appropriate FC camera input.", "Use the FC camera/OSD path to pass the composite video toward the Air Unit video input.", "Use the documented 5-pin Air Unit hybrid cable: GND, VID, VBAT and S are used; T is listed as not currently used.", "For Betaflight/iNav, Air Unit S connects to FC UART TX. The manual notes that PX4/ArduPilot wiring convention may differ.", "Fit and inspect the 5.8GHz antenna, select a permitted channel and power level, and confirm reception on compatible analog goggles."],
-    diagram: () => chain([["Justice camera", "CVBS"], ["FC", "Camera / OSD"], ["Air Unit DS 5W", "Analog VTX"], ["5.8GHz antenna", "MMCX"], ["Analog goggles", "Video receive"]], "RUDRA MR1- 5 analog video system"),
+    diagram: () => chain([["Justice camera", "CVBS"], ["FC", "Camera / OSD"], ["Air Unit DS 5W", "Analog VTX"], ["5.8GHz antenna", "MMCX"], [PILOT_GOGGLES.name, "Video receive"]], "RUDRA MR1- 5 analog video system"),
     tips: ["Do not power the Air Unit without an antenna.", "Air Unit power comes directly from VBAT, not the FC 5V BEC.", "Do not assume SmartAudio, a separate VTX table, MIPI, or MSP DisplayPort are used by this integrated system."]
   };
   G3.goggles04 = {

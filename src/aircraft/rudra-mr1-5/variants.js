@@ -202,7 +202,7 @@
     g4.pos = goggles3.pos.slice();
     g4.rot = goggles3.rot.slice();
     world2.add(g4);
-    tag2(g4, ["analog"]);
+    tag2(g4, ["of", "analog"]);
     part(g4, {
       key: "goggles04",
       name: "Goggles \xB7 Skyzone SKY04X Pro (analog)",

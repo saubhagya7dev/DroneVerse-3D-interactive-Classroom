@@ -38,7 +38,10 @@
     return [["Controller", "Compatible IRONghost EW controller (aircraft reference)"], ["Receiver", "IRONghost Air Unit DS 5W integrated dual sub-GHz receiver"], ["Default bands", "915MHz primary + 433MHz secondary/shadow"], ["Protocol", "GHST"], ["Binding", "New aircraft enter binding mode on first power-up; allow approximately 30 seconds"], ["Safety", "Throttle low and arm switch disengaged before binding"]];
   }
   function goggles(c) {
-    return [["Video format", "5.8GHz analog"], ["Transmitter", "IRONghost Air Unit DS 5W integrated analog VTX"], ["Receiver", "Compatible analog 5.8GHz FPV goggles"], ["Channel / power", "Set through the compatible controller menu"], ["Goggles model", "Not specified in the supplied manuals"]];
+    if (c.ctrl === "of" && c.video === "analog") {
+      return [["Goggles", "Legacy SKY04X Pro demo"], ["Input", "Analog AV from the fibre ground module"]];
+    }
+    return [["Goggles", PILOT_GOGGLES.name], ["Aircraft video", PILOT_GOGGLES.receiver], ...PILOT_GOGGLES.specs];
   }
   function ardupilot(c) {
     return [["Flight controller", "Orqa FC 3030 F405 · STM32F405"], ["Firmware note", "The aircraft manual lists ArduPilot as an option; confirm exact target/connector wiring"], ["Control receiver", "IRONghost GHST · check UART direction for firmware"], ["GPS", "Use dedicated GPS/Magnetometer connector"], ["Motor layout", "4 motors · props-out · verify motor mapping with props removed"]];
