@@ -3,14 +3,14 @@
   var SHORT = { rf: "IRONghost EW", of: "inactive", analog: "analog", digital: "inactive" };
   var cfgLabel = (c) => "IRONghost dual sub-GHz control · 5.8GHz analog video";
   var VTXTABLE = [
-    "# RUDRA MR1-5 uses the integrated IRONghost Air Unit DS 5W analog VTX.",
+    "# RUDRA MR1- 5 uses the integrated IRONghost Air Unit DS 5W analog VTX.",
     "# Select band, channel and output power through the compatible Ghost / IRONghost controller menu.",
     "# Do not load a generic SmartAudio VTX table for this integrated Air Unit configuration.",
     "# Available output selections in the Air Unit manual: 25mW, 100mW, 350mW, 1W, 1.5W, 2.5W, 5W."
   ];
   function betaflight(c) {
     return [
-      "# RUDRA MR1-5 · Droneverse classroom reference",
+      "# RUDRA MR1- 5 · Droneverse classroom reference",
       "# Flight controller: Orqa FC 3030 F405",
       "# Confirm the installed firmware target and wiring against the exact FC revision before flashing.",
       "# Control: IRONghost Air Unit DS 5W integrated receiver; GHST protocol.",
@@ -57,7 +57,7 @@
       "Keep payload centre of gravity near the aircraft centre and do not exceed the 1kg recommended payload."
     ];
   }
-  function swDiff(a, b) { return ["This RUDRA MR1-5 classroom is configured for IRONghost EW control and 5.8GHz analog video; alternate legacy variants are disabled."]; }
+  function swDiff(a, b) { return ["This RUDRA MR1- 5 classroom is configured for IRONghost EW control and 5.8GHz analog video; alternate legacy variants are disabled."]; }
   function cliHTML(c) { return `<pre class="cli">${esc2(betaflight(c))}</pre>`; }
   function tableHTML(rows, h2 = ["Setting", "Value"]) {
     return `<table class="gt"><tr><th>${h2[0]}</th><th>${h2[1]}</th></tr>${rows.map((r) => `<tr><td><b>${esc2(r[0])}</b></td><td>${esc2(r[1])}</td></tr>`).join("")}</table>`;

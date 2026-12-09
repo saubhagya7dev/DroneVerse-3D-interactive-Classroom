@@ -55,12 +55,12 @@
     video: "Orqa Justice analog camera (1200 TVL; 4:3 / 16:9 switchable) → FC camera input / OSD → IRONghost Air Unit DS 5W 5.8GHz analog transmitter → MMCX antenna. The Air Unit offers 25mW, 100mW, 350mW, 1W, 1.5W, 2.5W and 5W output selections.",
     nav: "GPS module → dedicated GPS/Magnetometer connector on the FC: +5V, GND, SCL, SDA, TX3 and RX3. The aircraft manual does not specify the GPS module brand or chipset.",
     aux: "The FC has an onboard AC beeper. Its 7-pin payload/MFC connector provides GHST passthrough, UART and four GPIOs; check the installed accessory pinout before use.",
-    frame: "RUDRA MR1-5 is represented as a five-inch carbon-fibre quad frame with four replaceable motor/arm assemblies. The supplied aircraft manual does not state wheelbase or plate thicknesses; model dimensions are a visual approximation.",
+    frame: "RUDRA MR1- 5 is represented as a five-inch carbon-fibre quad frame with four replaceable motor/arm assemblies. The supplied aircraft manual does not state wheelbase or plate thicknesses; model dimensions are a visual approximation.",
     propulsion: "4 × 2408 2200KV brushless motors with 5-inch propellers. The reference aircraft uses props-out: CW on M1 and M4; CCW on M2 and M3. Markings: 5144R = CW, 5144 = CCW.",
     "power-hw": "P50B 4S1P Li-ion battery is supplied (321g) and connects by XT60. P50B 4S2P or a similar pack is recommended for best range with a typical payload.",
     mounts: "Front camera mount for the Orqa Justice analog camera, elevated GPS module, two sub-GHz antenna paths and one 5.8GHz video antenna path. Maintain clearance from carbon, battery leads and moving propellers.",
     fasteners: "Use the correct supplied mounting hardware. FC isolation gummies reduce propeller-induced sensor noise and help protect the IMU from shock. The supplied manuals do not publish all frame screw lengths or plate thicknesses.",
-    servo: "Payload options depend on the installed accessory. The FC manual documents a 7-pin payload connector with GHST passthrough, UART and GPIOs; no servo model is specified for RUDRA MR1-5."
+    servo: "Payload options depend on the installed accessory. The FC manual documents a 7-pin payload connector with GHST passthrough, UART and GPIOs; no servo model is specified for RUDRA MR1- 5."
   };
   var UI = class {
     constructor(api2) {
@@ -77,7 +77,7 @@
       const a = this.a;
       const mm = $("#masterMenu");
       const items = [["class", "Classroom", "explain parts"], ["lab", "Soldering lab", "repair trials"], ["servo", "Servo bench", "open & drive"], ["servoLink", "Connect to drone FC", "live PWM", true], ["sticks", "Flight dynamics", "sticks \u2192 motors"], ["rf", "Control & video link", "signal flow"], ["explode", "Exploded view", "all parts"], ["bom", "Parts list", "BOM & specs"], ["quiz", "Quiz", "name the part"]];
-      mm.append(el("div", "mhead", "MASTER LINKS · RUDRA MR1-5"));
+      mm.append(el("div", "mhead", "MASTER LINKS · RUDRA MR1- 5"));
       for (const [k, t, s, sub] of items) {
         const b = el("button", "mi" + (sub ? " sub" : ""), `${sub ? '<b class="tw">\u21B3</b>' : svg(k)}<span>${t}</span><em>${s}</em>`);
         b.dataset.k = k;
@@ -328,7 +328,7 @@
       tP.onclick = () => {
         a.st.propsOut = !a.st.propsOut;
         tP.classList.toggle("on", a.st.propsOut);
-        this.toast(a.st.propsOut ? "Props-out selected · verify the four motor directions against the RUDRA MR1-5 layout before fitting propellers." : "Props-in selected · not the documented RUDRA MR1-5 layout.", 3500);
+        this.toast(a.st.propsOut ? "Props-out selected · verify the four motor directions against the RUDRA MR1- 5 layout before fitting propellers." : "Props-in selected · not the documented RUDRA MR1- 5 layout.", 3500);
       };
       rPO.append(tP);
       box2.append(rPO);
@@ -548,7 +548,7 @@
         body.append(el("div", "bomh", t));
         for (const [a2, b] of rows2) body.append(el("div", "hw", `<span>${a2}</span><b>${b}</b>`));
       };
-      sec("RUDRA MR1-5 FRAME & MOUNTING", [["Carbon-fibre body and arms", "5-inch platform"], ["Battery straps", "2 illustrated"], ["Payload mounting", "Steel cable ties + screws recommended"], ["Payload balance", "Keep centre of gravity near aircraft centre"], ["Maximum recommended payload", "1kg"], ["Propeller layout", "Props-out · 5144R CW / 5144 CCW"]]);
+      sec("RUDRA MR1- 5 FRAME & MOUNTING", [["Carbon-fibre body and arms", "5-inch platform"], ["Battery straps", "2 illustrated"], ["Payload mounting", "Steel cable ties + screws recommended"], ["Payload balance", "Keep centre of gravity near aircraft centre"], ["Maximum recommended payload", "1kg"], ["Propeller layout", "Props-out · 5144R CW / 5144 CCW"]]);
       sec("ELECTRONICS & CONNECTOR KIT", [["Orqa FC 3030 F405", "30.5 × 30.5mm mounting centres"], ["FC-to-ESC lead", "8-pin JST-GH · 60mm"], ["IRONghost Hybrid 5W cable", "FC 6-pin → Air Unit 5-pin · 60mm"], ["GPS cable options", "6-pin to open wire / JST-GH"], ["Camera cable", "6-pin to dual 3-pin camera connectors"], ["SiK telemetry cable", "4-pin to open wire"], ["Battery connection", "XT60"]]);
       const sund = [["Steel cable ties + screws for payload", "Recommended mounting method"], ["Battery straps", "Secure battery pack"], ["FC mounting gummies", "Use to isolate FC from vibration"], ["Correct JST-GH connector leads", "Use documented pinouts"], ["5.8GHz antenna", "Connect before powering Air Unit"]];
       sec("MOUNTING & SAFETY ITEMS", sund);

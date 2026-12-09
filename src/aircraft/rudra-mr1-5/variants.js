@@ -87,7 +87,7 @@
     sma.pos = [0, 10, 76];
     sma.rot = [0.55, 0, 0];
     ctx2.antMount.add(sma);
-    tag2(sma, ["rf", "analog"]);
+    tag2(sma, ["of", "analog"]);
     part(sma, {
       key: "antSMA",
       name: "Video antenna \xB7 5.8 GHz RHCP (SMA)",
@@ -184,7 +184,7 @@
       lines: ["Clamp the fibre end so a pull can never reach the connector", "Bare 250 \xB5m fibre is fusion-spliced to a yellow 2 mm FC/UPC patch cord (splice under the clear lid)", "Clean and inspect the FC/UPC end-face before every mating"]
     });
     tag2(radio2.ud.scr, ["rf"]);
-    const scrOF = decal(56, 18, label(1024, 330, [{ t: "GX12   \u26A17.6V   INT OFF", s: 46, w: 700, c: "#e9f3ff", f: "Consolas, monospace" }, { t: "EXT CRSF \xB7 fibre link", s: 48, w: 700, c: "#ffffff", f: "Consolas, monospace" }, { t: "TLM 22.6V  SAT 14  ALT 0m", s: 44, w: 600, c: "#cfe7ff", f: "Consolas, monospace" }, { t: "RUDRA MR1-5", s: 44, w: 600, c: "#e9f3ff", f: "Consolas, monospace" }], { bg: "#000000" }), { unlit: true });
+    const scrOF = decal(56, 18, label(1024, 330, [{ t: "GX12   \u26A17.6V   INT OFF", s: 46, w: 700, c: "#e9f3ff", f: "Consolas, monospace" }, { t: "EXT CRSF \xB7 fibre link", s: 48, w: 700, c: "#ffffff", f: "Consolas, monospace" }, { t: "TLM 22.6V  SAT 14  ALT 0m", s: 44, w: 600, c: "#cfe7ff", f: "Consolas, monospace" }, { t: "RUDRA MR1- 5", s: 44, w: 600, c: "#e9f3ff", f: "Consolas, monospace" }], { bg: "#000000" }), { unlit: true });
     scrOF.pos = radio2.ud.scr.pos.slice();
     radio2.add(scrOF);
     tag2(scrOF, ["of"]);
@@ -263,7 +263,7 @@
       else pts.push([25, 27, -24], [12, 30, -46], [fc, [fp[0], 4.5, fp[2] - 5]], [fc, fp]);
       add({ key: "ua_" + k, color: c, r: 0.36, rs: 6, sys: ["video"], label: lab2, cfg: ["rf", "analog"], pts });
     });
-    add({ key: "ua_coax", color: "coax", r: 0.9, rs: 8, sys: ["video"], label: "RG178 MMCX \u2192 SMA pigtail (80 mm)", cfg: ["rf", "analog"], pts: [[un, un.ud.mmcxOut], [un, [6.8, 7.2, 33]], [5, 32, 70], [3, 42, 80], [sma, [0, -26, 0]], [sma, sma.ud.rear]] });
+    add({ key: "ua_coax", color: "coax", r: 0.9, rs: 8, sys: ["video"], label: "RG178 MMCX \u2192 SMA pigtail (80 mm)", cfg: ["of", "analog"], pts: [[un, un.ud.mmcxOut], [un, [6.8, 7.2, 33]], [5, 32, 70], [3, 42, 80], [sma, [0, -26, 0]], [sma, sma.ud.rear]] });
     const skyW = [["black", "F_0", "Black · module GND → FC GND", ["fibre", "power"]], ["red", "R_VBAT", "Red · module VCC ← FC VBAT (only if module accepts 7–26V)", ["fibre", "power"]], ["green", "R_RX1", "Green · module TX → FC RX1 (CRSF)", ["fibre", "rc"]], ["white", "R_TX1", "White · module RX ← FC TX1 (CRSF telemetry)", ["fibre", "rc"]], ["black", "R_GND_2", "Black · module GND (video) → FC GND", ["fibre", "power"]], ["yellow", "R_VID2", "Yellow · module VIDEO ← FC VID2", ["fibre", "video"]]];
     for (const [mod, v, cfg] of [[smC, "c", ["of", "analog"]], [smH, "h", ["of", "digital"]]]) {
       skyW.forEach(([c, pad, lab2, sys], k) => {

@@ -275,9 +275,14 @@
     for (let k = 0; k < 4; k++) {
       anod(MAT.bells[k], Array.isArray(t.bell) ? t.bell[k] : t.bell, key === "stealth" ? 0.38 : 0.28);
       const pc = Array.isArray(t.prop) ? t.prop[k] : t.prop;
-      MAT.props[k].color = hex(pc);
-      MAT.props[k].rough = key === "stealth" ? 0.5 : 0.42;
-      MAT.props[k].clear = key === "stealth" ? 0.08 : 0.25;
+      const prop = MAT.props[k];
+      const clearStock = key === "stealth";
+      prop.color = hex(clearStock ? "#b7c9d3" : pc);
+      prop.rough = clearStock ? 0.19 : 0.42;
+      prop.clear = clearStock ? 0.95 : 0.25;
+      prop.opacity = clearStock ? 0.6 : 1;
+      prop.transparent = clearStock;
+      prop.depthWrite = !clearStock;
     }
     anod(MAT.motorBase, t.base, 0.38);
     anod(MAT.standoff, t.standoff, 0.3);

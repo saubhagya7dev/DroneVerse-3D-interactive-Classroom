@@ -2,7 +2,7 @@
 
 DroneVerse personal and for trainers interactive classroom
 
-The RUDRA MR1-5 classroom covers component identification, system diagrams, wiring exercises, and a quiz.
+The RUDRA MR1- 5 classroom covers component identification, system diagrams, wiring exercises, and a quiz.
 
 ## Open or share
 

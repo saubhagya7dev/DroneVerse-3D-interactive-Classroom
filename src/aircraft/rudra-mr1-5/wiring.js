@@ -140,7 +140,7 @@
         r: W28 * 0.9,
         sys: ["nav"],
         label: lab2,
-        pts: [[gps, [2.5 + o, -6, -6]], [gps, [2.5 + o, -9, -8]], [ctx2.cover, [3 + o * 0.6, 8, 66]], [ctx2.cover, [10 + o * 0.5, -1, 62]], [10 + o * 0.5, 40, 30], [fc, [fp[0], 5, fp[2] + 6]], [fc, fp]]
+        pts: [[gps, [2.5 + o, -6, -6]], [gps, [2.5 + o, -9, -8]], [ctx2.cover, [3 + o * 0.6, -5, -57]], [ctx2.cover, [10 + o * 0.5, -8, -45]], [10 + o * 0.5, 35, -34], [fc, [fp[0], 5, fp[2] + 6]], [fc, fp]]
       });
     });
     const au = ctx2.au;
@@ -164,7 +164,16 @@
       const fp = requireFCPad(pad, "Camera harness");
       H.add({ key: "cam_" + k, color, r: W28 * 0.72, sys: ["video"], label: lab2, pts: [[ctx2.cam, [0, -5.5 + k * 1.1, 10.9]], [ctx2.cam, [0, -6.5 + k * 1.1, 15]], [0, 35 - k * 1.6, -52], [0, 32 - k * 1.6, -38], [fc, [fp[0], 3.5, fp[2] + 4]], [fc, fp]] });
     });
-    for (const [s, ant, ux] of [[-1, ctx2.antL, -10], [1, ctx2.antR, 0]]) H.add({ key: "antc" + s, color: "coax", r: 0.6, sys: ["rc"], label: "IRONghost sub-GHz MMCX antenna feed", pts: [[au, [ux, 2.4, 15.9]], [au, [ux, 3.4, 20]], [ant, [0, -10, 0]], [ant, [0, -5.5, 0]]] });
+    const controlFeeds = [
+      { id: -1, antenna: ctx2.antL, portX: -10, route: [[-19, 16, 63], [-20, 16, -61], [-11, 4, -112]] },
+      { id: 1, antenna: ctx2.antR, portX: 0, route: [[9, 14, 79], [5, 5, 130]] }
+    ];
+    for (const { id, antenna, portX, route } of controlFeeds) {
+      H.add({
+        key: "antc" + id, color: "coax", r: 0.6, sys: ["rc"], label: "IRONghost sub-GHz MMCX antenna feed",
+        pts: [[au, [portX, 2.4, 15.9]], [au, [portX, 3.4, 20]], ...route, [antenna, [0, 0, -Math.sign(id) * 9]], [antenna, [0, 0, 0]]]
+      });
+    }
     H.add({ key: "antcV", color: "coax", r: 0.6, sys: ["video"], label: "IRONghost 5.8GHz VTX MMCX antenna feed", pts: [[au, [10, 2.4, 15.9]], [au, [10, 3.4, 20]], [ctx2.antV, [0, -10, 0]], [ctx2.antV, [0, -5.5, 0]]] });
     addFillets(H, fc, esc3);
     return H;

@@ -952,7 +952,7 @@
     bridge: { msg: "Solder bridge", effect: "Shorts neighbouring pads: 5 V to G = dead short, TX to RX = garbled data, two motor phases = burnt ESC channel.", fix: "Flux + desolder wick, then re-solder with less solder." },
     burnt: { msg: "Overheated joint", effect: "The pad can lift off the board and its trace can break \u2013 repair then needs a jumper wire to the nearest via.", fix: "Keep dwell under ~3 s at 350 \xB0C; use a bigger tip instead of more time." },
     two: { msg: "Two wires on one pad", effect: "Two outputs drive one line (they fight) or a device is wired in parallel where it should not be.", fix: "One wire per pad unless the diagram says otherwise." },
-    mdir: { msg: "Motor rotation does not match the props-out diagram", effect: "A motor rotating in the wrong direction will not produce the intended thrust direction for its installed propeller.", fix: "Remove all propellers, verify motor order and rotation in the FC / ESC configurator, and compare the result with the RUDRA MR1-5 reference diagram before fitting props." }
+    mdir: { msg: "Motor rotation does not match the props-out diagram", effect: "A motor rotating in the wrong direction will not produce the intended thrust direction for its installed propeller.", fix: "Remove all propellers, verify motor order and rotation in the FC / ESC configurator, and compare the result with the RUDRA MR1- 5 reference diagram before fitting props." }
   };
   function wrongMsg(w, pd, pads) {
     const n = pd.name;

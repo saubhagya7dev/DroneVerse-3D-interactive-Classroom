@@ -164,7 +164,7 @@
     const cover = () => {
       setOff(ctx.cover, [0, 100, 0]);
       setOff(batG, [0, 175, 0]);
-      setOff(ctx.xt.ud.female, [0, 172, 14]);
+      setOff(ctx.xt.ud.female, [0, -14, 172]);
     };
     const E = st.explode;
     if (E > 1e-3) {
@@ -251,7 +251,11 @@
       if (k === "cam") lift(ctx.cam, [0, 12, -36 * sp]);
       if (k === "cap") lift(ctx.cap, [0, 26 * sp, 0]);
       if (k === "buzzer") lift(ctx.bz, [0, 28 * sp, 0]);
-      if (k === "gps") lift(ctx.gps, [0, 34 * sp, 0]);
+      if (k === "gps") {
+        lift(ctx.gps, [0, 34 * sp, 0]);
+        setFade(ctx.gps.ud.enclosure, 0.14);
+        setFade(ctx.gps.ud.gpsMarking, 0);
+      }
       if (k === "xt60" || f.parentKey === "xt60") {
         setOff(ctx.xt.ud.female, [0, 0, 24 * sp]);
         for (const n of ctx.xt.ud.shrink) setFade(n, 0.22);
@@ -261,7 +265,7 @@
       }
       if (k === "battery" || f.parentKey === "battery") {
         setOff(batG, [0, 150 * sp, 0]);
-        setOff(ctx.xt.ud.female, [0, 147 * sp, 14]);
+        setOff(ctx.xt.ud.female, [0, -14, 147 * sp]);
         setFade(ctx.battery.ud.wrap, 0.1);
         setFade(ctx.battery.ud.top, 0);
         setFade(ctx.battery.ud.stripe, 0.15);
@@ -935,12 +939,12 @@
       const rxA = ctx.au.wp([0, 30, 0]);
       paths.push({ pts: up(tx, rxA, 60), mat: rfMat.rc, n: 14, speed: 0.55, size: 2.6 }, { pts: wPts(wp("rx_R2")), mat: rfMat.sig, n: 8, speed: 0.6, size: 1.1 });
       if (ana) {
-        const a = V.sma.wp(V.sma.ud.tip), g = V.g4.wp([-70, 120, -40]);
+        const a = ctx.antV.wp([0, 39, 0]), g = goggles2.wp([-70, 120, -40]);
         paths.push({ pts: up(a, g, 70), mat: rfMat.vid, n: 14, speed: 0.45, size: 2.6 }, { pts: wPts(wp("ua_2")).reverse(), mat: rfMat.vid, n: 6, speed: 0.5, size: 1 }, { pts: wPts(wp("ca_2")), mat: rfMat.vid, n: 6, speed: 0.5, size: 1 });
       } else {
         const gg = goggles2.wp([-64, 112, -30]);
-        const auA = ctx.antR.wp([0, 40, 0]);
-        const auB = ctx.antL.wp([0, 40, 0]);
+        const auA = ctx.antR.wp([201, 0, 0]);
+        const auB = ctx.antL.wp([54, 0, 0]);
         paths.push({ pts: up(auA, gg, 70), mat: rfMat.vid, n: 12, speed: 0.45, size: 2.6 }, { pts: up(auB, gg, 50), mat: rfMat.vid, n: 8, speed: 0.45, size: 2.2 }, { pts: wPts(wp("mipi")), mat: rfMat.vid, n: 6, speed: 0.5, size: 1 });
       }
     } else {
@@ -1044,13 +1048,13 @@
     scene.update(null);
     const mw = (k) => ctx.motors[k].wp([0, 40, 0]);
     const off = (p, d) => v3.add(p, d);
-    dimLine(off(mw("M2"), [0, 30, 0]), off(mw("M3"), [0, 30, 0]), (u) => "Approx. model diagonal " + u(D.wheelbase * 0.5));
-    dimLine(off(mw("M4"), [0, 18, -24]), off(mw("M2"), [0, 18, -24]), (u) => "Motor-to-motor " + u(332.07));
-    dimLine(off(mw("M2"), [28, 18, 0]), off(mw("M1"), [28, 18, 0]), (u) => u(268.18));
+    dimLine(off(mw("M2"), [0, 30, 0]), off(mw("M3"), [0, 30, 0]), (u) => "Approx. model diagonal " + u(v3.dist(mw("M2"), mw("M3"))));
+    dimLine(off(mw("M4"), [0, 18, -24]), off(mw("M2"), [0, 18, -24]), (u) => "Motor-to-motor " + u(v3.dist(mw("M4"), mw("M2"))));
+    dimLine(off(mw("M2"), [28, 18, 0]), off(mw("M1"), [28, 18, 0]), (u) => u(v3.dist(mw("M2"), mw("M1"))));
     const m1 = ctx.motors.M1.wp([0, 44, 0]);
-    dimLine(off(m1, [-127, 6, 0]), off(m1, [127, 6, 0]), (u) => "Prop \xD8 " + u(254));
+    dimLine(off(m1, [-63.5, 6, 0]), off(m1, [63.5, 6, 0]), (u) => "Prop \xD8 " + u(127));
     const b0 = drone.wp([0, 0, -90]), b1 = drone.wp([0, 50.5, -90]);
-    dimLine(off(b0, [-40, 0, 0]), off(b1, [-40, 0, 0]), (u) => "Frame " + u(50.5));
+    dimLine(off(b0, [-40, 0, 0]), off(b1, [-40, 0, 0]), (u) => "Frame " + u(v3.dist(b0, b1)));
   }
   var lab = new Lab(R2, () => mode);
   var api = {

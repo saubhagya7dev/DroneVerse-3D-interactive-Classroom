@@ -72,7 +72,7 @@
       ["Four 5-inch propellers · props-out", "#3a3d42"],
       ["Front Orqa Justice camera · GPS · three RF antenna paths", "#565b63"]
     ];
-    let b = T(450, 24, "RUDRA MR1-5 · reference-based 3D assembly", { s: 15, w: 800 });
+    let b = T(450, 24, "RUDRA MR1- 5 · reference-based 3D assembly", { s: 15, w: 800 });
     layers.forEach(([t, c], i) => {
       const y = 48 + i * 42;
       b += `<rect x="170" y="${y}" width="560" height="22" rx="5" fill="${c}"/>` + T(450, y + 39, t, { s: 11.5, w: 600 });
@@ -129,11 +129,11 @@
   }
   var G3 = {};
   G3.frame = {
-    title: "RUDRA MR1-5 · 5-inch carbon-fibre frame",
-    intro: "RUDRA MR1-5 is presented here as Droneverse's product name for the five-inch multi-role quad platform described by the supplied aircraft reference. The manual shows a carbon-fibre body and arms, four motor stations, a front FPV camera, top-mounted battery straps, GPS and external antennas. It does not provide manufacturing CAD, a wheelbase value, or plate-thickness measurements.",
-    market: [["RUDRA MR1-5 frame reference", "5-inch · carbon-fibre body and arms", "This classroom model"], ["Published dimensions", "Not stated in supplied aircraft manual", "Do not use the visual model as a machining drawing"]],
+    title: "RUDRA MR1- 5 · 5-inch carbon-fibre frame",
+    intro: "RUDRA MR1- 5 is presented here as Droneverse's product name for the five-inch multi-role quad platform described by the supplied aircraft reference. The manual shows a carbon-fibre body and arms, four motor stations, a front FPV camera, top-mounted battery straps, GPS and external antennas. It does not provide manufacturing CAD, a wheelbase value, or plate-thickness measurements.",
+    market: [["RUDRA MR1- 5 frame reference", "5-inch · carbon-fibre body and arms", "This classroom model"], ["Published dimensions", "Not stated in supplied aircraft manual", "Do not use the visual model as a machining drawing"]],
     steps: ["Identify the four arm and motor positions and inspect the carbon-fibre surfaces for cracks or delamination.", "Check the FC/ESC stack mounting points and verify the supplied mounting hardware fits without forcing the boards.", "Route battery, camera, GPS and antenna leads away from propeller arcs and sharp carbon edges.", "Fit the battery straps through the frame slots and verify the pack cannot slide under acceleration or braking.", "For payload mounting, keep the centre of gravity near the centre of the aircraft; use the mounting method and fasteners described in the aircraft manual."],
-    diagram: () => chain([["Carbon body", "Frame centre"], ["Four arms", "Motor mounts"], ["30x30 stack", "FC + ESC"], ["5-inch props", "Props-out"]], "RUDRA MR1-5 airframe overview"),
+    diagram: () => chain([["Carbon body", "Frame centre"], ["Four arms", "Motor mounts"], ["30x30 stack", "FC + ESC"], ["5-inch props", "Props-out"]], "RUDRA MR1- 5 airframe overview"),
     tips: ["The page model is an educational 3D approximation, not verified manufacturing CAD.", "The aircraft manual recommends a maximum payload of 1kg and keeping its centre of gravity near the aircraft centre.", "The manual recommends steel cable ties and screws for robust payload mounting; ordinary zip ties are described as less secure."]
   };
   G3.motor = {
@@ -157,7 +157,7 @@
     intro: "The aircraft manual identifies a P50B 4S1P Li-ion pack as the supplied battery and lists its mass as 321g. For the best range with a typical payload, it recommends a P50B 4S2P pack or a similar battery. Capacity and exact dimensions are not stated in the supplied aircraft manual.",
     market: [["Supplied pack", "P50B 4S1P Li-ion · 321g", "Aircraft manual"], ["Payload/range recommendation", "P50B 4S2P Li-ion or similar", "Aircraft manual"]],
     steps: ["Inspect the pack wrapper, leads and XT60 connector for damage before use.", "Confirm battery polarity and connector condition before connecting the pack to the aircraft.", "Secure the pack with both battery straps so it cannot shift in flight.", "Keep the battery position close to the centre of gravity; re-check balance after fitting a payload.", "Use a charger and charge profile specified for the exact battery pack; the aircraft manual does not state charge current or capacity."],
-    diagram: () => chain([["P50B cells", "4S1P Li-ion"], ["XT60", "Battery output"], ["60A ESC", "Power bus"], ["FC + Air Unit", "Direct VBAT / regulated rails"]], "RUDRA MR1-5 power path"),
+    diagram: () => chain([["P50B cells", "4S1P Li-ion"], ["XT60", "Battery output"], ["60A ESC", "Power bus"], ["FC + Air Unit", "Direct VBAT / regulated rails"]], "RUDRA MR1- 5 power path"),
     tips: ["The IRONghost Air Unit DS 5W is powered directly from battery voltage; do not substitute the FC 5V output.", "For the manual's payload/range recommendation, use a suitable 4S2P pack or equivalent."]
   };
   G3.xt60 = {
@@ -221,7 +221,7 @@
     intro: "The MRM1-5 aircraft manual identifies Orqa Tac.Ctrl as the mandatory controller device for the EW / IRONghost variant represented here. The supplied manuals do not describe the Tac.Ctrl hardware controls or menu layout in detail.",
     market: [["EW controller", "Orqa Tac.Ctrl", "Mandatory per aircraft manual"], ["ISM controller", "Orqa FPV.Ctrl + Ghost UberLite Tx Module", "Alternative ISM variant only"]],
     steps: ["Confirm the aircraft is configured with the IRONghost EW control link.", "Before binding, set the throttle stick to its lowest position and keep the arm switch disengaged.", "On first power-up, the aircraft enters binding mode by default; start the bind procedure on Tac.Ctrl.", "Allow approximately 30 seconds for the binding process to complete.", "When rebinding an already paired aircraft, use the IRONghost bind button on the powered aircraft and then start binding on the controller.", "Verify control inputs, failsafe and telemetry before flight."],
-    diagram: () => chain([["Orqa Tac.Ctrl", "EW controller"], ["IRONghost DS 5W", "Integrated receiver"], ["GHST serial", "FC UART"], ["FC F405", "Flight control"]], "RUDRA MR1-5 control link"),
+    diagram: () => chain([["Orqa Tac.Ctrl", "EW controller"], ["IRONghost DS 5W", "Integrated receiver"], ["GHST serial", "FC UART"], ["FC F405", "Flight control"]], "RUDRA MR1- 5 control link"),
     tips: ["The aircraft manual states Tac.Ctrl is mandatory for the EW version.", "The source manuals contain a secondary-band frequency discrepancy: the MRM1-5 text on page 8 says 490MHz, while its overview diagram and EW section show 433MHz and the Air Unit manual lists 915 + 433MHz. Verify the actual Tac.Ctrl profile and supplied hardware before use."]
   };
   G3.goggles = {
@@ -239,7 +239,7 @@
     steps: ["Secure the battery with the supplied straps and check that it cannot shift.", "Inspect the carbon-fibre body and arms for cracks, delamination or loose hardware.", "Keep control and video antennas clear of the frame, power wiring and propeller arcs.", "For payload mounting, use steel cable ties and screws as recommended; keep its centre of gravity near the aircraft centre."],
     tips: ["Use the FC silicone mounting gummies as described in the FC manual.", "Verify motor fastener length against the actual installed motor and frame hardware."]
   };
-  G3.cap = { title: "Optional input filter · verify actual ESC", intro: "A filter capacitor is not listed as standard equipment in the supplied RUDRA MR1-5 reference material. The classroom's component is illustrative only.", market: [["Installed ESC revision", "Check its own manual / silkscreen", "Required before adding parts"], ["Capacitor value / voltage rating", "Not specified", "Do not infer from this model"]], steps: ["Inspect the actual ESC for marked CAP pads and polarity.", "Select components only from the ESC manufacturer's documentation.", "Have the power input inspected before first power-up."], tips: ["Do not use the illustrative 3D geometry as a soldering guide."] };
+  G3.cap = { title: "Optional input filter · verify actual ESC", intro: "A filter capacitor is not listed as standard equipment in the supplied RUDRA MR1- 5 reference material. The classroom's component is illustrative only.", market: [["Installed ESC revision", "Check its own manual / silkscreen", "Required before adding parts"], ["Capacitor value / voltage rating", "Not specified", "Do not infer from this model"]], steps: ["Inspect the actual ESC for marked CAP pads and polarity.", "Select components only from the ESC manufacturer's documentation.", "Have the power input inspected before first power-up."], tips: ["Do not use the illustrative 3D geometry as a soldering guide."] };
   G3.buzzer = { title: "Onboard AC beeper · FC 3030 F405", intro: "The supplied FC manual specifies an onboard AC beeper. It does not document an external buzzer connector or a separate buzzer model.", market: [["Onboard beeper", "Integrated on FC", "FC manual specification"], ["External lost-model buzzer", "Not specified", "Optional accessory only if separately approved"]], steps: ["Confirm the beeper function in the installed FC firmware.", "Do not connect an external buzzer to unverified pads or power rails."], tips: ["The detailed circuit and sounder specifications are not published in the supplied FC manual."] };
   G3.spool = {
     title: "Fibre spool \xB7 5 km G.657.A2",
@@ -259,10 +259,10 @@
   };
   G3.vtxA = {
     title: "Analog video · IRONghost Air Unit DS 5W",
-    intro: "This RUDRA MR1-5 classroom uses the analog-video configuration documented by the supplied aircraft and Air Unit manuals. It does not use a separate TBS Unify VTX or a digital MIPI camera system.",
+    intro: "This RUDRA MR1- 5 classroom uses the analog-video configuration documented by the supplied aircraft and Air Unit manuals. It does not use a separate TBS Unify VTX or a digital MIPI camera system.",
     market: [["Camera", "Orqa Justice · 1200 TVL", "Fitted analog camera"], ["Video transmitter", "IRONghost Air Unit DS 5W", "Integrated control receiver + analog VTX"], ["Video RF", "5.8GHz · up to 5W", "Selectable power modes"]],
     steps: ["Connect camera +5V and GND to the camera power connector and camera video to the appropriate FC camera input.", "Use the FC camera/OSD path to pass the composite video toward the Air Unit video input.", "Use the documented 5-pin Air Unit hybrid cable: GND, VID, VBAT and S are used; T is listed as not currently used.", "For Betaflight/iNav, Air Unit S connects to FC UART TX. The manual notes that PX4/ArduPilot wiring convention may differ.", "Fit and inspect the 5.8GHz antenna, select a permitted channel and power level, and confirm reception on compatible analog goggles."],
-    diagram: () => chain([["Justice camera", "CVBS"], ["FC", "Camera / OSD"], ["Air Unit DS 5W", "Analog VTX"], ["5.8GHz antenna", "MMCX"], ["Analog goggles", "Video receive"]], "RUDRA MR1-5 analog video system"),
+    diagram: () => chain([["Justice camera", "CVBS"], ["FC", "Camera / OSD"], ["Air Unit DS 5W", "Analog VTX"], ["5.8GHz antenna", "MMCX"], ["Analog goggles", "Video receive"]], "RUDRA MR1- 5 analog video system"),
     tips: ["Do not power the Air Unit without an antenna.", "Air Unit power comes directly from VBAT, not the FC 5V BEC.", "Do not assume SmartAudio, a separate VTX table, MIPI, or MSP DisplayPort are used by this integrated system."]
   };
   G3.goggles04 = {

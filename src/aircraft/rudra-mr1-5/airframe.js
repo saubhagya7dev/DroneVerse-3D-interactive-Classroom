@@ -5,10 +5,9 @@
     yMidTop: 13.5,
     yTop: 48.5,
     yTopTop: 50.5,
-    MX: 166.04,
-    MZ: 134.09,
-    stackZ: -20,
-    wheelbase: 427
+    MX: 167,
+    MZ: 167,
+    stackZ: -20
   };
   var MOTORS = [
     { k: "M1", i: 0, x: D.MX, z: D.MZ, root: [23.4, 50], dir: 1, label: "Motor 1 \xB7 rear right \xB7 CW" },
@@ -102,31 +101,20 @@
       short: "Carbon-fibre centre structure",
       lines: ["Centre frame structure for the flight-controller / ESC stack and integrated Air Unit.", "The supplied aircraft manual does not publish plate thickness or internal stack clearance dimensions."]
     });
-    // Perimeter side rails: added from the manual's outer protective frame outline.
-    // Keep the v6 centre body, arms, motor stations and 427 mm wheelbase unchanged.
+    // Model units are twice the displayed size. The guards define the square footprint.
     const perimeter = N("perimeterSideRails");
-    const railMat = MAT.carbon;
-    const railEdgeMat = MAT.carbonEdge;
-    const railY = D.yArm + 3.5;
-    const railSpecs = [
-      { name: "leftSideEdge",  w: 7, h: 8, d: 350, pos: [-218, railY, 0] },
-      { name: "rightSideEdge", w: 7, h: 8, d: 350, pos: [ 218, railY, 0] },
-      { name: "frontSideEdge", w: 436, h: 8, d: 7, pos: [0, railY, -175] },
-      { name: "rearSideEdge",  w: 436, h: 8, d: 7, pos: [0, railY,  175] }
-    ];
-    for (const r of railSpecs) {
-      const rail = N(r.name, G2.box(r.w, r.h, r.d), railMat);
-      rail.pos = r.pos;
-      perimeter.add(rail);
-      const edge = N(r.name + "Edge", G2.box(r.w + 0.35, 0.7, r.d + 0.35), railEdgeMat);
-      edge.pos = [r.pos[0], r.pos[1] + r.h * 0.43, r.pos[2]];
-      perimeter.add(edge);
-    }
-    // Reinforced corner blocks visually tie the perimeter rails into the four motor guards.
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-      const corner = N("perimeterCorner", G2.rbox(18, 11, 18, 2, 3), MAT.carbon);
-      corner.pos = [sx * 211, railY, sz * 168];
-      perimeter.add(corner);
+    const railY = D.yArm + 2;
+    for (const side of [-1, 1]) {
+      const longEdge = carbonPlate("sideRail", [
+        [173, -176], [188, -176], [188, 176], [173, 176], [175, 147], [175, -147]
+      ].map(([x, z]) => [side * x, -z]), [], 8);
+      const crossEdge = carbonPlate("crossRail", [
+        [-178, 175], [-126, 175], [-112, 169], [-98, 167], [98, 167],
+        [112, 169], [126, 175], [178, 175], [178, 163], [128, 163],
+        [115, 157], [99, 154], [-99, 154], [-115, 157], [-128, 163], [-178, 163]
+      ].map(([x, z]) => [x, -side * z]), [], 8);
+      longEdge.pos[1] = crossEdge.pos[1] = railY;
+      perimeter.add(longEdge, crossEdge);
     }
     frame.add(perimeter);
     part(perimeter, {
@@ -135,10 +123,10 @@
       cat: "hw",
       sys: ["frame"],
       level: 1,
-      anchor: [218, railY, 0],
+      anchor: [183, railY + 8, 0],
       short: "Carbon-fibre outer side edges",
       lines: [
-        "Outer protective side rails follow the rectangular perimeter visible in the supplied RUDRA MR1-5 reference drawings and product photographs.",
+        "Outer protective side rails follow the rectangular perimeter visible in the supplied RUDRA MR1- 5 reference drawings and product photographs.",
         "The supplied manual does not publish rail cross-section, exact dimensions or material layup; these rails are a visual reconstruction, not a certified replacement frame part."
       ]
     });
@@ -166,6 +154,24 @@
       arm.ud.dir = [dx / L, dz / L];
       frame.add(arm);
       ctx2.arms[m.k] = arm;
+      const fairing = G2.bevelPlate([
+        [3, -13], [19, -17], [39, -16], [77, -10], [103, -7],
+        [101, 6], [75, 9], [31, 14], [10, 13], [2, 7]
+      ], [], 7, 2.5, {});
+      const shell = N("armFairing", G2.merge([fairing.caps, fairing.sides]), MAT.tpu);
+      shell.pos[1] = 7.3;
+      arm.add(shell);
+
+      // An open inner edge leaves the motor bell and windings visible.
+      const sx = Math.sign(m.x), sz = Math.sign(m.z);
+      const bumper = G2.bevelPlate([
+        [-33, 28], [-22, 38], [17, 38], [32, 30], [38, 17], [38, -22],
+        [28, -33], [17, -30], [23, -17], [25, 6], [20, 19], [7, 25],
+        [-13, 25], [-26, 19]
+      ].map(([x, z]) => [sx * x, -sz * z]), [], 34, 6, {});
+      const corner = N("motorCornerGuard", G2.merge([bumper.caps, bumper.sides]), MAT.tpu);
+      corner.pos = [m.x, -10, m.z];
+      frame.add(corner);
       part(arm, {
         key: "arm" + m.k,
         name: "Arm (" + m.k + ")",
@@ -315,25 +321,13 @@
     const holes = [
       ...standoffXZ.map(([x, z]) => holeAt(x, z)),
       ...sideXZ.map(([x, z]) => holeAt(x, z)),
-      S.slot(21, 30 - 11, 21, 30 + 11, 1.6, 6),
-      S.slot(-21, 30 - 11, -21, 30 + 11, 1.6, 6),
-      S.slot(21, -30 - 11, 21, -30 + 11, 1.6, 6),
-      S.slot(-21, -30 - 11, -21, -30 + 11, 1.6, 6),
-      S.slot(0, 52, 0, 12, 5, 10),
-      S.slot(0, -8, 0, -46, 5, 10),
-      S.slot(10, 66, 10, 58, 1.1, 5),
-      holeAt(6, 70, 3.2),
-      holeAt(-6, 70, 3.2),
-      holeAt(16, 74, 3.2),
-      holeAt(-16, 74, 3.2),
-      S.slot(10.5, 40, 10.5, 24, 2.2, 6),
-      S.slot(-10.5, 40, -10.5, 24, 2.2, 6),
-      S.slot(10.5, -20, 10.5, -36, 2.2, 6),
-      S.slot(-10.5, -20, -10.5, -36, 2.2, 6)
+      ...[-1, 1].flatMap(sx => [-1, 1].map(sz =>
+        S.slot(sx * 10.5, sz * 21 - 10, sx * 10.5, sz * 21 + 10, 3.8, 8)
+      ))
     ];
     const tl = [];
     for (const [x, z] of standoffXZ) tl.push(...S.circle(x, -z, 5.5, 14));
-    const top = carbonPlate("topPlate", S.hull([...S.rrect(0, 2, 50, 156, 6, 6), ...tl]), holes, 2);
+    const top = carbonPlate("topPlate", S.hull([...S.rrect(0, 1, 44, 160, 6, 6), ...tl]), holes, 3);
     cover.add(top);
     part(top, {
       key: "topPlate",
@@ -345,44 +339,24 @@
       short: "Upper carbon-fibre body section",
       lines: ["Upper body section shown as an educational reconstruction from the aircraft overview.", "Exact plate thickness, slot dimensions and fastening pattern are not supplied in the aircraft manual.", "Click to inspect the layers and internal electronics."]
     });
-    const pad = N("pad", G2.rbox(44, 2, 124, 0.8, 2), MAT.rubberGrey);
-    pad.pos = [0, 3, 0];
-    cover.add(pad);
     const b = new Batch();
     for (const [x, z] of standoffXZ) b.add(MAT.screwBlack, screwM3(6), [x, 2, z]);
     for (const [x, z] of sideXZ) b.add(MAT.screwBlack, screwM3(12), [x, 2, z]);
     for (const nd of b.nodes("topscrews")) cover.add(nd);
-    const mast = N("gpsMast");
-    const base = N("mastBase", G2.rbox(22, 7, 12, 2, 3), MAT.tpu);
-    base.pos = [0, 5.5, 70];
-    mast.add(base);
-    const rod = N("mastRod", G2.cyl(3.5, 46, 24), MAT.plasticBlack);
-    rod.pos = [0, 9 + 23, 70];
-    mast.add(rod);
-    const plat = N("mastPlat", G2.rbox(22, 3, 22, 1.5, 3), MAT.tpu);
-    plat.pos = [0, 9 + 46 + 1.5, 70];
-    mast.add(plat);
-    const ms = new Batch();
-    for (const x of [-6, 6]) ms.add(MAT.screwBlack, screwM3(10), [x, 0, 70], [Math.PI, 0, 0]);
-    for (const x of [-16, 16]) ms.add(MAT.screwBlack, screwM3(10), [x, 0, 74], [Math.PI, 0, 0]);
-    for (const nd of ms.nodes("mastScrews")) {
-      nd.ud.sys = ["fasteners", "mounts"];
-      cover.add(nd);
-    }
-    cover.add(mast);
-    part(mast, {
-      key: "gpsMast",
-      name: "GPS module mount · illustrative",
-      cat: "hw",
-      sys: ["mounts", "nav"],
-      level: 1,
-      anchor: [0, 30, 70],
-      short: "GPS mounting position · illustrative",
-      lines: ["The aircraft overview identifies a GPS module on the upper rear area.", "The manual does not specify the mast height or GPS / magnetometer model."]
-    });
+    const gpsMount = N("gpsMount");
+    gpsMount.pos = [0, 0, -57];
+    const base = N("gpsMountBase", G2.rbox(30, 3, 29, 2, 4), MAT.tpu);
+    base.pos[1] = 1.5;
+    gpsMount.add(base);
     const gps = buildGPS();
-    gps.pos = [0, 9 + 46 + 3, 70];
-    cover.add(gps);
+    gps.pos[1] = 3;
+    gpsMount.add(gps);
+    cover.add(gpsMount);
+    part(gpsMount, {
+      key: "gpsMast", name: "Front GPS mount", cat: "hw", sys: ["mounts", "nav"], level: 1,
+      anchor: [13, 3, 0], short: "Low-profile mount behind the FPV camera",
+      lines: ["The reference drawings show the GPS housing behind the camera.", "The classroom housing is a visual approximation."]
+    });
     ctx2.gps = gps;
     const am = N("antMount");
     const amb = N("amb", G2.rbox(30, 8, 9, 2, 3), MAT.tpu);
@@ -582,19 +556,24 @@
     return p;
   }
   function buildStraps() {
-    const n = N("straps");
-    for (const z of [-30, 30]) {
-      const pts = [[-21, -1.5, z], [-30, -1.3, z], [-40.3, 2.5, z], [-40.4, 43.2, z], [-37.5, 45.8, z], [0, 45.95, z], [37.5, 45.8, z], [40.4, 43.2, z], [40.3, 2.5, z], [30, -1.3, z], [21, -1.5, z], [21, -4.7, z], [0, -4.8, z], [-21, -4.7, z], [-21, -1.5, z]];
-      const path = G2.catmull(pts, 4);
-      const g = G2.tube(path, 0, 0, { flat: [20, 1.3], uvs: 0.02 });
-      const s = N("strap", g, MAT.strap);
-      s.pos = [0, 0, 0];
-      n.add(s);
-      const buckle = N("buckle", G2.rbox(22, 1.6, 24, 0.6, 2), MAT.steelDark);
-      buckle.pos = [0, 46.8, z];
-      n.add(buckle);
+    const straps = N("straps");
+    const stripeMaterial = M({ color: hex("#969da4"), rough: 0.85 });
+    for (const z of [-25, 25]) {
+      const profile = [[-27, -1, z], [-29, 23, z], [-28, 41, z], [-22, 50, z], [0, 53, z],
+        [22, 50, z], [28, 41, z], [29, 23, z], [27, -1, z], [0, -3, z], [-27, -1, z], [-29, 23, z]];
+      // Start on the underside so the wide edge of the ribbon follows the Z axis.
+      const path = G2.catmull([[0, -3, z], ...profile.slice(0, 10)], 5);
+      straps.add(N("strap", G2.tube(path, 0, 0, { flat: [15, 1.6] }), MAT.strap));
+      const stripes = [];
+      for (const offset of [-5.4, -2.7, 0, 2.7, 5.4]) {
+        const line = profile.slice(0, 9).map(([x, y, center]) => [x * 1.027, y * 1.019, center + offset]);
+        stripes.push(G2.tube(G2.catmull(line, 5), 0.38, 5));
+      }
+      straps.add(N("wovenStripes", G2.merge(stripes), stripeMaterial));
+      const loop = N("strapBuckle", G2.tube([[-28, 22, z - 8], [-32, 26, z - 8], [-32, 26, z + 8], [-28, 22, z + 8]], 1.1, 8), MAT.steel);
+      straps.add(loop);
     }
-    return n;
+    return straps;
   }
   function buildCap() {
     const n = N("cap");
@@ -725,18 +704,37 @@
     const led = N("gpsLed", G2.box(1, 0.4, 0.6), M({ color: hex("#30ff60"), emis: [0.1, 0.9, 0.2] }));
     led.pos = [7.5, 1.2, 8];
     n.add(led);
-    n.ud = { led, comp };
+    const housingShape = [[-10, -12], [10, -12], [13, -7], [13, 8], [9, 12], [-9, 12], [-13, 8], [-13, -7]];
+    const lid = G2.bevelPlate(housingShape, [], 9, 2.3, {});
+    const enclosure = N("gpsHousing", G2.merge([lid.caps, lid.sides]), MAT.plasticDark);
+    n.add(enclosure);
+    const gpsMarking = decal(16, 8, label(384, 192, [{ t: "GPS", s: 110, w: 900, c: "#a7acb2" }]));
+    gpsMarking.pos = [0, 9.04, 0];
+    n.add(gpsMarking);
+    n.ud = { led, comp, enclosure, gpsMarking };
     return n;
   }
-  function buildAntenna() {
-    const a = N("antenna");
-    const sleeve = N("antSleeve", G2.lathe([[0, 0], [2.6, 0], [2.6, 42], [2.2, 44], [0, 44]], 20, { crease: 40 }), MAT.plasticBlack);
-    sleeve.pos = [0, 0, 0];
-    a.add(sleeve);
-    const ferr = N("antFerrule", G2.cyl(2.8, 6, 16), MAT.steelDark);
-    ferr.pos = [0, -3, 0];
-    a.add(ferr);
-    return a;
+  function buildVideoAntenna() {
+    const antenna = N("videoAntenna");
+    const stem = N("stem", G2.cyl(2.3, 29, 20), MAT.plasticBlack);
+    stem.pos[1] = 14.5;
+    const head = N("antennaCap", G2.lathe([[0, 0], [8, 0], [9, 2], [9, 11], [8, 13], [0, 13]], 32, { crease: 40 }), MAT.plasticDark);
+    head.pos[1] = 27;
+    antenna.add(stem, head);
+    return antenna;
+  }
+  function buildControlAntenna(span) {
+    const antenna = N("controlAntenna");
+    const rod = N("antennaRod", G2.cyl(1.55, span, 16), MAT.plasticDark);
+    rod.rot[2] = Math.PI / 2;
+    antenna.add(rod);
+    for (const side of [-1, 1]) {
+      const tip = N("antennaTip", G2.cyl(2.9, 17, 16), MAT.rubber);
+      tip.rot[2] = Math.PI / 2;
+      tip.pos[0] = side * (span / 2 - 8);
+      antenna.add(tip);
+    }
+    return antenna;
   }
   function buildRXAntenna() {
     const a = N("rxAnt");
@@ -780,7 +778,7 @@
     bat.add(inner);
     bat.add(cells);
     const topLabel = label(980, 420, [
-      { t: "RUDRA MR1-5", s: 98, w: 900, c: "#ffc000" },
+      { t: "RUDRA MR1- 5", s: 98, w: 900, c: "#ffc000" },
       { t: "P50B 4S1P  ·  LI-ION", s: 76, w: 800, c: "#f0f0f0" },
       { t: "321 g  ·  XT60", s: 62, w: 600, c: "#c8c8c8" }
     ], { bg: "rgba(0,0,0,0)" });
@@ -796,6 +794,7 @@
   function buildXT60Pair() {
     const n = N("xt60");
     const m = xt60Male();
+    m.children.find(node => node.name === "xtMbody").mat = MAT.plasticDark;
     const f = xt60Female();
     f.pos = [0, 0, 15.8];
     n.add(m, f);
@@ -883,7 +882,7 @@
     const { frame, standoffXZ, sideXZ } = buildFrame(ctx2);
     drone2.add(frame);
     part(frame, {
-      key: "frame", name: "Frame · RUDRA MR1-5 5-inch carbon fibre", cat: "hw", sys: ["frame"], level: 0,
+      key: "frame", name: "Frame · RUDRA MR1- 5 5-inch carbon fibre", cat: "hw", sys: ["frame"], level: 0,
       anchor: [0, 6, 98], short: "5-inch · carbon-fibre body and arms",
       lines: ["Four-arm carbon-fibre quadcopter frame based on the supplied MRM1-5 reference drawings.", "The aircraft manual does not publish wheelbase, plate thickness, exact frame weight or manufacturing CAD.", "The classroom model is a visual 5-inch reconstruction from manual illustrations. No manufacturer CAD, wheelbase or plate-thickness drawing was supplied; do not use this model as a machining or repair drawing."]
     });
@@ -939,7 +938,6 @@
     batG2.add(bat);
     ctx2.battery = bat;
     const straps = buildStraps();
-    straps.scl = [0.38, 0.38, 0.38];
     straps.pos = [0, 0, 0];
     batG2.add(straps);
     part(bat, {
@@ -959,7 +957,7 @@
       cat: "hw",
       sys: ["power"],
       level: 1,
-      anchor: [40, 40, 30],
+      anchor: [25, 49, 25],
       short: "Two battery straps · illustrative",
       lines: ["The aircraft overview identifies battery straps.", "Exact strap material, width and fastening specification are not listed in the supplied manual."]
     });
@@ -1014,6 +1012,14 @@
     cam2.rot = [0.42, 0, 0];
     drone2.add(cam2);
     ctx2.cam = cam2;
+    const noseHardware = new Batch();
+    for (const side of [-1, 1]) {
+      const x = side * 23;
+      noseHardware.add(MAT.standoff, G2.cyl(3.2, 31, 20), [x, 25, -85]);
+      for (const y of [9, 41]) noseHardware.add(MAT.tpu, G2.cyl(5.6, 8, 20), [x, y, -85]);
+      noseHardware.add(MAT.screwBlack, screwM3(6), [x, 45, -85]);
+    }
+    for (const node of noseHardware.nodes("cameraGuardPosts")) frame.add(node);
     {
       const cb = new Batch();
       for (const sx of [-1, 1]) for (const [dy, dz] of [[0, 0], [-6.5, 5.5]]) {
@@ -1025,11 +1031,19 @@
         drone2.add(nd);
       }
     }
-    const antL = buildAntenna(), antR = buildAntenna(), antV = buildAntenna();
-    antL.pos = [-9, 8, 76]; antL.rot = [0.6, 0, 0.5];
-    antR.pos = [9, 8, 76]; antR.rot = [0.6, 0, -0.5];
-    antV.pos = [0, 8, 83]; antV.rot = [0.25, 0, 0];
-    ctx2.antMount.add(antL, antR, antV);
+    const antL = buildControlAntenna(166);
+    const antR = buildControlAntenna(465);
+    const antV = buildVideoAntenna();
+    antL.pos = [0, 4, -173];
+    antR.pos = [0, 4, 173];
+    antV.pos = [0, 5, 81];
+    antV.rot = [0.23, 0, 0];
+    for (const antenna of [antL, antR]) {
+      const clamp = N("antennaBracket", G2.rbox(23, 9, 26, 2, 4), MAT.tpu);
+      antenna.add(clamp);
+    }
+    drone2.add(antL, antR);
+    ctx2.antMount.add(antV);
     ctx2.antL = antL; ctx2.antR = antR; ctx2.antV = antV;
     const cap = buildCap();
     cap.pos = [-14, D.yMidTop + 6.5, 1.5];
@@ -1037,7 +1051,8 @@
     drone2.add(cap);
     ctx2.cap = cap;
     const xt = buildXT60Pair();
-    xt.pos = [0, D.yMidTop + 11, 86];
+    xt.pos = [0, D.yTop - 11, 98];
+    xt.rot[0] = -Math.PI / 2;
     drone2.add(xt);
     ctx2.xt = xt;
     part(stack, {
@@ -1078,8 +1093,8 @@
       anchor: [0, 12, -4], short: "1200 TVL · 4:3 / 16:9 switchable",
       lines: ["Orqa Justice analog FPV camera, 1200 TVL.", "Aspect ratio is switchable between 4:3 and 16:9; the manual identifies low-light suitability.", "Remove the camera lens cap before flight."]
     });
-    part(antL, { key: "antL", name: "IRONghost control antenna · primary path", cat: "el", sys: ["rc"], level: 1, anchor: [0, 44, 0], short: "Sub-GHz · MMCX", lines: ["Primary sub-GHz control-radio antenna path.", "The aircraft overview labels a 915MHz antenna for the EW variant.", "Keep the antenna clear of carbon, power wiring and propellers."] });
-    part(antR, { key: "antR", name: "IRONghost control antenna · secondary path", cat: "el", sys: ["rc"], level: 1, anchor: [0, 44, 0], short: "Sub-GHz · MMCX", lines: ["Secondary / shadow sub-GHz control-radio antenna path.", "The aircraft overview labels a 433MHz antenna for the EW variant.", "Keep the antenna clear of carbon, power wiring and propellers."] });
+    part(antL, { key: "antL", name: "IRONghost control antenna · primary path", cat: "el", sys: ["rc"], level: 1, anchor: [54, 0, 0], short: "Sub-GHz · MMCX", lines: ["Primary sub-GHz control-radio antenna path.", "The aircraft overview labels a 915MHz antenna for the EW variant.", "Keep the antenna clear of carbon, power wiring and propellers."] });
+    part(antR, { key: "antR", name: "IRONghost control antenna · secondary path", cat: "el", sys: ["rc"], level: 1, anchor: [201, 0, 0], short: "Sub-GHz · MMCX", lines: ["Secondary / shadow sub-GHz control-radio antenna path.", "The aircraft overview labels a 433MHz antenna for the EW variant.", "Keep the antenna clear of carbon, power wiring and propellers."] });
     part(ctx2.antV, { key: "antV", name: "IRONghost video antenna · 5.8GHz", cat: "el", sys: ["video"], level: 1, anchor: [0, 44, 0], short: "5.8GHz · MMCX", lines: ["Dedicated antenna path for the integrated 5.8GHz analog VTX.", "Always connect a suitable 5.8GHz antenna before powering the Air Unit."] });
     part(cap, {
       key: "cap",
@@ -1106,7 +1121,7 @@
       anchor: [0, 8, 0], short: "GPS function · module model not specified",
       lines: ["The aircraft manual lists GPS functionality but does not identify the GPS brand or chipset.", "The FC GPS/Magnetometer connector provides +5V, GND, SCL, SDA, TX3 and RX3.", "Verify the actual module pinout before connection."]
     });
-    // RUDRA MR1-5 is a 5-inch platform. The source scene was authored at 10-inch scale;
+    // RUDRA MR1- 5 is a 5-inch platform. The source scene was authored at 10-inch scale;
     // scale its frame footprint by half, then restore the physical size of key electronics.
     drone2.scl = [0.5, 0.5, 0.5];
     for (const m of MOTORS) {
@@ -1119,9 +1134,6 @@
     ctx2.au.scl = [2, 2, 2];
     ctx2.cam.scl = [2, 2, 2];
     ctx2.battery.scl = [0.55328, 0.55328, 0.55328]; // Reapply the 30%-increased battery scale after scene scaling
-    ctx2.antL.scl = [1, 3.8, 1];
-    ctx2.antR.scl = [1, 8, 1];
-    ctx2.antV.scl = [1, 2.2, 1];
     return { drone: drone2, ctx: ctx2 };
   }
 

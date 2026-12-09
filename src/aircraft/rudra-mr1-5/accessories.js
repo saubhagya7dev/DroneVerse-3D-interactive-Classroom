@@ -182,7 +182,7 @@
       level: 0,
       anchor: [0, 34, 0],
       short: "Optional accessory example · not specified in supplied aircraft manual",
-      lines: ["The aircraft manual does not identify a servo model or fitted servo accessory.", "This SG90 is a classroom example only, not part of the standard RUDRA MR1-5 bill of materials.", "The FC MFC connector exposes VBAT, TX1, GND and four GPIOs; output functions depend on firmware configuration.", "Confirm voltage, current budget, signal assignment and accessory compatibility before connecting any payload actuator."]
+      lines: ["The aircraft manual does not identify a servo model or fitted servo accessory.", "This SG90 is a classroom example only, not part of the standard RUDRA MR1- 5 bill of materials.", "The FC MFC connector exposes VBAT, TX1, GND and four GPIOs; output functions depend on firmware configuration.", "Confirm voltage, current budget, signal assignment and accessory compatibility before connecting any payload actuator."]
     });
     const pp = (key, name, anchor, short, lines, an) => point(sv, anchor, { key: "servo." + key, name, parentKey: "servo", short, lines, sys: ["servo"], cat: "hw", anchorNode: an });
     pp("motor", "Brushed DC motor", [0, 7, 5.2], "Iron-core brushed DC, ~4.8 V", ["Spins fast with low torque", "Driven forward/back by an H-bridge inside the control IC"], motor);
@@ -226,7 +226,7 @@
     const glass = N("oledGlass", G2.rbox(62, 0.8, 21, 1.5, 2), MAT.oled);
     glass.pos = [0, F + 8.3, -60];
     r.add(glass);
-    const scr = decal(56, 18, label(1024, 330, [{ t: "ORQA TAC.CTRL", s: 54, w: 800, c: "#e9f3ff", f: "Consolas, monospace" }, { t: "IRONghost  ·  GHST CONTROL", s: 45, w: 700, c: "#ffffff", f: "Consolas, monospace" }, { t: "CONTROL LINK STATUS", s: 39, w: 600, c: "#cfe7ff", f: "Consolas, monospace" }, { t: "RUDRA MR1-5", s: 40, w: 700, c: "#e9f3ff", f: "Consolas, monospace" }], { bg: "#000000" }), { unlit: true });
+    const scr = decal(56, 18, label(1024, 330, [{ t: "ORQA TAC.CTRL", s: 54, w: 800, c: "#e9f3ff", f: "Consolas, monospace" }, { t: "IRONghost  ·  GHST CONTROL", s: 45, w: 700, c: "#ffffff", f: "Consolas, monospace" }, { t: "CONTROL LINK STATUS", s: 39, w: 600, c: "#cfe7ff", f: "Consolas, monospace" }, { t: "RUDRA MR1- 5", s: 40, w: 700, c: "#e9f3ff", f: "Consolas, monospace" }], { bg: "#000000" }), { unlit: true });
     scr.pos = [0, F + 8.75, -60];
     r.add(scr);
     const gimbal = (x) => {
