@@ -293,7 +293,19 @@ input[type=range]{accent-color:var(--acc)}
 
 /* Classroom appearance follows one setting shared by the title and Settings. */
 #titleAppearance{flex:none;margin-left:6px}
-.appearance-options button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.appearance-options{
+  display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:999px;
+  background:#101420;border:1px solid #44506a7a;
+}
+.appearance-options button{
+  display:grid;place-items:center;width:37px;height:29px;padding:0;border-radius:999px;
+  color:#9da8ba;transition:background-color .18s,color .18s
+}
+.appearance-options button svg{display:block;width:20px;height:20px;pointer-events:none}
+.appearance-options button:hover{color:#f5f7fc;background:#20283c}
+.appearance-options button.on{background:#303b5a;color:#f7f8ff}
+.appearance-options button:focus-visible{outline:2px solid #d1dbef;outline-offset:-2px}
+@media (prefers-reduced-motion:reduce){.appearance-options button{transition:none}}
 .rudra-title .light-brand-logo{display:none}
 body.light .rudra-title .brand-logo{display:none}
 body.light .rudra-title .light-brand-logo{display:block}
@@ -353,5 +365,5 @@ body.light .stk::before,body.light .stk::after{background:#43566335}
   .rudra-title .brand-logo{display:none}
   body.light .rudra-title .light-brand-logo{display:none}
   #title .brand-copy b{font-size:10px;line-height:1.12}
-  #titleAppearance button{padding:4px 6px}
+  #titleAppearance button{width:32px;height:28px}
 }

@@ -222,9 +222,15 @@
       this.sync();
     }
     buildAppearanceOptions(group) {
-      for (const [value, label] of [["light", "Light"], ["dark", "Dark"]]) {
-        const button = el("button", "", label);
+      const icons = {
+        light: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2.5m0 15V22M2 12h2.5m15 0H22M4.93 4.93l1.77 1.77m10.6 10.6 1.77 1.77M4.93 19.07 6.7 17.3M17.3 6.7l1.77-1.77"/>',
+        dark: '<path d="M20.8 15.5A8.8 8.8 0 0 1 8.5 3.2a9.1 9.1 0 1 0 12.3 12.3Z"/>'
+      };
+      for (const [value, label] of [["light", "Light mode"], ["dark", "Dark mode"]]) {
+        const button = el("button", "", `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[value]}</svg>`);
         button.type = "button";
+        button.setAttribute("aria-label", label);
+        button.title = label;
         button.dataset.appearance = value;
         button.onclick = () => {
           this.a.setAppearance(value);
@@ -267,7 +273,7 @@
         box2.append(r);
       };
       const appearanceRow = el("div", "row", "<label>Appearance</label>");
-      const appearanceOptions = el("div", "seg appearance-options");
+      const appearanceOptions = el("div", "appearance-options");
       appearanceOptions.setAttribute("role", "group");
       appearanceOptions.setAttribute("aria-label", "Classroom appearance");
       this.buildAppearanceOptions(appearanceOptions);

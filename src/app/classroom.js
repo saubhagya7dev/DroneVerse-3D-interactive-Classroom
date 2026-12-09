@@ -125,8 +125,7 @@
   }
   var mode = "class";
   var st = { focus: null, open: false, iso: null, section: false, flip: false, explode: 0, armed: false, propsOut: true, sticks: false, rf: false, pip: false, quiz: null, servoLink: false };
-  const appearanceStorageKey = "droneverse-classroom-appearance";
-  var settings = { labels: true, density: "key", coverClear: false, xray: false, wires: true, dims: false, shadows: true, quality: new URLSearchParams(location.search).get("q") || "fast", appearance: savedAppearance(), float: true, autorot: false, ghost: false, units: "mm", theme: "stealth", spread: 1.3, designators: false, ctrl: "rf", video: "analog" };
+  var settings = { labels: true, density: "key", coverClear: false, xray: false, wires: true, dims: false, shadows: true, quality: new URLSearchParams(location.search).get("q") || "fast", appearance: "dark", float: true, autorot: false, ghost: false, units: "mm", theme: "stealth", spread: 1.3, designators: false, ctrl: "rf", video: "analog" };
   {
     const c = new URLSearchParams(location.search).get("cfg");
     if (c) {
@@ -135,23 +134,13 @@
       if (b === "analog" || b === "digital") settings.video = b;
     }
   }
-  function savedAppearance() {
-    try {
-      return localStorage.getItem(appearanceStorageKey) === "light" ? "light" : "dark";
-    } catch {
-      return "dark";
-    }
-  }
-  function setAppearance(appearance, save = true) {
+  function setAppearance(appearance) {
     settings.appearance = appearance;
     const light = appearance === "light";
     document.body.classList.toggle("light", light);
     document.body.classList.toggle("dark", !light);
     showroomThemes.light.visible = light;
     showroomThemes.dark.visible = !light;
-    if (save) {
-      try { localStorage.setItem(appearanceStorageKey, appearance); } catch {}
-    }
   }
   var anim = /* @__PURE__ */ new Set();
   var tOff = /* @__PURE__ */ new Map();
@@ -1394,7 +1383,7 @@
     showroom.visible = true;
     cn.visible = true;
   }
-  setAppearance(settings.appearance, false);
+  setAppearance(settings.appearance);
   quality(settings.quality);
   applyTheme(settings.theme);
   stateTargets();
