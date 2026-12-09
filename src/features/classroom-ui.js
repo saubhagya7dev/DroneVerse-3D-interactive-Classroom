@@ -114,6 +114,7 @@
         $("#settings").classList.toggle("open");
         $("#gear").classList.toggle("open");
       };
+      this.buildAppearanceOptions($("#titleAppearance"));
       this.buildSettings();
       $("#co .x").onclick = () => this.callout(null);
       $("#pclose").onclick = () => {
@@ -220,6 +221,18 @@
       }
       this.sync();
     }
+    buildAppearanceOptions(group) {
+      for (const [value, label] of [["light", "Light"], ["dark", "Dark"]]) {
+        const button = el("button", "", label);
+        button.type = "button";
+        button.dataset.appearance = value;
+        button.onclick = () => {
+          this.a.setAppearance(value);
+          this.sync();
+        };
+        group.append(button);
+      }
+    }
     buildSettings() {
       const a = this.a, s = a.settings, box2 = $("#settings");
       box2.innerHTML = "";
@@ -253,6 +266,13 @@
         r.append(g);
         box2.append(r);
       };
+      const appearanceRow = el("div", "row", "<label>Appearance</label>");
+      const appearanceOptions = el("div", "seg appearance-options");
+      appearanceOptions.setAttribute("role", "group");
+      appearanceOptions.setAttribute("aria-label", "Classroom appearance");
+      this.buildAppearanceOptions(appearanceOptions);
+      appearanceRow.append(appearanceOptions);
+      box2.append(appearanceRow);
       sec("SYSTEM");
       const link = (key, title, opts) => {
         const wrap = el("div", "cfgl");
@@ -358,10 +378,6 @@
         box2.append(r);
       }
       tog("Shadows", "shadows", () => a.quality(s.quality));
-      seg("Background", "bg", [["white", "White"], ["grey", "Grey"], ["dark", "Dark"]], (v) => {
-        document.body.classList.toggle("dark", v === "dark");
-        document.body.classList.toggle("grey", v === "grey");
-      });
       seg("Units", "units", [["mm", "mm"], ["in", "inch"]]);
       const rb = el("button", "btnw", "Reset view  (H)");
       rb.onclick = () => a.reset();
@@ -370,6 +386,11 @@
     }
     sync() {
       const a = this.a, st2 = a.st, s = a.settings;
+      document.querySelectorAll("[data-appearance]").forEach(button => {
+        const active = button.dataset.appearance === s.appearance;
+        button.classList.toggle("on", active);
+        button.setAttribute("aria-pressed", String(active));
+      });
       document.querySelectorAll(".mi").forEach((b) => {
         const k = b.dataset.k;
         b.classList.toggle("on", k === "lab" && a.mode === "lab" || k === "sticks" && st2.sticks || k === "rf" && st2.rf || k === "explode" && st2.explode > 0.5 || k === "servoLink" && st2.servoLink || k === "class" && a.mode === "class" && !st2.sticks && !st2.rf && st2.explode < 0.5);

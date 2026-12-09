@@ -3,7 +3,6 @@
 html,body{margin:0;height:100%;overflow:hidden;font:13px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:#fff;user-select:none;-webkit-user-select:none}
 #bg{position:fixed;inset:0;background:radial-gradient(120% 90% at 50% 38%,#ffffff 0%,#f7f8fa 55%,#eceef2 100%);transition:background .4s}
 body.dark #bg{background:radial-gradient(120% 90% at 50% 38%,#3a3f47 0%,#25282d 60%,#17191c 100%)}
-body.grey #bg{background:radial-gradient(120% 90% at 50% 38%,#f0f1f3 0%,#dfe2e6 60%,#cfd3d8 100%)}
 canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 canvas#gl.hov{cursor:pointer}canvas#gl.drag{cursor:grabbing}
 #mk{position:fixed;inset:0;pointer-events:none;overflow:hidden}
@@ -199,7 +198,7 @@ body.dark #dlg{background:rgba(30,33,38,.97)!important}body.dark .gd{background:
 #svscope{width:100%;height:auto;border-radius:8px;display:block}
 #svp .svr{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:11.5px}#svp .svr input{flex:1;width:auto}#svp .svr b{font-variant-numeric:tabular-nums;min-width:86px;text-align:right}
 #svp .svb{display:flex;gap:5px;margin-top:6px}#svp .svb button{flex:1;padding:5px 4px;border-radius:7px;background:rgba(0,0,0,.05);font-weight:600;font-size:11px}#svp .svb button:hover{background:rgba(10,124,255,.1);color:var(--acc)}
-@media (max-width:700px){#master.open #masterMenu{width:190px}#settings{width:calc(100vw - 20px)}#co{width:250px}#pip{width:200px;height:113px}.stk{width:76px;height:76px}.stk b{left:23px;top:23px}#title{display:none}}
+@media (max-width:700px){#master.open #masterMenu{width:190px}#settings{width:calc(100vw - 20px)}#co{width:250px}#pip{width:200px;height:113px}.stk{width:76px;height:76px}.stk b{left:23px;top:23px}}
 
 /* === DRONEVERSE CLASSROOM FRAME REFRESH: CSS ONLY === */
 :root{
@@ -291,3 +290,68 @@ input[type=range]{accent-color:var(--acc)}
 .rudra-title{display:flex;align-items:center;gap:13px;padding:8px 14px;min-height:58px}.rudra-title .brand-logo{display:block;width:142px;max-width:22vw;height:auto;object-fit:contain;border-radius:0;background:transparent}.rudra-title .brand-copy{display:flex;flex-direction:column;gap:3px;min-width:0}.rudra-title .brand-copy b{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:#ffc000;font-weight:800}.rudra-title .brand-copy span{font-size:11px;color:#c5c5c5;letter-spacing:.035em}.rudra-title #crumb{margin-left:auto}@media(max-width:640px){.rudra-title{gap:8px;padding:7px 9px}.rudra-title .brand-logo{width:100px}.rudra-title .brand-copy b{font-size:10px;letter-spacing:.09em}.rudra-title .brand-copy span{font-size:9px}}
 /* === END FRAME REFRESH === */
 
+
+/* Classroom appearance follows one setting shared by the title and Settings. */
+#titleAppearance{flex:none;margin-left:6px}
+.appearance-options button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.rudra-title .light-brand-logo{display:none}
+body.light .rudra-title .brand-logo{display:none}
+body.light .rudra-title .light-brand-logo{display:block}
+
+body.light{
+  color-scheme:light;
+  background:#e5edf0;
+  --ink:#182731;--ink2:#435663;--ink3:#556974;
+  --line:#3a58602b;--glass:#f8fbfbed;--glass2:#fffdf8;
+  --acc:#96620c;--acc2:#b78b2427;
+  --red:#b9253c;--green:#18724a;--amber:#95610f;
+  --sh:0 9px 24px #20303c19,0 2px 6px #24344112;
+}
+body.light #bg{background:radial-gradient(102% 94% at 50% 42%,#f9fbfb 0%,#e3ecef 62%,#c6d4da 100%)}
+body.light .glass{background:var(--glass);color:var(--ink);border-color:#986c2736}
+body.light #title b,body.light .hw b,body.light .bom b{color:var(--ink)}
+body.light #cfgPill,body.light #masterTab b,body.light .rbtn b,body.light .mhead,body.light .mi,body.light .ri{color:var(--ink2)}
+body.light #master.open #masterTab b,body.light .rgrp.open .rbtn b,body.light .rgrp.act .rbtn b{color:var(--acc)}
+body.light .msep{background:var(--line)}
+body.light .rlist,body.light #settings,body.light #co,body.light #panel,body.light #labtask,body.light #heat,body.light #svp{
+  background:#f9fbfbf7;color:var(--ink);border-color:#986c2747
+}
+body.light .sh,body.light .bomh,body.light .gt th{color:#815610}
+body.light .seg{background:#dce6e9}
+body.light .seg button,body.light .tool,body.light .fb{color:var(--ink2)}
+body.light .seg button.on{background:#f5c518;color:#292005}
+body.light .mi:hover,body.light .ri:hover,body.light .fb:hover,body.light .tool:hover,body.light .bom:hover,body.light .qopt:hover{background:#e7eef0;color:var(--ink)}
+body.light .mi.on,body.light .ri.on,body.light .fb.on,body.light .tool.on{background:var(--acc2);color:var(--acc)}
+body.light .btnw,body.light .qopt,body.light .svb button{background:#e9eff1;color:var(--ink)}
+body.light .btnw:hover,body.light .svb button:hover{background:var(--acc2);color:var(--acc)}
+body.light .qopt.ok{background:#d9f2e4;color:#11633c}
+body.light .qopt.no{background:#f7dfe2;color:#982039}
+body.light .mk span,body.light .mk:hover span{background:#fcfdfcee;color:var(--ink);border:1px solid #986c2750}
+body.light .mk.bad span{background:#f7dfe2;color:#982039}
+body.light #co ul,body.light #panel .body,body.light #labtask ol,body.light .hw,body.light .bom{color:var(--ink2)}
+body.light #co .acts button,body.light .acts2 button,body.light #svp .svc span{background:var(--acc2);color:#704603}
+body.light #co .hb{background:#f5c518;color:#292005}
+body.light #panel header,body.light .hw,body.light .gt td,body.light .gt th,body.light #dlg header,body.light #dlgtabs{border-color:var(--line)}
+body.light #labtask select,body.light .sel{background:#fff;color:var(--ink);border-color:var(--line)}
+body.light #dlg{background:#f9fbfb!important;color:var(--ink);border-color:#986c2747;box-shadow:var(--sh)}
+body.light #dlgbody,body.light #dlgbody .gi,body.light .gd{color:var(--ink)}
+body.light .gn,body.light #dlg .dx,body.light #dlgtabs button{color:var(--ink2)}
+body.light .gd{background:#fff;border-color:var(--line)}
+body.light #dlgtabs button.on{background:var(--acc2);color:#704603}
+body.light #hint{background:#fbfdfbf0;color:var(--ink2);border-color:#986c2747}
+body.light #loader{background:#edf3f5;color:var(--ink)}
+body.light #loader i{background:#d5e1e5}
+body.light .stk{background:linear-gradient(#f4f7f8,#d9e4e9);border-color:#986c2747}
+body.light .stk::before,body.light .stk::after{background:#43566335}
+
+@media (max-width:700px){
+  #title{max-width:calc(100vw - 62px);min-height:44px;padding:6px 8px;gap:8px}
+  #cfgPill,#crumb{display:none}
+  #titleAppearance{margin-left:0}
+}
+@media (max-width:450px){
+  .rudra-title .brand-logo{display:none}
+  body.light .rudra-title .light-brand-logo{display:none}
+  #title .brand-copy b{font-size:10px;line-height:1.12}
+  #titleAppearance button{padding:4px 6px}
+}

@@ -34,13 +34,15 @@ async function readSource(path) {
   return (await readFile(new URL(path, root), "utf8")).replaceAll("\r\n", "\n");
 }
 
-const [template, css, diagnostics, logo, hero, terrain, sections] = await Promise.all([
+const [template, css, diagnostics, logo, hero, terrain, lightHero, lightTerrain, sections] = await Promise.all([
   readSource("src/index.html"),
   readSource("src/styles/classroom.css"),
   readSource("src/app/startup-diagnostics.js"),
   readFile(new URL("assets/droneverse-logo.svg", root)),
   readFile(new URL("assets/showroom-flight-mural.jpg", root)),
   readFile(new URL("assets/showroom-terrain.jpg", root)),
+  readFile(new URL("assets/showroom-flight-mural-light.jpg", root)),
+  readFile(new URL("assets/showroom-terrain-light.jpg", root)),
   Promise.all(classroomSections.map((section) => readSource("src/" + section))),
 ]);
 
@@ -49,8 +51,11 @@ const html = template
   .replace("{{STARTUP_DIAGNOSTICS}}", () => diagnostics)
   .replace("{{CLASSROOM_JS}}", () => sections.join(""))
   .replaceAll("{{DRONEVERSE_LOGO}}", () => "data:image/svg+xml;base64," + logo.toString("base64"))
+  .replaceAll("{{DRONEVERSE_LOGO_LIGHT}}", () => "data:image/svg+xml;base64," + Buffer.from(logo.toString("utf8").replaceAll('"white"', '"#17222b"')).toString("base64"))
   .replaceAll("{{SHOWROOM_HERO}}", () => "data:image/jpeg;base64," + hero.toString("base64"))
-  .replaceAll("{{SHOWROOM_TERRAIN}}", () => "data:image/jpeg;base64," + terrain.toString("base64"));
+  .replaceAll("{{SHOWROOM_TERRAIN}}", () => "data:image/jpeg;base64," + terrain.toString("base64"))
+  .replaceAll("{{SHOWROOM_HERO_LIGHT}}", () => "data:image/jpeg;base64," + lightHero.toString("base64"))
+  .replaceAll("{{SHOWROOM_TERRAIN_LIGHT}}", () => "data:image/jpeg;base64," + lightTerrain.toString("base64"));
 
 if (/\{\{[A-Z_]+\}\}/.test(html)) {
   throw new Error("The release contains an unresolved build placeholder.");

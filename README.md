@@ -37,7 +37,7 @@ Before sharing a changed release, open it from disk and exercise the affected co
 
 ## Showroom artwork
 
-The murals were made with built-in ImageGen. The airframe study and floor markings are drawn in the classroom. The build embeds both murals in the standalone HTML.
+The murals were made with built-in ImageGen. The airframe study and floor markings are drawn in the classroom. The build embeds the Light and Dark murals in the standalone HTML.
 
 **Flight mural prompt**
 
@@ -46,3 +46,11 @@ Use case: ads-marketing. Create a new, text-free wide landscape mural for a prem
 **Terrain mural prompt**
 
 Use case: illustration-story. Create a new, text-free panoramic backdrop for a premium aviation engineering display based on the supplied DroneVerse style references. Show only layers of remote mountain terrain, nearly black foreground slopes, indigo mist, a low cool backlight and subtle amber glow far on the horizon. Rich realistic rock contours and atmospheric depth, restrained contrast and plenty of quiet dark area for clean engineering line art and lettering added later in code. Wide 2:1 landscape, direct flat artwork, no frames, letters, symbols, products, people or buildings.
+
+**Light flight mural prompt**
+
+Lighting-weather edit for a premium aviation classroom mural. Use the reference image as the edit target. Preserve its panoramic 2:1 composition, recognizable compact square-framed FPV quadcopter, right-side placement, rock shelf and quiet left half. Change dark dawn to bright high-altitude daylight with soft sun, pale ivory sky, slate-blue distant ridges, light grey stone and subtle warm-gold highlights. Keep the aircraft charcoal with honest contrast and crisp detail; lift the terrain and sky significantly. The open left half stays diffuse, pale, and calm for dark lettering added separately. No lettering, marks, people or overlays. Full-bleed flat artwork.
+
+**Light terrain mural prompt**
+
+Lighting-weather edit for a matching classroom mural. Preserve the input's ultra-wide panoramic mountain layers, soft depth, uninterrupted horizon and empty composition. Make the scene bright but restrained, like soft morning light over cloud: pearl-white sky, mist-grey and pale blue ridges, a little warm sunlight near the horizon, muted stone foreground without near-black tones. This is an airy backdrop for dark slate airframe line art added later. No text, symbols, people, buildings or products. Full-bleed flat artwork, 2:1.
