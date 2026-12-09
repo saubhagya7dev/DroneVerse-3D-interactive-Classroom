@@ -7,7 +7,8 @@
   var scene = new Node("scene");
   var world = new Node("world");
   scene.add(world);
-  world.add(buildTable());
+  const showroom = buildShowroom();
+  world.add(showroom);
   var HOVER = 262;
   var { drone, ctx } = buildDrone();
   drone.pos = [0, HOVER, 0];
@@ -97,7 +98,7 @@
   byKey.xt60.sys.push("power-hw");
   R2.shadowBox = { c: [0, 120, 0], r: 640 };
   var cam = { fov: 35 * Math.PI / 180, near: 2, far: 9e3, eye: [0, 0, 0], target: [0, 0, 0], up: [0, 1, 0] };
-  var HOME = { theta: 2.36, phi: 1.1, r: 980, target: [0, HOVER + 30, 20] };
+  var HOME = { theta: 2.37, phi: 1.22, r: 1100, target: [-95, HOVER - 35, 115] };
   var orb = { theta: 2.6, phi: 0.95, r: 1500, target: [0, 300, 0], t: { ...HOME, target: HOME.target.slice() } };
   function setOrbit(o, instant = false) {
     Object.assign(orb.t, o);
@@ -1363,9 +1364,11 @@
     const up = v3.norm(m4.dir(cw, [0, 1, 0]));
     const fcam = { fov: 78 * Math.PI / 180, near: 1.5, far: 16e3, eye, target: v3.add(eye, v3.scale(fwd, 100)), up };
     pipEnv.visible = true;
+    showroom.visible = false;
     cn.visible = false;
     R2.render(scene, fcam, { noUpdate: false, noShadow: true, viewport: vp, clear: [0.86, 0.88, 0.9, 1] });
     pipEnv.visible = false;
+    showroom.visible = true;
     cn.visible = true;
   }
   quality(settings.quality);

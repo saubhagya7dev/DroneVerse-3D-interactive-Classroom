@@ -22,6 +22,7 @@ const classroomSections = [
   "aircraft/rudra-mr1-5/accessories.js",
   "aircraft/rudra-mr1-5/controller.js",
   "aircraft/rudra-mr1-5/goggles.js",
+  "environment/showroom.js",
   "content/rudra-mr1-5/guides.js",
   "content/rudra-mr1-5/configuration.js",
   "features/classroom-ui.js",
@@ -33,11 +34,12 @@ async function readSource(path) {
   return (await readFile(new URL(path, root), "utf8")).replaceAll("\r\n", "\n");
 }
 
-const [template, css, diagnostics, logo, sections] = await Promise.all([
+const [template, css, diagnostics, logo, catalog, sections] = await Promise.all([
   readSource("src/index.html"),
   readSource("src/styles/classroom.css"),
   readSource("src/app/startup-diagnostics.js"),
   readFile(new URL("assets/droneverse-logo.svg", root)),
+  readFile(new URL("assets/showroom-catalog.jpg", root)),
   Promise.all(classroomSections.map((section) => readSource("src/" + section))),
 ]);
 
@@ -45,7 +47,8 @@ const html = template
   .replace("{{CLASSROOM_CSS}}", () => css)
   .replace("{{STARTUP_DIAGNOSTICS}}", () => diagnostics)
   .replace("{{CLASSROOM_JS}}", () => sections.join(""))
-  .replaceAll("{{DRONEVERSE_LOGO}}", () => "data:image/svg+xml;base64," + logo.toString("base64"));
+  .replaceAll("{{DRONEVERSE_LOGO}}", () => "data:image/svg+xml;base64," + logo.toString("base64"))
+  .replaceAll("{{SHOWROOM_CATALOG}}", () => "data:image/jpeg;base64," + catalog.toString("base64"));
 
 if (/\{\{[A-Z_]+\}\}/.test(html)) {
   throw new Error("The release contains an unresolved build placeholder.");

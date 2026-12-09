@@ -1,34 +1,5 @@
   // src/props.js
   var S2 = G2.shape;
-  function buildTable() {
-    const t = N("table");
-    t.ud.always = true;
-    const top = N("tableTop", G2.rbox(2200, 32, 1300, 6, 3), MAT.table);
-    top.pos = [0, -16, 0];
-    t.add(top);
-    // Droneverse brand mark printed on the tabletop.
-    const logoCanvas = cv(1244, 240);
-    const logoCtx = logoCanvas.getContext("2d");
-    const logoTexture = R.tex(logoCanvas, { repeat: false, mip: true });
-    const logoImage = new Image();
-    logoImage.onload = () => {
-      logoCtx.clearRect(0, 0, logoCanvas.width, logoCanvas.height);
-      logoCtx.drawImage(logoImage, 0, 0, logoCanvas.width, logoCanvas.height);
-      logoTexture.dirty = true;
-    };
-    logoImage.src = "{{DRONEVERSE_LOGO}}";
-    const logoMaterial = M({ color: [1, 1, 1], map: logoTexture, rough: 0.7, decal: true, transparent: true, unlit: true });
-    const tableLogo = N("droneverseTableLogo", plane(900, 174), logoMaterial);
-    tableLogo.pos = [0, 0.8, 0];
-    t.add(tableLogo);
-    const legG = G2.cyl(22, 720, 20);
-    for (const [x, z] of [[1e3, 560], [-1e3, 560], [1e3, -560], [-1e3, -560]]) {
-      const l = N("leg", legG, MAT.tableLeg);
-      l.pos = [x, -32 - 360, z];
-      t.add(l);
-    }
-    return t;
-  }
   function gearShape(teeth, ro, rr2, holeR = 0.6) {
     const pts = [];
     const n = teeth * 4;

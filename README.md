@@ -28,7 +28,8 @@ The first command updates the HTML in `release/` at the same path. The second ch
 | `src/content/rudra-mr1-5/` | Component guides and configuration references |
 | `src/features/` | Classroom UI and soldering lab |
 | `src/app/` | Startup diagnostics, scene state, and input handling |
-| `assets/` | Embedded DroneVerse logo |
+| `src/environment/` | Classroom floor and catalog walls |
+| `assets/` | Embedded DroneVerse logo and catalog artwork |
 
 The first release reproduces the uploaded v19 HTML. The source sections still share v19's JavaScript scope. When adding a section, include it in build order in `scripts/build.mjs`.
 
