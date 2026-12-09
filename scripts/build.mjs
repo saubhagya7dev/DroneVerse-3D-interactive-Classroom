@@ -22,6 +22,7 @@ const classroomSections = [
   "aircraft/rudra-mr1-5/accessories.js",
   "aircraft/rudra-mr1-5/controller.js",
   "aircraft/rudra-mr1-5/goggles.js",
+  "environment/tabletop.js",
   "environment/showroom.js",
   "content/rudra-mr1-5/guides.js",
   "content/rudra-mr1-5/configuration.js",
@@ -34,7 +35,7 @@ async function readSource(path) {
   return (await readFile(new URL(path, root), "utf8")).replaceAll("\r\n", "\n");
 }
 
-const [template, css, diagnostics, logo, hero, terrain, lightHero, lightTerrain, sections] = await Promise.all([
+const [template, css, diagnostics, logo, hero, terrain, lightHero, lightTerrain, tabletop, sections] = await Promise.all([
   readSource("src/index.html"),
   readSource("src/styles/classroom.css"),
   readSource("src/app/startup-diagnostics.js"),
@@ -43,6 +44,7 @@ const [template, css, diagnostics, logo, hero, terrain, lightHero, lightTerrain,
   readFile(new URL("assets/showroom-terrain.jpg", root)),
   readFile(new URL("assets/showroom-flight-mural-light.jpg", root)),
   readFile(new URL("assets/showroom-terrain-light.jpg", root)),
+  readFile(new URL("assets/tabletop-wireframes.png", root)),
   Promise.all(classroomSections.map((section) => readSource("src/" + section))),
 ]);
 
@@ -55,6 +57,7 @@ const html = template
   .replaceAll("{{SHOWROOM_HERO}}", () => "data:image/jpeg;base64," + hero.toString("base64"))
   .replaceAll("{{SHOWROOM_TERRAIN}}", () => "data:image/jpeg;base64," + terrain.toString("base64"))
   .replaceAll("{{SHOWROOM_HERO_LIGHT}}", () => "data:image/jpeg;base64," + lightHero.toString("base64"))
+  .replaceAll("{{TABLETOP_WIREFRAMES}}", () => "data:image/png;base64," + tabletop.toString("base64"))
   .replaceAll("{{SHOWROOM_TERRAIN_LIGHT}}", () => "data:image/jpeg;base64," + lightTerrain.toString("base64"));
 
 if (/\{\{[A-Z_]+\}\}/.test(html)) {

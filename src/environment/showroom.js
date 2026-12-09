@@ -66,6 +66,7 @@ function buildShowroom(appearance) {
     trace(floorInk, [at(inner), at(262)], tick % 6 === 0 ? (light ? "#94621390" : "#fdc30065") : (light ? "#314a5c38" : "#aec6d222"), 1.5);
   }
   const deck = paintTexture(floor);
+  paintTabletopDrawings(floor, light, () => { deck.map.dirty = true; });
   exhibit("brandedDisplayDeck", G2.plane(1940, 1420), deck);
   exhibit("roomFoundation", G2.plane(4400, 3800), M({ color: hex(light ? "#b4c1c7" : "#13181c"), rough: 1, unlit: true }), [0, -12, 0]);
 
