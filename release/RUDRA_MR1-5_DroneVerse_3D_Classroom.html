@@ -4363,7 +4363,7 @@ layout(location=0) in vec3 aP; uniform mat4 uM, uVP; out vec3 vW; void main(){ v
     vp("mipi", "RF connector block · 3 × MMCX", [0, 3.2, -14.9], "Two control RF paths + one 5.8GHz video path", ["The Air Unit manual specifies robust MMCX connectors for all three radio paths.", "Identify the correct control or video antenna port from the unit markings before use."]);
     vp("ufl", "Three MMCX RF connections", [-1.5, 3.2, 15.2], "MMCX · 2 control + 1 video", ["The Air Unit manual identifies three MMCX connections.", "Connect a suitable antenna to the 5.8GHz VTX output before applying power."]);
     vp("heat", "Air Unit heatsink", [0, 10, -6], "Automatic thermal regulation", ["Provide airflow during high-power operation.", "The Air Unit reduces RF output when its core temperature exceeds 85°C."]);
-    vp("bind", "Binding control", [-12, 2.6, -15], "Drone bind control · variant specific", ["The aircraft manual shows an IRONghost Dual Sub-GHz Hybrid bind button on the drone.", "Use the compatible Tac.Ctrl binding procedure; the video goggles do not bind to the control link."]);
+    vp("bind", "Binding control", [-12, 2.6, -15], "Drone bind control · variant specific", ["The aircraft manual shows an IRONghost Dual Sub-GHz Hybrid bind button on the drone.", "Use the compatible EW controller's binding procedure; the video goggles do not bind to the control link."]);
     part(cam2, {
       key: "cam", name: "Camera · Orqa Justice analog", cat: "el", sys: ["video"], level: 0,
       anchor: [0, 12, -4], short: "1200 TVL · 4:3 / 16:9 switchable",
@@ -5746,11 +5746,6 @@ layout(location=0) in vec3 aP; uniform mat4 uM, uVP; out vec3 vW; void main(){ v
       short: "Strain relief \xB7 splice to a 2 mm patch cord",
       lines: ["Clamp the fibre end so a pull can never reach the connector", "Bare 250 \xB5m fibre is fusion-spliced to a yellow 2 mm FC/UPC patch cord (splice under the clear lid)", "Clean and inspect the FC/UPC end-face before every mating"]
     });
-    tag2(radio2.ud.scr, ["rf"]);
-    const scrOF = decal(56, 18, label(1024, 330, [{ t: "GX12   \u26A17.6V   INT OFF", s: 46, w: 700, c: "#e9f3ff", f: "Consolas, monospace" }, { t: "EXT CRSF \xB7 fibre link", s: 48, w: 700, c: "#ffffff", f: "Consolas, monospace" }, { t: "TLM 22.6V  SAT 14  ALT 0m", s: 44, w: 600, c: "#cfe7ff", f: "Consolas, monospace" }, { t: "RUDRA MR1- 5", s: 44, w: 600, c: "#e9f3ff", f: "Consolas, monospace" }], { bg: "#000000" }), { unlit: true });
-    scrOF.pos = radio2.ud.scr.pos.slice();
-    radio2.add(scrOF);
-    tag2(scrOF, ["of"]);
     part(ctx2.antMount, { key: "antMount", name: "Rear antenna mount (TPU)", cat: "hw", sys: ["mounts"], level: 1, anchor: [0, 12, 74.5], short: "Video antenna mount \xB7 RF builds only", lines: ["Printed TPU block on the two rear M3 screws", "Digital: two U.FL antenna tubes in a V \xB7 analog: one SMA bulkhead", "Not needed with fibre control \u2013 nothing radiates"] });
     const nano = buildNanoAdapter();
     nano.pos = [0, 18, -82];
@@ -6075,197 +6070,6 @@ layout(location=0) in vec3 aP; uniform mat4 uM, uVP; out vec3 vW; void main(){ v
     pp("case", "Case + mounting ears", [-13.85, 18.5, 0], "Translucent PA case \xB7 2 \xD7 M2 ears", ["Ears 32.2 mm overall, holes \u224827.7 mm apart", "Gear dome holds the output shaft bushing"], ears);
     return { root, servo: sv };
   }
-  function smoothLoop(ctrl, n = 6) {
-    const out = [];
-    const P = ctrl;
-    const L = P.length;
-    for (let k = 0; k < L; k++) {
-      const p0 = P[(k - 1 + L) % L], p1 = P[k], p2 = P[(k + 1) % L], p3 = P[(k + 2) % L];
-      for (let s = 0; s < n; s++) {
-        const t = s / n, t2 = t * t, t3 = t2 * t;
-        out.push([0, 1].map((i) => 0.5 * (2 * p1[i] + (-p0[i] + p2[i]) * t + (2 * p0[i] - 5 * p1[i] + 4 * p2[i] - p3[i]) * t2 + (-p0[i] + 3 * p1[i] - 3 * p2[i] + p3[i]) * t3)));
-      }
-    }
-    return out;
-  }
-  function buildRadio() {
-    const r = N("radio");
-    const Hb = 44;
-    const ctrl = [[-70, -64], [0, -66], [70, -64], [87, -55], [91.5, -30], [90, 10], [86, 48], [77, 74], [58, 82], [40, 76], [30, 57], [14, 49], [0, 48], [-14, 49], [-30, 57], [-40, 76], [-58, 82], [-77, 74], [-86, 48], [-90, 10], [-91.5, -30], [-87, -55]];
-    const outline = smoothLoop(ctrl, 6).map(([x, z]) => [x, -z]);
-    const bg = G2.bevelPlate(outline, [], Hb, 6, { uvs: 0.02 });
-    r.add(N("txFace", bg.caps, MAT.radioBody), N("txSides", bg.sides, MAT.radioGrip));
-    const inner = smoothLoop(ctrl.map(([x, z]) => [x * 0.9, z * 0.9 - 2]), 6).map(([x, z]) => [x, -z]);
-    const tp = G2.bevelPlate(inner, [], 1.2, 0.5, { uvs: 0.02 });
-    const trim = N("txTrim", G2.merge([tp.caps, tp.sides]), M({ color: hex("#141518"), rough: 0.84, clear: 0 }));
-    trim.pos = [0, Hb, 0];
-    r.add(trim);
-    const F = Hb + 1.2;
-    const hood = N("hood", G2.rbox(72, 12, 30, 5, 3), MAT.radioBody);
-    hood.pos = [0, F + 2, -60];
-    r.add(hood);
-    const glass = N("oledGlass", G2.rbox(62, 0.8, 21, 1.5, 2), MAT.oled);
-    glass.pos = [0, F + 8.3, -60];
-    r.add(glass);
-    const scr = decal(56, 18, label(1024, 330, [{ t: "ORQA TAC.CTRL", s: 54, w: 800, c: "#e9f3ff", f: "Consolas, monospace" }, { t: "IRONghost  ·  GHST CONTROL", s: 45, w: 700, c: "#ffffff", f: "Consolas, monospace" }, { t: "CONTROL LINK STATUS", s: 39, w: 600, c: "#cfe7ff", f: "Consolas, monospace" }, { t: "RUDRA MR1- 5", s: 40, w: 700, c: "#e9f3ff", f: "Consolas, monospace" }], { bg: "#000000" }), { unlit: true });
-    scr.pos = [0, F + 8.75, -60];
-    r.add(scr);
-    const gimbal = (x) => {
-      const gm = N("gimbal");
-      gm.pos = [x, F, 8];
-      gm.add(N("gplate", cg("gx01p", () => G2.rbox(46, 2.2, 46, 6, 3)), M({ color: hex("#2b2d31"), metal: 1, rough: 0.35 })));
-      gm.children[0].pos = [0, 1.1, 0];
-      gm.add(N("gring", cg("gx01r", () => G2.lathe([[0, 0], [15, 0], [15, 1.4], [13.5, 2.2], [0, 2.2]], 48, { crease: 40 })), MAT.aluBlack));
-      gm.children[1].pos = [0, 2.2, 0];
-      const sb = new Batch();
-      for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) sb.add(MAT.screwBlack, screwM3(3, "socket", 2), [a * 19, 5, b * 19]);
-      for (const nd of sb.nodes("gscrews")) gm.add(nd);
-      const st2 = N("stick");
-      st2.pos = [0, 4.4, 0];
-      st2.add(N("shaft", cg("gxshaft", () => {
-        const g = G2.cyl(1.5, 16, 14);
-        G2.xf(g, [0, 8, 0]);
-        return g;
-      }), MAT.steel));
-      st2.add(N("hinge", cg("gxhinge", () => {
-        const g = G2.rbox(4.2, 3.2, 4.2, 0.8, 2);
-        G2.xf(g, [0, 16.5, 0]);
-        return g;
-      }), MAT.aluBlack));
-      st2.add(N("end", cg("gxend", () => {
-        const g = G2.lathe([[0, 0], [3.6, 0], [3.6, 11], [3.1, 12.5], [0, 12.6]], 28, { crease: 40 });
-        G2.xf(g, [0, 18, 0]);
-        return g;
-      }), MAT.aluGun));
-      st2.add(N("knurl", cg("gxkn", () => {
-        const rs = [];
-        for (let k = 0; k < 6; k++) {
-          const t = G2.torus(3.62, 0.18, 24, 4);
-          G2.xf(t, [0, 21 + k * 1.3, 0]);
-          rs.push(t);
-        }
-        return G2.merge(rs);
-      }), MAT.aluBlack));
-      gm.add(st2);
-      gm.ud.stick = st2;
-      r.add(gm);
-      return gm;
-    };
-    const gl = gimbal(-50), gr = gimbal(50);
-    const tb = new Batch();
-    for (const s of [-1, 1]) {
-      tb.add(MAT.plasticDark, cg("trimV", () => G2.rbox(5, 2.4, 20, 2, 2)), [s * 80, F + 1.2, 8]);
-      tb.add(MAT.plasticDark, cg("trimH", () => G2.rbox(20, 2.4, 5, 2, 2)), [s * 50, F + 1.2, 38]);
-    }
-    for (const [x, z] of [[-24, -36], [-12, -36], [12, -36], [24, -36], [-13, 34], [13, 34]]) tb.add(MAT.plasticDark, cg("mkey", () => G2.rbox(8, 2, 4.4, 1.8, 2)), [x, F + 1, z]);
-    for (const nd of tb.nodes("trims")) r.add(nd);
-    const wheel = N("scroll", G2.lathe([[0, -2.2], [7, -2.2], [7.2, -1.5], [7.2, 1.5], [7, 2.2], [0, 2.2]], 32, { crease: 40 }), MAT.aluRaw);
-    wheel.rot = [0, 0, Math.PI / 2];
-    wheel.pos = [0, F + 1, 34];
-    r.add(wheel);
-    const rgb = ["#ff3b30", "#ff9500", "#ffd60a", "#34c759", "#0a84ff", "#bf5af2"];
-    const btns = [];
-    rgb.forEach((c, i) => {
-      const x = -11 + i % 3 * 11, z = 2 + Math.floor(i / 3) * 12;
-      const b = N("fmBtn", cg("fmb", () => G2.lathe([[0, 0], [4.2, 0], [4.2, 1.6], [3.6, 2.3], [0, 2.4]], 28, { crease: 40 })), MAT.plasticDark);
-      b.pos = [x, F, z];
-      r.add(b);
-      const ring = N("fmRing", cg("fmr", () => G2.torus(4.5, 0.45, 28, 6)), M({ color: hex(c), emis: hex(c).map((v) => v * 0.9), rough: 0.3 }));
-      ring.pos = [x, F + 0.4, z];
-      r.add(ring);
-      btns.push(ring);
-    });
-    for (const [x, c] of [[-74, "#0a84ff"], [74, "#34c759"]]) {
-      const p2 = N("saPad", cg("sap", () => G2.rbox(10, 2, 10, 3, 2)), MAT.plasticDark);
-      p2.pos = [x, F + 1, -40];
-      r.add(p2);
-      const rg = N("saRing", cg("sar", () => G2.torus(5.6, 0.4, 28, 6)), M({ color: hex(c), emis: hex(c).map((v) => v * 0.9), rough: 0.3 }));
-      rg.pos = [x, F + 0.3, -40];
-      r.add(rg);
-    }
-    const sw = new Batch();
-    const sliders = {};
-    for (const s of [-1, 1]) {
-      sw.add(MAT.plasticDark, cg("swPanel", () => G2.rbox(34, 2.6, 18, 3, 2)), [s * 66, F + 1.3, -56]);
-      for (const k of [0, 1]) {
-        const x = s * (56 + k * 12);
-        sw.add(MAT.aluGun, cg("togNut", () => G2.lathe([[0, 0], [3.2, 0], [3.2, 2.2], [0, 2.2]], 6, { crease: 20 })), [x, F + 2.6, -58]);
-        sw.add(MAT.steel, cg("togLev", () => {
-          const g = G2.lathe([[0, 0], [1.3, 0], [1.1, 9.5], [1.6, 10.5], [1.6, 12], [0, 12.2]], 12, { crease: 40 });
-          return g;
-        }), [x, F + 4.6, -58], [-0.32 + (k ? 0.32 : 0), 0, 0]);
-      }
-      sw.add(MAT.plasticBlack, cg("momBtn", () => G2.cyl(2.6, 3.4, 18)), [s * 76, F + 3.8, -50]);
-    }
-    for (const nd of sw.nodes("switches")) r.add(nd);
-    for (const s of [-1, 1]) {
-      const rl = N("roller", G2.lathe([[0, -3], [6, -3], [6.3, -2], [6.3, 2], [6, 3], [0, 3]], 28, { crease: 40 }), MAT.aluBlack);
-      rl.rot = [0, 0, Math.PI / 2];
-      rl.pos = [s * 50, F - 2, -66.5];
-      r.add(rl);
-      sliders[s < 0 ? "s1" : "s2"] = rl;
-    }
-    const mkAnt = (s) => {
-      const a = N("gxAnt");
-      a.pos = [s * 74, Hb - 6, -66];
-      a.rot = [-0.45, 0, -s * 0.22];
-      a.add(N("hingeB", cg("gxah", () => G2.rbox(12, 8, 8, 2.5, 2)), MAT.plasticDark));
-      const pg = G2.rbox(12, 74, 5.2, 2.6, 3);
-      G2.xf(pg, [0, 41, 0]);
-      a.add(N("paddle", pg, MAT.plasticBlack));
-      const lab2 = decal(8, 30, rot90(label(600, 160, [{ t: "SUB-GHz", s: 90, w: 800, c: "rgba(200,200,205,0.6)" }])), {});
-      lab2.pos = [0, 44, 2.62];
-      lab2.rot = [Math.PI / 2, 0, 0];
-      a.add(lab2);
-      a.ud.tip = [0, 76, 0];
-      r.add(a);
-      return a;
-    };
-    const antL = mkAnt(-1), antR = mkAnt(1);
-    const te = new Batch();
-    te.add(MAT.hole, cg("usbc8", () => G2.rbox(9, 3.2, 1, 1.5, 2)), [-20, Hb * 0.55, -66.3]);
-    te.add(MAT.hole, cg("jack35", () => {
-      const g = G2.cyl(1.9, 1, 16);
-      G2.xf(g, [0, 0, 0], [Math.PI / 2, 0, 0]);
-      return g;
-    }), [20, Hb * 0.55, -66.3]);
-    te.add(MAT.hole, cg("jack35", () => {
-      const g = G2.cyl(1.9, 1, 16);
-      G2.xf(g, [0, 0, 0], [Math.PI / 2, 0, 0]);
-      return g;
-    }), [30, Hb * 0.55, -66.3]);
-    for (const nd of te.nodes("ports")) r.add(nd);
-    const logo = decal(64, 9, label(900, 130, [{ t: "ORQA", s: 96, w: 800, c: "rgba(235,235,238,0.9)", ls: 2 }]));
-    logo.pos = [0, F + 0.02, 58];
-    r.add(logo);
-    const model = decal(30, 6, label(600, 120, [{ t: "TAC.CTRL", s: 100, w: 900, c: "rgba(235,235,238,0.85)", ls: 4 }]));
-    model.pos = [0, F + 0.02, -28];
-    r.add(model);
-    const gem = decal(56, 4, label(900, 64, [{ t: "IRONghost  \xB7  GHST CONTROL", s: 40, w: 700, c: "rgba(200,200,205,0.75)" }]));
-    gem.pos = [0, F + 0.02, 66];
-    r.add(gem);
-    const sl = decal(150, 5, label(1500, 50, [{ t: "SE      SB      SG                                                                      SH      SC      SF", s: 34, w: 700, c: "rgba(200,200,205,0.7)" }]));
-    sl.pos = [0, F + 0.02, -46];
-    r.add(sl);
-    r.ud = { gl, gr, ant: antR, antL, s1: sliders.s1, s2: sliders.s2, btns, scr, F };
-    part(r, {
-      key: "radio",
-      name: "Radio controller · Orqa Tac.Ctrl",
-      cat: "el",
-      sys: ["rc"],
-      level: 0,
-      anchor: [0, 72, -10],
-      short: "Controller specified for the IRONghost EW configuration",
-      lines: ["The aircraft manual identifies Orqa Tac.Ctrl as the mandatory controller for the EW version.", "The supplied manuals do not include a Tac.Ctrl hardware manual, so this 3D controller is a generic contextual illustration rather than an exact controller model.", "Do not use the controller mesh for dimensions, switch mapping or antenna installation instructions."]
-    });
-    const rp = (key, name, anchor, short, lines, an) => point(r, anchor, { key: "radio." + key, name, parentKey: "radio", short, lines, sys: ["rc"], cat: "el", anchorNode: an });
-    rp("gimbal", "GX01 Hall gimbals", [-50, F + 6, 8], "Contactless magnetic sensors", ["Stick angle read by 3D Hall sensors \u2013 no wiper wear", "Spring tension: 4 high-tension springs included; stick ends fold for transport"]);
-    rp("screen", "128 \xD7 64 OLED", [0, F + 9, -60], "Sits proud of the top edge", ["Mono OLED: model, telemetry (pack voltage, RSSI, LQ), timers"]);
-    rp("fm", "6 RGB flight-mode buttons", [0, F + 3, 8], "Act like a 6-position switch", ["Each lights in its own colour; remembers the last state"]);
-    rp("sw", "Switch panels + rollers S1/S2", [-66, F + 4, -56], "SE SB SG \xB7 SH SC SF", ["Swappable modules held by hex screws; delete plugs included", "S1 roller drives the payload servo in the Servo \u2192 FC link"]);
-    rp("ant", "Controller antenna placeholders", [74, 60, -76], "Tac.Ctrl antenna details not supplied", ["The supplied aircraft manual identifies Tac.Ctrl as the EW controller but does not show its antenna arrangement.", "This generic controller model is for context only."]);
-    return r;
-  }
   function buildGoggles() {
     const g = N("goggles");
     const Wd = 176, Ht = 78, Dp = 92, y0 = 4;
@@ -6350,6 +6154,165 @@ layout(location=0) in vec3 aP; uniform mat4 uM, uVP; out vec3 vW; void main(){ v
     return g;
   }
 
+  function smoothLoop(ctrl, n = 6) {
+    const out = [];
+    const P = ctrl;
+    const L = P.length;
+    for (let k = 0; k < L; k++) {
+      const p0 = P[(k - 1 + L) % L], p1 = P[k], p2 = P[(k + 1) % L], p3 = P[(k + 2) % L];
+      for (let s = 0; s < n; s++) {
+        const t = s / n, t2 = t * t, t3 = t2 * t;
+        out.push([0, 1].map((i) => 0.5 * (2 * p1[i] + (-p0[i] + p2[i]) * t + (2 * p0[i] - 5 * p1[i] + 4 * p2[i] - p3[i]) * t2 + (-p0[i] + 3 * p1[i] - 3 * p2[i] + p3[i]) * t3)));
+      }
+    }
+    return out;
+  }
+const RUDRA_CONTROLLER = {
+    name: "RUDRA 5 Controller",
+    shell: "170 × 140 × 58 mm",
+    weight: "309 g without batteries",
+    power: "Two built-in 18650 Li-ion cells · 6.4–8.4 V",
+    charge: "USB-C · up to 1.5 A · about 2 hours",
+    connectivity: "Bluetooth 5 and USB-C",
+    consumption: "150 mW typical",
+    radio: "Removable 2.4 GHz Ghost module",
+    compatibility: "The pictured module represents the ISM configuration. Use the compatible EW controller for the aircraft's IRONghost EW setup."
+  };
+
+  function buildRadio() {
+    const radio = N("radio");
+    const faceY = 40;
+    const half = [[0, -48], [34, -50], [63, -44], [79, -30], [84, -9], [84, 26], [79, 59], [69, 82], [56, 90], [44, 81], [33, 55], [25, 33], [14, 24], [0, 23]];
+    const perimeter = smoothLoop([...half, ...half.slice(1, -1).reverse().map(([x, z]) => [-x, z])], 5)
+      .map(([x, z]) => [x, -z]);
+    const add = (name, geometry, material, position, parent = radio) => {
+      const node = N(name, geometry, material);
+      node.pos = position;
+      parent.add(node);
+      return node;
+    };
+    const plate = (name, outline, holes, thickness, bevel, material, position, parent = radio) => {
+      const geometry = G2.bevelPlate(outline, holes, thickness, bevel, {});
+      return add(name, G2.merge([geometry.caps, geometry.sides]), material, position, parent);
+    };
+    const shellLower = M({ color: hex("#131418"), rough: 0.67 });
+    const shellUpper = M({ color: hex("#17181d"), rough: 0.61, clear: 0.03 });
+    const trim = M({ color: hex("#101114"), rough: 0.48 });
+    const rubberGrip = M({ color: hex("#111216"), rough: 0.93, bump: R.tex(noiseTexture(128, 128, 32, false, 11)), bumpS: 0.045 });
+    const anodizedRed = M({ color: hex("#b72b24"), metal: 0.7, rough: 0.27, clear: 0.52 });
+    const green = M({ color: hex("#51ec70"), emis: [0.05, 0.75, 0.13], rough: 0.25 });
+    const wells = [-49, 49].map(x => S.rrect(x, 12, 47, 41, 9, 5));
+
+    plate("lowerShell", perimeter, [], 30, 9, shellLower, [0, 5, 0]);
+    plate("shellSeam", perimeter, [], 1.4, 0.45, trim, [0, 33, 0]);
+    plate("faceShell", perimeter, wells, 10, 4, shellUpper, [0, faceY - 10, 0]);
+
+    const ribs = new Batch();
+    for (const side of [-1, 1]) {
+      for (const [i, [x, z]] of [[83, -11], [84, 0], [84, 11], [84, 22], [83, 33], [81, 44], [79, 55], [76, 66], [71, 76]].entries()) {
+        const reach = i > 5 ? 12 : 16;
+        const points = [[x - reach, 38, z], [x - 6, 37, z + 1], [x + 0.2, 32, z + 2], [x + 0.4, 24, z + 3], [x - 2, 16, z + 4], [x - 8, 9, z + 5]];
+        const path = G2.catmull(points.map(([px, py, pz]) => [side * px, py, pz]), 5);
+        ribs.add(rubberGrip, G2.tube(path, 1.25, 8));
+      }
+    }
+    for (const node of ribs.nodes("texturedGripRibs")) radio.add(node);
+
+    function gimbal(x) {
+      const group = N("hallGimbal");
+      group.pos = [x, faceY, -12];
+      radio.add(group);
+      plate("gimbalBezel", S.rrect(0, 0, 52, 46, 10, 5), [S.rrect(0, 0, 42, 36, 7, 5)], 2.6, 0.8, trim, [0, -0.35, 0], group);
+      add("pivotCup", G2.lathe([[0, 0], [16, 0], [16, 3], [13.6, 6], [0, 6]], 36), shellLower, [0, -7, 0], group);
+      const stick = N("stick");
+      stick.pos[1] = -2;
+      group.add(stick);
+      add("stickCollar", G2.lathe([[0, 0], [5.1, 0], [5.1, 2], [4, 3.4], [0, 3.4]], 24), MAT.steel, [0, 0, 0], stick);
+      add("redStickShaft", G2.lathe([[0, 0], [3.1, 0], [3, 5], [3.3, 10], [4.4, 14], [0, 14]], 28), anodizedRed, [0, 2.6, 0], stick);
+      add("stickGrip", G2.lathe([[0, 0], [5, 0], [5.8, 2], [6.4, 7], [5.8, 9], [0, 9]], 20), trim, [0, 15, 0], stick);
+      add("redStickCap", G2.cyl(5.8, 1.8, 32), anodizedRed, [0, 24, 0], stick);
+      for (let i = 0; i < 10; i++) {
+        const angle = i * Math.PI / 5;
+        const x = Math.sin(angle), z = Math.cos(angle);
+        add("capTooth", G2.lathe([[0, 0], [1.28, 0], [0, 2]], 4), anodizedRed, [x * 4.6, 24.8, z * 4.6], stick);
+        add("gripRidge", G2.rbox(0.85, 5.8, 0.85, 0.22, 2), shellUpper, [x * 5.9, 19.8, z * 5.9], stick);
+      }
+      group.ud = { stick };
+      return group;
+    }
+    const gl = gimbal(-49), gr = gimbal(49);
+
+    for (const [x, letter] of [[-16, "A"], [16, "B"]]) {
+      add("button" + letter, G2.rbox(12, 2.8, 9, 1.4, 3), trim, [x, faceY + 0.9, -33]);
+      const mark = decal(7, 5.5, label(224, 176, [{ t: letter, s: 130, w: 800, c: "#b6bbc2" }]));
+      mark.pos = [x, faceY + 2.36, -33];
+      radio.add(mark);
+    }
+    const lanyard = plate("lanyardLoop", S.rrect(0, 0, 14, 25, 5, 5), [S.rrect(0, 0, 6, 15, 2.5, 5)], 6, 1.3, trim, [0, faceY, -7]);
+    lanyard.rot[0] = -0.26;
+    for (const x of [-7.5, -2.5, 2.5, 7.5]) {
+      add("statusLEDSeat", G2.cyl(1.8, 0.45, 16), trim, [x, faceY + 0.2, 10]);
+      add("statusLED", G2.cyl(1.3, 0.48, 16), green, [x, faceY + 0.45, 10]);
+    }
+    const brand = decal(37, 6.4, label(740, 128, [{ t: "RUDRA 5 CONTROLLER", s: 52, w: 900, c: "#e6e8ec" }]));
+    brand.pos = [0, faceY + 0.028, 18];
+    radio.add(brand);
+    add("powerSwitch", G2.rbox(10.5, 4, 3.8, 1, 3), MAT.plasticGrey, [0, 25, 23.8]);
+
+    const shoulders = new Batch();
+    for (const side of [-1, 1]) {
+      shoulders.add(trim, G2.rbox(16, 16, 10, 3, 3), [side * 52, 24, -45], [0, -side * 0.23, 0]);
+      shoulders.add(shellUpper, G2.rbox(8, 18, 8, 2, 3), [side * 34, 23, -48], [0, -side * 0.14, side * 0.22]);
+    }
+    for (const node of shoulders.nodes("shoulderSwitches")) radio.add(node);
+    add("usbCTrim", G2.rbox(10, 4.5, 1.8, 1.5, 3), MAT.steelDark, [0, 23, -50.3]);
+    add("usbCRecess", G2.rbox(8.4, 3, 0.8, 1, 3), MAT.hole, [0, 23, -51.4]);
+    add("usbCTongue", G2.rbox(5.5, 0.55, 0.7, 0.2, 2), MAT.plasticGrey, [0, 23, -51.85]);
+
+    const module = N("rearRadioModule");
+    module.pos = [0, 0, -29];
+    radio.add(module);
+    add("bayRim", G2.rbox(44, 5, 48, 3.5, 4), trim, [0, 3.9, 0], module);
+    add("moduleCover", G2.rbox(38, 5, 43, 2.2, 3), shellUpper, [0, 1.3, -0.5], module);
+    const vents = new Batch();
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 4; i++) vents.add(trim, G2.rbox(7.5, 0.35, 1.25, 0.5, 2), [side * 12, -1.35, -10 + i * 3], [0, side * 0.33, 0]);
+    }
+    for (const node of vents.nodes("moduleVents")) module.add(node);
+    add("moduleLED", G2.cyl(1.8, 0.7, 20), green, [0, -1.45, 4], module);
+    const moduleLabel = decal(29, 9, label(580, 180, [{ t: "GHOST 2.4 GHz", s: 64, w: 850, c: "#c9ccd3" }]));
+    moduleLabel.rot[2] = Math.PI;
+    moduleLabel.pos = [0, -1.23, 13];
+    module.add(moduleLabel);
+    add("antennaNeck", G2.rbox(15, 13, 34, 4, 4), shellUpper, [0, 5, -35], module);
+    plate("T-shapedAntenna", [[-38, 5], [-34, 11], [34, 11], [38, 5], [35, -10], [-35, -10]], [], 9, 3.3, shellUpper, [0, 4, -56], module);
+    const rearId = decal(41, 8, label(820, 160, [{ t: "RUDRA 5 CONTROLLER", s: 62, w: 900, c: "#adb1ba" }]));
+    rearId.rot[2] = Math.PI;
+    rearId.pos = [0, 4.96, 10];
+    radio.add(rearId);
+    const screws = new Batch();
+    for (const side of [-1, 1]) {
+      for (const [x, z] of [[23, -20], [34, 14], [73, 31], [55, 76]]) {
+        screws.add(trim, G2.cyl(2.8, 0.6, 20), [side * x, 4.8, z]);
+        screws.add(MAT.screwBlack, screwM3(3, "socket", 2), [side * x, 4.95, z], [Math.PI, 0, 0]);
+      }
+    }
+    for (const node of screws.nodes("rearAdjustmentPorts")) radio.add(node);
+
+    radio.ud = { gl, gr };
+    part(radio, {
+      key: "radio", name: RUDRA_CONTROLLER.name, cat: "el", sys: ["rc"], level: 0,
+      anchor: [0, 65, -4], short: "Gamepad-style body · Hall-effect gimbals · removable radio module",
+      lines: [RUDRA_CONTROLLER.shell + " · " + RUDRA_CONTROLLER.weight + ".", RUDRA_CONTROLLER.connectivity + ". " + RUDRA_CONTROLLER.power + ".", RUDRA_CONTROLLER.compatibility]
+    });
+    const detail = (key, name, anchor, short, lines) => point(radio, anchor, { key: "radio." + key, name, parentKey: "radio", short, lines, sys: ["rc"], cat: "el" });
+    detail("gimbal", "Hall-effect gimbals", [-49, faceY + 20, -12], "Two contactless stick assemblies", ["The Y-axis tension, ratchet and resistance adjust from the back. The classroom animates both sticks in Flight dynamics."]);
+    detail("controls", "A/B buttons and status LEDs", [0, faceY + 2, -27], "Two buttons, four front LEDs and a power switch", ["Tap A to check the current profile or hold A to switch profiles. B manages the saved Bluetooth pairing. The four LEDs indicate battery and charging status."]);
+    detail("sw", "Shoulder switches and USB-C", [-44, 25, -48], "L1 latches, R1 is momentary, and L2/R2 are three-position toggles", [RUDRA_CONTROLLER.charge + ". USB-C also supports simulator use."]);
+    detail("lanyard", "Lanyard clip", [0, faceY + 6, -7], "Central lanyard attachment", ["The reference controller has a removable lanyard hook between the gimbals."]);
+    detail("ant", "Rear radio module and T-shaped antenna", [0, 11, -83], RUDRA_CONTROLLER.radio, [RUDRA_CONTROLLER.compatibility]);
+    return radio;
+  }
   // src/guides.js
   var esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
   var C = { red: "#c4161c", black: "#222", yellow: "#e0b000", white: "#bbb", grey: "#8a8b8e", green: "#1e9b3c", blue: "#1f5fd1", orange: "#ff7a00", brown: "#6e3f1c", nickel: "#9aa1a8", cell: "#2a4f9a", ink: "#1b1e24", mute: "#6b7280" };
@@ -6540,9 +6503,9 @@ layout(location=0) in vec3 aP; uniform mat4 uM, uVP; out vec3 vW; void main(){ v
     title: "Control link · IRONghost integrated receiver",
     intro: "The IRONghost Air Unit DS 5W is an all-in-one control receiver and analog video transmitter. In the EW configuration used by this classroom, the default sub-GHz bands are 915MHz primary and 433MHz secondary/shadow. GHST is the protocol supported by the module and FC firmware ecosystem described in the manuals.",
     market: [["Control receiver", "Integrated in IRONghost Air Unit DS 5W", "No separate ELRS receiver in this product configuration"], ["Standard bands", "915MHz + 433MHz", "IRONghost manual"], ["Protocol", "GHST", "IRONghost manual"]],
-    steps: ["Confirm that the aircraft is the IRONghost EW configuration and use the compatible Orqa Tac.Ctrl controller as specified by the aircraft manual.", "On first power-up, the aircraft is described as entering binding mode by default.", "Start the bind process on the controller and allow the aircraft binding process to complete; the aircraft manual indicates approximately 30 seconds after power-up.", "Keep the transmitter throttle at its lowest position and the arm switch disengaged before binding.", "For Betaflight/iNav, connect the Air Unit S serial-data wire to an FC UART TX pin; for PX4/ArduPilot, follow the RX/TX convention documented for the firmware in use.", "After binding, verify control inputs, failsafe behaviour and telemetry before flight."],
-    diagram: () => chain([["Orqa Tac.Ctrl", "Pilot control"], ["IRONghost DS 5W", "Dual sub-GHz RX"], ["GHST serial", "UART"], ["FC F405", "Flight control"]], "Integrated control link"),
-    tips: ["The aircraft manual states Tac.Ctrl is the mandatory controller for the EW variant.", "The standard bands are 915MHz and 433MHz; do not alter the band configuration without checking the applicable radio authorization and product configuration.", "This classroom does not include an ELRS RP1 receiver in the active hardware configuration."]
+    steps: ["Confirm that the aircraft is the IRONghost EW configuration and use the compatible EW controller controller as specified by the aircraft manual.", "On first power-up, the aircraft is described as entering binding mode by default.", "Start the bind process on the controller and allow the aircraft binding process to complete; the aircraft manual indicates approximately 30 seconds after power-up.", "Keep the transmitter throttle at its lowest position and the arm switch disengaged before binding.", "For Betaflight/iNav, connect the Air Unit S serial-data wire to an FC UART TX pin; for PX4/ArduPilot, follow the RX/TX convention documented for the firmware in use.", "After binding, verify control inputs, failsafe behaviour and telemetry before flight."],
+    diagram: () => chain([["Compatible EW controller", "Pilot control"], ["IRONghost DS 5W", "Dual sub-GHz RX"], ["GHST serial", "UART"], ["FC F405", "Flight control"]], "Integrated control link"),
+    tips: ["The aircraft manual states the EW variant requires its compatible controller.", "The standard bands are 915MHz and 433MHz; do not alter the band configuration without checking the applicable radio authorization and product configuration.", "This classroom does not include an ELRS RP1 receiver in the active hardware configuration."]
   };
   G3.vtx = {
     title: "Analog video · IRONghost Air Unit DS 5W",
@@ -6564,17 +6527,28 @@ layout(location=0) in vec3 aP; uniform mat4 uM, uVP; out vec3 vW; void main(){ v
     title: "Optional payload servo · not part of the supplied configuration",
     intro: "A servo may be added as an optional payload accessory, but the supplied RUDRA / FC manuals do not identify a fitted servo or servo output assignment. Treat this bench as an accessory-learning module, not as the standard aircraft wiring.",
     market: [["TowerPro-style SG90", "9 g \xB7 plastic gears \xB7 1.8 kg\xB7cm", "Light payloads"], ["MG90S", "metal gears", "Survives crashes"], ["EMAX ES08MA II", "metal gears, compact", "Popular in RC planes"], ["Digital servos", "faster, hold stronger", "Draw more current"]],
-    steps: ["Mount the servo under the frame on a TPU bracket; make a release pin or hook on the horn.", "Solder a 3-pin header pigtail to the FC: brown \u2192 G, red \u2192 5V, orange \u2192 S9.", "Plug the servo's JR plug onto the header (brown to G).", "iNav/ArduPilot: assign S9 as a servo output and map it to an RC channel (GX12 S1 roller on CH6). Betaflight: remap S9 as SERVO and enable channel forwarding.", "Set end points so the servo does not stall against its stop.", "Test on the bench with props off."],
-    diagram: () => chain([["GX12 S1 roller", "CH6"], ["IRONghost GHST link", "CRSF"], ["FC mixer", "servo out"], ["GPIO1 pad", "50 Hz PWM"], ["SG90", "0\u2013180\xB0"]], "Servo control chain"),
+    steps: ["Mount the servo under the frame on a TPU bracket; make a release pin or hook on the horn.", "Solder a 3-pin header pigtail to the FC: brown \u2192 G, red \u2192 5V, orange \u2192 S9.", "Plug the servo's JR plug onto the header (brown to G).", "iNav/ArduPilot: assign S9 as a servo output and map it to an RC channel (a configured channel). Betaflight: remap S9 as SERVO and enable channel forwarding.", "Set end points so the servo does not stall against its stop.", "Test on the bench with props off."],
+    diagram: () => chain([["Simulated control input", "CH6"], ["IRONghost GHST link", "CRSF"], ["FC mixer", "servo out"], ["GPIO1 pad", "50 Hz PWM"], ["SG90", "0\u2013180\xB0"]], "Servo control chain"),
     tips: ["Never power servos from the 3V3 pad.", "A stalled servo draws ~0.7 A and gets hot \u2013 adjust the end points."]
   };
   G3.radio = {
-    title: "Control device · Orqa Tac.Ctrl",
-    intro: "The MRM1-5 aircraft manual identifies Orqa Tac.Ctrl as the mandatory controller device for the EW / IRONghost variant represented here. The supplied manuals do not describe the Tac.Ctrl hardware controls or menu layout in detail.",
-    market: [["EW controller", "Orqa Tac.Ctrl", "Mandatory per aircraft manual"], ["ISM controller", "Orqa FPV.Ctrl + Ghost UberLite Tx Module", "Alternative ISM variant only"]],
-    steps: ["Confirm the aircraft is configured with the IRONghost EW control link.", "Before binding, set the throttle stick to its lowest position and keep the arm switch disengaged.", "On first power-up, the aircraft enters binding mode by default; start the bind procedure on Tac.Ctrl.", "Allow approximately 30 seconds for the binding process to complete.", "When rebinding an already paired aircraft, use the IRONghost bind button on the powered aircraft and then start binding on the controller.", "Verify control inputs, failsafe and telemetry before flight."],
-    diagram: () => chain([["Orqa Tac.Ctrl", "EW controller"], ["IRONghost DS 5W", "Integrated receiver"], ["GHST serial", "FC UART"], ["FC F405", "Flight control"]], "RUDRA MR1- 5 control link"),
-    tips: ["The aircraft manual states Tac.Ctrl is mandatory for the EW version.", "The source manuals contain a secondary-band frequency discrepancy: the MRM1-5 text on page 8 says 490MHz, while its overview diagram and EW section show 433MHz and the Air Unit manual lists 915 + 433MHz. Verify the actual Tac.Ctrl profile and supplied hardware before use."]
+    title: RUDRA_CONTROLLER.name,
+    intro: "The RUDRA 5 Controller has two Hall-effect gimbals, A and B buttons, four status LEDs, a lanyard clip, shoulder switches and a removable module bay. " + RUDRA_CONTROLLER.compatibility,
+    specs: [
+      ["Dimensions", RUDRA_CONTROLLER.shell], ["Weight", RUDRA_CONTROLLER.weight],
+      ["Battery and voltage", RUDRA_CONTROLLER.power], ["Typical consumption", RUDRA_CONTROLLER.consumption],
+      ["Connectivity", RUDRA_CONTROLLER.connectivity], ["Charging", RUDRA_CONTROLLER.charge],
+      ["Reference radio module", RUDRA_CONTROLLER.radio]
+    ],
+    steps: [
+      "Fit the supplied stick ends and wake the transmitter by connecting it to USB-C before switching it on for the first time.",
+      "Use USB-C or Bluetooth for compatible simulator use. The status LEDs indicate the battery level and charging progress.",
+      "Tap A to check the active control profile or hold it to switch profiles. Hold B until the red indicator runs to clear the saved Bluetooth pairing.",
+      "The four LEDs show battery status when unplugged and pulse green while charging.",
+      "For radio use, verify that the module and receiver belong to the same supported control system."
+    ],
+    diagram: () => chain([["Front", "Hall sticks, A/B, status LEDs"], ["Shoulders", "L1/R1 and L2/R2"], ["Rear", "Radio bay and gimbal adjusters"]], "Controller layout"),
+    tips: ["The sticks are factory-calibrated. Recalibrate through the companion app after service if needed, and use a 1.5 mm hex driver for rear gimbal adjustment.", "Use the supplied manual and matching firmware utility for updates. Firmware update mode shows a white/blue/blue/white LED pattern."]
   };
   G3.goggles = {
     title: "FPV goggles · 5.8GHz analog video",
@@ -6606,7 +6580,7 @@ layout(location=0) in vec3 aP; uniform mat4 uM, uVP; out vec3 vW; void main(){ v
     intro: "Two optical transceivers turn one strand of fibre into a full-duplex link: each direction uses its own wavelength and the WDM filter inside each BOSA keeps them apart.",
     market: [["Analog (CVBS) fibre FPV kits", "video + CRSF / SBUS", "Lowest latency, most common"], ["HDMI fibre kits", "HD camera over HDMI", "Heavier, more power"], ["Ground modules", "AV / HDMI out \xB7 CRSF / SBUS / PPM in", "Must match the sky module"], ["Connectors", "FC/UPC, SC, LC or spliced", "Sky side is often spliced to save weight"]],
     steps: ["Sky module 6-pin: GND, VCC \u2190 FC VBAT (module must accept 7–26V), TX \u2192 FC RX1, RX \u2190 FC TX1, GND, VIDEO \u2190 FC VID2 pad (analog only).", "Betaflight: IRONghost GHST serial input \xB7 CRSF; OSD device MAX7456 (analog) or NONE (HDMI); confirm the FC VBAT rail and module voltage rating.", "Ground module: XT60 from a 4S pack, CRSF lead from the GX12 Nano bay, AV or HDMI to the goggles.", "EdgeTX: Internal RF OFF, External RF CRSF at the ground-module baud rate.", "Bench-test the link with a short patch cord before connecting the spool."],
-    diagram: () => chain([["Tac.Ctrl", "CRSF out"], ["Ground module", "TX 1550 nm"], ["One fibre", "WDM"], ["Sky module", "RX 1550 \xB7 TX 1310"], ["FC UART2", "CRSF"]], "One fibre, both directions"),
+    diagram: () => chain([["Legacy demo transmitter", "CRSF out"], ["Ground module", "TX 1550 nm"], ["One fibre", "WDM"], ["Sky module", "RX 1550 \xB7 TX 1310"], ["FC UART2", "CRSF"]], "One fibre, both directions"),
     tips: ["Never look into a lit fibre or connector \u2013 the laser light is invisible infrared.", "UPC (blue) and APC (green) connectors must never be mated together.", "Keep dust caps on every connector that is unplugged."]
   };
   G3.vtxA = {
@@ -6704,6 +6678,7 @@ layout(location=0) in vec3 aP; uniform mat4 uM, uVP; out vec3 vW; void main(){ v
   }
   function renderGuide(g, tab) {
     if (!g) return "";
+    if (tab === "specs") return tableHTML(g.specs, ["Feature", "Specification"]);
     if (tab === "market") return `<table class="gt"><tr><th>Option</th><th>Key specs</th><th>Notes</th></tr>${g.market.map((r) => `<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join("")}</table><p class="gn">Examples of products sold for this role (2024\u20132026). Prices and availability change \u2013 compare current specs before buying.</p>`;
     if (tab === "build") return `<ol class="gs">${g.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>`;
     if (tab === "diagram") return g.diagram ? `<div class="gd">${g.diagram()}</div>` : '<p class="gn">No diagram for this part.</p>';
@@ -6748,7 +6723,7 @@ layout(location=0) in vec3 aP; uniform mat4 uM, uVP; out vec3 vW; void main(){ v
     ];
   }
   function edgetx(c) {
-    return [["Controller", "Orqa Tac.Ctrl (EW variant)"], ["Receiver", "IRONghost Air Unit DS 5W integrated dual sub-GHz receiver"], ["Default bands", "915MHz primary + 433MHz secondary/shadow"], ["Protocol", "GHST"], ["Binding", "New aircraft enter binding mode on first power-up; allow approximately 30 seconds"], ["Safety", "Throttle low and arm switch disengaged before binding"]];
+    return [["Controller", "Compatible IRONghost EW controller (aircraft reference)"], ["Receiver", "IRONghost Air Unit DS 5W integrated dual sub-GHz receiver"], ["Default bands", "915MHz primary + 433MHz secondary/shadow"], ["Protocol", "GHST"], ["Binding", "New aircraft enter binding mode on first power-up; allow approximately 30 seconds"], ["Safety", "Throttle low and arm switch disengaged before binding"]];
   }
   function goggles(c) {
     return [["Video format", "5.8GHz analog"], ["Transmitter", "IRONghost Air Unit DS 5W integrated analog VTX"], ["Receiver", "Compatible analog 5.8GHz FPV goggles"], ["Channel / power", "Set through the compatible controller menu"], ["Goggles model", "Not specified in the supplied manuals"]];
@@ -6764,7 +6739,7 @@ layout(location=0) in vec3 aP; uniform mat4 uM, uVP; out vec3 vW; void main(){ v
       "Confirm Air Unit direct-VBAT wiring; never power it from the FC 5V BEC.",
       "Fit the correct antennas before powering the IRONghost Air Unit DS 5W.",
       "Ensure airflow when testing the 5.8GHz transmitter; avoid extended high-power bench operation.",
-      "Bind with Tac.Ctrl, keep throttle low and arm switch disengaged during binding.",
+      "Bind with the compatible EW controller, keep throttle low and arm switch disengaged during binding.",
       "Verify GHST control, failsafe, GPS reception and camera video before flight.",
       "Confirm 5144 / 5144R props-out rotation and motor order before fitting propellers.",
       "Keep payload centre of gravity near the aircraft centre and do not exceed the 1kg recommended payload."
@@ -6817,7 +6792,7 @@ layout(location=0) in vec3 aP; uniform mat4 uM, uVP; out vec3 vW; void main(){ v
   ];
   var ELNAME = { rc: { rf: "IRONghost dual sub-GHz control", of: "Control link disabled" }, video: { "rf-digital": "Digital video · not fitted", "rf-analog": "5.8GHz analog video", "of-analog": "Analog video · not fitted", "of-digital": "Digital video · not fitted" } };
   var SYSCFG = {
-    rc: { "rf-analog": "Orqa Tac.Ctrl → IRONghost Air Unit DS 5W integrated receiver → GHST serial link → Orqa FC 3030 F405. Default radio bands: 915MHz primary and 433MHz secondary/shadow. The supplied manuals identify AES256 encryption and band-switching features." },
+    rc: { "rf-analog": "Compatible EW controller → IRONghost Air Unit DS 5W integrated receiver → GHST serial link → Orqa FC 3030 F405. Default radio bands: 915MHz primary and 433MHz secondary/shadow. The supplied manuals identify AES256 encryption and band-switching features." },
     video: { "rf-analog": "Orqa Justice analog camera → FC camera input / OSD path → IRONghost Air Unit DS 5W integrated 5.8GHz analog VTX → suitable 5.8GHz antenna → analog FPV goggles. The Air Unit offers selectable output from 25mW to 5W." },
     power: { "rf-analog": "P50B 4S1P Li-ion pack → XT60 → 30x30 60A AM32 ESC / FC battery input. The FC manual specifies 2S–6S input and a 5V 2A BEC. The IRONghost Air Unit requires a direct VBAT feed; do not route its power from the FC 5V output." },
     control: { "rf-analog": "Orqa FC 3030 F405 (STM32F405 + ICM-42688 IMU) → flight-control loop → four motor outputs → 60A AM32 ESC → four 2408 2200KV motors. GHST receiver data from the integrated IRONghost Air Unit is connected to an FC UART." },
@@ -6829,7 +6804,7 @@ layout(location=0) in vec3 aP; uniform mat4 uM, uVP; out vec3 vW; void main(){ v
     motors: "Battery power → 30x30 60A AM32 4-in-1 ESC → three phase wires per motor. The FC provides four motor outputs through the 8-pin JST-GH ESC harness. Motor specification: 2408 2200KV; propeller size: 5-inch.",
     power: "P50B 4S1P Li-ion battery (321g) → XT60 → ESC and FC battery input. The FC supports 2S–6S and has a 5V 2A BEC. The IRONghost Air Unit DS 5W must receive direct battery voltage (2S–6S; 5S–6S highly recommended).",
     control: "Orqa FC 3030 F405 uses an STM32F405 processor and ICM-42688 IMU. It supports Betaflight and iNav in its own manual; the aircraft manual also lists ArduPilot as an option. FC outputs drive the four-in-one ESC; GPS and payload interfaces are provided on JST-GH connectors.",
-    rc: "Orqa Tac.Ctrl → IRONghost Air Unit DS 5W integrated control receiver → GHST serial data → FC UART. Default system bands are 915MHz primary and 433MHz secondary/shadow. Do not confuse this integrated receiver with a separate ELRS receiver.",
+    rc: "Compatible EW controller → IRONghost Air Unit DS 5W integrated control receiver → GHST serial data → FC UART. Default system bands are 915MHz primary and 433MHz secondary/shadow. Do not confuse this integrated receiver with a separate ELRS receiver.",
     video: "Orqa Justice analog camera (1200 TVL; 4:3 / 16:9 switchable) → FC camera input / OSD → IRONghost Air Unit DS 5W 5.8GHz analog transmitter → MMCX antenna. The Air Unit offers 25mW, 100mW, 350mW, 1W, 1.5W, 2.5W and 5W output selections.",
     nav: "GPS module → dedicated GPS/Magnetometer connector on the FC: +5V, GND, SCL, SDA, TX3 and RX3. The aircraft manual does not specify the GPS module brand or chipset.",
     aux: "The FC has an onboard AC beeper. Its 7-pin payload/MFC connector provides GHST passthrough, UART and four GPIOs; check the installed accessory pinout before use.",
@@ -6854,7 +6829,7 @@ layout(location=0) in vec3 aP; uniform mat4 uM, uVP; out vec3 vW; void main(){ v
     build() {
       const a = this.a;
       const mm = $("#masterMenu");
-      const items = [["class", "Classroom", "explain parts"], ["lab", "Soldering lab", "repair trials"], ["servo", "Servo bench", "open & drive"], ["servoLink", "Connect to drone FC", "live PWM", true], ["sticks", "Flight dynamics", "sticks \u2192 motors"], ["rf", "Control & video link", "signal flow"], ["explode", "Exploded view", "all parts"], ["bom", "Parts list", "BOM & specs"], ["quiz", "Quiz", "name the part"]];
+      const items = [["class", "Classroom", "explain parts"], ["radio", RUDRA_CONTROLLER.name, "inspect the handset"], ["lab", "Soldering lab", "repair trials"], ["servo", "Servo bench", "open & drive"], ["servoLink", "Connect to drone FC", "live PWM", true], ["sticks", "Flight dynamics", "sticks \u2192 motors"], ["rf", "Control & video link", "signal flow"], ["explode", "Exploded view", "all parts"], ["bom", "Parts list", "BOM & specs"], ["quiz", "Quiz", "name the part"]];
       mm.append(el("div", "mhead", "MASTER LINKS · RUDRA MR1- 5"));
       for (const [k, t, s, sub] of items) {
         const b = el("button", "mi" + (sub ? " sub" : ""), `${sub ? '<b class="tw">\u21B3</b>' : svg(k)}<span>${t}</span><em>${s}</em>`);
@@ -6953,6 +6928,10 @@ layout(location=0) in vec3 aP; uniform mat4 uM, uVP; out vec3 vW; void main(){ v
       if (k === "lab") {
         a.setMode("lab");
       }
+      if (k === "radio") {
+        this.hideHint();
+        a.focusPart(a.byKey.radio);
+      }
       if (k === "servo") {
         if (a.st.servoLink) a.setServoLink(false);
         a.focusPart(a.byKey.servo);
@@ -6975,7 +6954,7 @@ layout(location=0) in vec3 aP; uniform mat4 uM, uVP; out vec3 vW; void main(){ v
           if (st2.focus) a.back();
           const of = a.settings.ctrl === "of";
           a.setOrbit(of ? { theta: 2.05, phi: 0.9, r: 1900, target: [-170, 120, 230] } : { theta: 2.2, phi: 0.95, r: 1350, target: [0, 200, 40] });
-          this.toast(of ? "Blue = RC over fibre (1550 nm down) \xB7 orange = video back (1310 nm) \xB7 yellow = serial on the drone \xB7 green = motor phases" : `Blue = 2.4 GHz control \xB7 orange = 5.8 GHz ${a.settings.video} video \xB7 yellow = serial \xB7 green = motor phases`, 4600);
+          this.toast(of ? "Blue = RC over fibre (1550 nm down) \xB7 orange = video back (1310 nm) \xB7 yellow = serial on the drone \xB7 green = motor phases" : `Blue = aircraft control antenna feeds \xB7 orange = 5.8 GHz ${a.settings.video} video \xB7 yellow = serial \xB7 green = motor phases`, 4600);
         }
       }
       if (k === "explode") {
@@ -7192,11 +7171,12 @@ layout(location=0) in vec3 aP; uniform mat4 uM, uVP; out vec3 vW; void main(){ v
       if (!p.pointOnly) btn(st2.open ? "Close" : "Open up", () => a.toggleOpen(), st2.open);
       btn("Section cut", () => a.toggleSection(), st2.section);
       if (base.key === "fc") btn(st2.flip ? "Top side" : "Flip (bottom)", () => a.toggleFlip(), st2.flip);
+      if (base.key === "radio") btn(st2.flip ? "View front" : "View rear", () => a.toggleFlip(), st2.flip);
       if (base.key === "fc" || base.key === "esc") btn("Designators", () => {
         a.settings.designators = !a.settings.designators;
         this.renderFbar();
       }, a.settings.designators);
-      if (guideFor(base.key)) btn("How to build", () => this.openGuide(base.key));
+      if (guideFor(base.key)) btn(base.key === "radio" ? "Controller guide" : "How to build", () => this.openGuide(base.key));
       btn("Info", () => this.callout(this.coPart ? null : p), !!this.coPart);
       if (base.sys && base.sys.length) {
         const s0 = base.sys[0];
@@ -7235,7 +7215,7 @@ layout(location=0) in vec3 aP; uniform mat4 uM, uVP; out vec3 vW; void main(){ v
       }
       const a = this.a;
       const wires = this.wiresOf(p);
-      co.querySelector(".in").innerHTML = `<h4>${p.name}</h4>${p.short ? `<div class="s">${p.short}</div>` : ""}<ul>${p.lines.map((l) => `<li>${l}</li>`).join("")}</ul>` + (wires.length ? `<div class="wires">${wires.map((w) => `<span class="wc"><i style="background:${WIRE[w.color] || "#ccc"}"></i>${w.label}</span>`).join("")}</div>` : "") + (guideFor(p.key) ? `<div class="acts"><button class="hb" data-k="${p.key}">How to build it \u203A</button></div>` : "");
+      co.querySelector(".in").innerHTML = `<h4>${p.name}</h4>${p.short ? `<div class="s">${p.short}</div>` : ""}<ul>${p.lines.map((l) => `<li>${l}</li>`).join("")}</ul>` + (wires.length ? `<div class="wires">${wires.map((w) => `<span class="wc"><i style="background:${WIRE[w.color] || "#ccc"}"></i>${w.label}</span>`).join("")}</div>` : "") + (guideFor(p.key) ? `<div class="acts"><button class="hb" data-k="${p.key}">${p.key.startsWith("radio") ? "Controller guide" : "How to build it"} \u203A</button></div>` : "");
       const hb = co.querySelector(".hb");
       if (hb) hb.onclick = () => this.openGuide(hb.dataset.k);
       co.classList.add("on");
@@ -7327,6 +7307,7 @@ layout(location=0) in vec3 aP; uniform mat4 uM, uVP; out vec3 vW; void main(){ v
         for (const [a2, b] of rows2) body.append(el("div", "hw", `<span>${a2}</span><b>${b}</b>`));
       };
       sec("RUDRA MR1- 5 FRAME & MOUNTING", [["Carbon-fibre body and arms", "5-inch platform"], ["Battery straps", "2 illustrated"], ["Payload mounting", "Steel cable ties + screws recommended"], ["Payload balance", "Keep centre of gravity near aircraft centre"], ["Maximum recommended payload", "1kg"], ["Propeller layout", "Props-out · 5144R CW / 5144 CCW"]]);
+      sec(RUDRA_CONTROLLER.name.toUpperCase(), [["Dimensions", RUDRA_CONTROLLER.shell], ["Weight", RUDRA_CONTROLLER.weight], ["Charging", RUDRA_CONTROLLER.charge], ["Reference module", RUDRA_CONTROLLER.radio]]);
       sec("ELECTRONICS & CONNECTOR KIT", [["Orqa FC 3030 F405", "30.5 × 30.5mm mounting centres"], ["FC-to-ESC lead", "8-pin JST-GH · 60mm"], ["IRONghost Hybrid 5W cable", "FC 6-pin → Air Unit 5-pin · 60mm"], ["GPS cable options", "6-pin to open wire / JST-GH"], ["Camera cable", "6-pin to dual 3-pin camera connectors"], ["SiK telemetry cable", "4-pin to open wire"], ["Battery connection", "XT60"]]);
       const sund = [["Steel cable ties + screws for payload", "Recommended mounting method"], ["Battery straps", "Secure battery pack"], ["FC mounting gummies", "Use to isolate FC from vibration"], ["Correct JST-GH connector leads", "Use documented pinouts"], ["5.8GHz antenna", "Connect before powering Air Unit"]];
       sec("MOUNTING & SAFETY ITEMS", sund);
@@ -7426,10 +7407,13 @@ layout(location=0) in vec3 aP; uniform mat4 uM, uVP; out vec3 vW; void main(){ v
       const g = guideFor(key);
       if (!g) return;
       this.gkey = key;
-      $("#dlgt").textContent = "How to build it \xB7 " + g.title;
+      $("#dlgt").textContent = g === G3.radio ? g.title : "How to build it \xB7 " + g.title;
       const tabs = $("#dlgtabs");
       tabs.innerHTML = "";
-      for (const [k, t] of [["overview", "Overview"], ["market", "Market options"], ["build", "How to build"], ["diagram", "Diagram"], ["tips", "Tips & safety"]]) {
+      const guideTabs = g === G3.radio
+        ? [["overview", "Overview"], ["specs", "Specifications"], ["build", "Setup"], ["diagram", "Layout"], ["tips", "Care"]]
+        : [["overview", "Overview"], ["market", "Market options"], ["build", "How to build"], ["diagram", "Diagram"], ["tips", "Tips & safety"]];
+      for (const [k, t] of guideTabs) {
         const b = el("button", k === tab ? "on" : "", t);
         b.onclick = () => this.openGuide(key, k);
         tabs.append(b);
@@ -7447,9 +7431,9 @@ layout(location=0) in vec3 aP; uniform mat4 uM, uVP; out vec3 vW; void main(){ v
       const p = $("#svp");
       const a = this.a;
       p.innerHTML = `<div class="svh"><b>Servo \u2192 FC \xB7 live</b><button class="x2" title="Unlink">\xD7</button></div>
-      <div class="svc"><span>GX12 S1</span><i>\u203A</i><span>CH6</span><i>\u203A</i><span>IRONghost GHST</span><i>\u203A</i><span>FC</span><i>\u203A</i><span>S9</span><i>\u203A</i><span>SG90</span></div>
+      <div class="svc"><span>Simulated PWM</span><i>\u203A</i><span>FC output</span><i>\u203A</i><span>SG90</span></div>
       <canvas id="svscope" width="560" height="120"></canvas>
-      <div class="svr"><label>GX12 S1</label><input type="range" min="1000" max="2000" value="1500" id="svs"><b id="svv">1500 \xB5s</b></div>
+      <div class="svr"><label>Simulated PWM</label><input type="range" min="1000" max="2000" value="1500" id="svs"><b id="svv">1500 \xB5s</b></div>
       <div class="svb"><button id="svdrop">Release / reset</button><button id="svctr">Centre</button><button id="svhow">How to build</button></div>`;
       p.querySelector(".x2").onclick = () => a.setServoLink(false);
       const r = p.querySelector("#svs");
@@ -7571,8 +7555,6 @@ layout(location=0) in vec3 aP; uniform mat4 uM, uVP; out vec3 vW; void main(){ v
         const k = b.dataset.sys;
         if (ELNAME[k]) b.lastChild.textContent = this.sysName(k);
       });
-      const chain2 = document.querySelector("#svp .svc");
-      if (chain2) chain2.innerHTML = (["Orqa Tac.Ctrl", "IRONghost", "GHST", "FC 3030 F405", "60A AM32", "4 motors"]).map((x) => `<span>${x}</span>`).join("<i>\u203A</i>");
       if ($("#panel").classList.contains("on") && $("#ptitle").textContent.startsWith("Parts list")) this.bom();
       this.sync();
     }
@@ -9146,9 +9128,9 @@ layout(location=0) in vec3 aP; uniform mat4 uM, uVP; out vec3 vW; void main(){ v
     ctx.battery.ud.cells.visible = !!(f && open && (k === "battery" || f.parentKey === "battery")) || settings.coverClear || settings.xray;
     V.spool.ud.inner.visible = !!(f && open && (k === "spool" || f.parentKey === "spool"));
     for (const [m, kk] of [[V.smC, "skyModule"], [V.smH, "skyModuleHD"]]) m.ud.inner.visible = !!(f && open && (k === kk || f.parentKey === kk));
-    if (settings.ctrl === "of") {
-      setRoff(radio.ud.ant, [0.45, 0.14, 1.72]);
-      setRoff(radio.ud.antL, [0.45, -0.14, -1.72]);
+    if (st.flip && (k === "radio" || f?.parentKey === "radio")) {
+      setRoff(radio, [Math.PI, 0, 0]);
+      setOff(radio, [0, 71, 0]);
     }
     if (settings.xray) {
       for (const n of frameMeshes) setFade(n, 0.14);
@@ -9364,7 +9346,7 @@ layout(location=0) in vec3 aP; uniform mat4 uM, uVP; out vec3 vW; void main(){ v
       if (st.focus) back();
       const of = settings.ctrl === "of";
       setOrbit(of ? { theta: 1.2, phi: 1.62, r: 420, target: drone.wp([40, -26, 0]) } : { theta: 0.42, phi: 1.74, r: 360, target: drone.wp([8, -12, 18]) });
-      ui.toast(of ? "Servo linked (on the spool sled): GX12 S1 \u2192 CRSF \u2192 fibre \u2192 FC GPIO1 (configured as servo output) \u2192 PWM \u2192 servo." : "Servo linked: GX12 S1 roller \u2192 IRONghost GHST \u2192 FC GPIO1 (configured as servo output) \u2192 PWM \u2192 servo. Drag the roller slider.", 4200);
+      ui.toast("Servo demo linked. Move the PWM slider to watch the servo respond.", 4200);
     }
   }
   var bboxCache = /* @__PURE__ */ new WeakMap();
@@ -9433,7 +9415,7 @@ layout(location=0) in vec3 aP; uniform mat4 uM, uVP; out vec3 vW; void main(){ v
     stack: { phi: 0.9 },
     battery: { phi: 0.85 },
     servo: { phi: 1.05 },
-    radio: { phi: 0.72, theta: 2.5 },
+    radio: { phi: 0.82, theta: 2.91 },
     goggles: { phi: 1.15, theta: 2.05 },
     rx: { phi: 0.75 },
     gps: { phi: 0.8 },
@@ -9504,10 +9486,11 @@ layout(location=0) in vec3 aP; uniform mat4 uM, uVP; out vec3 vW; void main(){ v
     }
     const pre = VIEW[p.key] || VIEW[(p.key.match(/^[a-z]+/) || [""])[0]] || {};
     const boardish = ["fc", "esc", "rx", "gps", "radio", "goggles", "goggles04", "groundStation", "groundStationHD"].includes(p.key);
-    const dist = rad / Math.tan(cam.fov / 2) * (p.pointOnly ? 1.25 : boardish ? 0.82 : 1) + 12;
+    const framing = p.pointOnly ? 1.25 : p.key === "radio" ? 0.68 : boardish ? 0.82 : 1;
+    const dist = rad / Math.tan(cam.fov / 2) * framing + 12;
     const t = { target: center, r: clamp(dist, 40, 4e3) };
     if (pre.phi !== void 0) t.phi = pre.phi;
-    if (pre.theta !== void 0) t.theta = pre.theta;
+    if (pre.theta !== void 0) t.theta = pre.theta + (st.flip && (p.key === "radio" || p.parentKey === "radio") ? Math.PI : 0);
     setOrbit(t, instant);
   }
   function back() {
@@ -9566,7 +9549,12 @@ layout(location=0) in vec3 aP; uniform mat4 uM, uVP; out vec3 vW; void main(){ v
     stateTargets();
     st.focus = f;
     ui.sync();
-    setOrbit({ phi: 0.62 });
+    if (f.key === "radio" || f.parentKey === "radio") {
+      radio.roff[0] = st.flip ? Math.PI : 0;
+      radio.off[1] = st.flip ? 71 : 0;
+      followFocus = null;
+      frameFocus(byKey.radio);
+    } else setOrbit({ phi: 0.62 });
   }
   var ptr = { down: false, x: 0, y: 0, sx: 0, sy: 0, btn: 0, moved: false, touches: /* @__PURE__ */ new Map(), pinch: 0 };
   var hoverId = 0;
@@ -9786,9 +9774,10 @@ layout(location=0) in vec3 aP; uniform mat4 uM, uVP; out vec3 vW; void main(){ v
     const paths = [];
     const of = settings.ctrl === "of", ana = settings.video === "analog";
     if (!of) {
-      const tx = radio.ud.ant.wp(radio.ud.ant.ud.tip);
-      const rxA = ctx.au.wp([0, 30, 0]);
-      paths.push({ pts: up(tx, rxA, 60), mat: rfMat.rc, n: 14, speed: 0.55, size: 2.6 }, { pts: wPts(wp("rx_R2")), mat: rfMat.sig, n: 8, speed: 0.6, size: 1.1 });
+      for (const key of ["antc-1", "antc1"]) {
+        paths.push({ pts: wPts(wp(key)).reverse(), mat: rfMat.rc, n: 8, speed: 0.55, size: 1.4 });
+      }
+      paths.push({ pts: wPts(wp("vtx_3")), mat: rfMat.sig, n: 8, speed: 0.6, size: 1.1 });
       if (ana) {
         const a = ctx.antV.wp([0, 39, 0]), g = goggles2.wp([-70, 120, -40]);
         paths.push({ pts: up(a, g, 70), mat: rfMat.vid, n: 14, speed: 0.45, size: 2.6 }, { pts: wPts(wp("ua_2")).reverse(), mat: rfMat.vid, n: 6, speed: 0.5, size: 1 }, { pts: wPts(wp("ca_2")), mat: rfMat.vid, n: 6, speed: 0.5, size: 1 });
@@ -10140,7 +10129,6 @@ layout(location=0) in vec3 aP; uniform mat4 uM, uVP; out vec3 vW; void main(){ v
         sv.ud.g1.rot[1] = servoAng * 36;
         sv.ud.motor.rot[1] = -servoAng * 130;
       }
-      radio.ud.s1.rot[0] = (servoPW - 1500) / 500 * 2.2;
       const moving = animate(dt);
       if (settings.ctrl === "of") {
         const rate = st.armed ? 1.6 : st.rf ? 0.5 : 0;

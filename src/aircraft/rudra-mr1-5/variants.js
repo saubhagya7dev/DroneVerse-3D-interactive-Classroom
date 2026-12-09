@@ -183,11 +183,6 @@
       short: "Strain relief \xB7 splice to a 2 mm patch cord",
       lines: ["Clamp the fibre end so a pull can never reach the connector", "Bare 250 \xB5m fibre is fusion-spliced to a yellow 2 mm FC/UPC patch cord (splice under the clear lid)", "Clean and inspect the FC/UPC end-face before every mating"]
     });
-    tag2(radio2.ud.scr, ["rf"]);
-    const scrOF = decal(56, 18, label(1024, 330, [{ t: "GX12   \u26A17.6V   INT OFF", s: 46, w: 700, c: "#e9f3ff", f: "Consolas, monospace" }, { t: "EXT CRSF \xB7 fibre link", s: 48, w: 700, c: "#ffffff", f: "Consolas, monospace" }, { t: "TLM 22.6V  SAT 14  ALT 0m", s: 44, w: 600, c: "#cfe7ff", f: "Consolas, monospace" }, { t: "RUDRA MR1- 5", s: 44, w: 600, c: "#e9f3ff", f: "Consolas, monospace" }], { bg: "#000000" }), { unlit: true });
-    scrOF.pos = radio2.ud.scr.pos.slice();
-    radio2.add(scrOF);
-    tag2(scrOF, ["of"]);
     part(ctx2.antMount, { key: "antMount", name: "Rear antenna mount (TPU)", cat: "hw", sys: ["mounts"], level: 1, anchor: [0, 12, 74.5], short: "Video antenna mount \xB7 RF builds only", lines: ["Printed TPU block on the two rear M3 screws", "Digital: two U.FL antenna tubes in a V \xB7 analog: one SMA bulkhead", "Not needed with fibre control \u2013 nothing radiates"] });
     const nano = buildNanoAdapter();
     nano.pos = [0, 18, -82];

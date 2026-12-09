@@ -39,7 +39,7 @@
   ];
   var ELNAME = { rc: { rf: "IRONghost dual sub-GHz control", of: "Control link disabled" }, video: { "rf-digital": "Digital video · not fitted", "rf-analog": "5.8GHz analog video", "of-analog": "Analog video · not fitted", "of-digital": "Digital video · not fitted" } };
   var SYSCFG = {
-    rc: { "rf-analog": "Orqa Tac.Ctrl → IRONghost Air Unit DS 5W integrated receiver → GHST serial link → Orqa FC 3030 F405. Default radio bands: 915MHz primary and 433MHz secondary/shadow. The supplied manuals identify AES256 encryption and band-switching features." },
+    rc: { "rf-analog": "Compatible EW controller → IRONghost Air Unit DS 5W integrated receiver → GHST serial link → Orqa FC 3030 F405. Default radio bands: 915MHz primary and 433MHz secondary/shadow. The supplied manuals identify AES256 encryption and band-switching features." },
     video: { "rf-analog": "Orqa Justice analog camera → FC camera input / OSD path → IRONghost Air Unit DS 5W integrated 5.8GHz analog VTX → suitable 5.8GHz antenna → analog FPV goggles. The Air Unit offers selectable output from 25mW to 5W." },
     power: { "rf-analog": "P50B 4S1P Li-ion pack → XT60 → 30x30 60A AM32 ESC / FC battery input. The FC manual specifies 2S–6S input and a 5V 2A BEC. The IRONghost Air Unit requires a direct VBAT feed; do not route its power from the FC 5V output." },
     control: { "rf-analog": "Orqa FC 3030 F405 (STM32F405 + ICM-42688 IMU) → flight-control loop → four motor outputs → 60A AM32 ESC → four 2408 2200KV motors. GHST receiver data from the integrated IRONghost Air Unit is connected to an FC UART." },
@@ -51,7 +51,7 @@
     motors: "Battery power → 30x30 60A AM32 4-in-1 ESC → three phase wires per motor. The FC provides four motor outputs through the 8-pin JST-GH ESC harness. Motor specification: 2408 2200KV; propeller size: 5-inch.",
     power: "P50B 4S1P Li-ion battery (321g) → XT60 → ESC and FC battery input. The FC supports 2S–6S and has a 5V 2A BEC. The IRONghost Air Unit DS 5W must receive direct battery voltage (2S–6S; 5S–6S highly recommended).",
     control: "Orqa FC 3030 F405 uses an STM32F405 processor and ICM-42688 IMU. It supports Betaflight and iNav in its own manual; the aircraft manual also lists ArduPilot as an option. FC outputs drive the four-in-one ESC; GPS and payload interfaces are provided on JST-GH connectors.",
-    rc: "Orqa Tac.Ctrl → IRONghost Air Unit DS 5W integrated control receiver → GHST serial data → FC UART. Default system bands are 915MHz primary and 433MHz secondary/shadow. Do not confuse this integrated receiver with a separate ELRS receiver.",
+    rc: "Compatible EW controller → IRONghost Air Unit DS 5W integrated control receiver → GHST serial data → FC UART. Default system bands are 915MHz primary and 433MHz secondary/shadow. Do not confuse this integrated receiver with a separate ELRS receiver.",
     video: "Orqa Justice analog camera (1200 TVL; 4:3 / 16:9 switchable) → FC camera input / OSD → IRONghost Air Unit DS 5W 5.8GHz analog transmitter → MMCX antenna. The Air Unit offers 25mW, 100mW, 350mW, 1W, 1.5W, 2.5W and 5W output selections.",
     nav: "GPS module → dedicated GPS/Magnetometer connector on the FC: +5V, GND, SCL, SDA, TX3 and RX3. The aircraft manual does not specify the GPS module brand or chipset.",
     aux: "The FC has an onboard AC beeper. Its 7-pin payload/MFC connector provides GHST passthrough, UART and four GPIOs; check the installed accessory pinout before use.",
@@ -76,7 +76,7 @@
     build() {
       const a = this.a;
       const mm = $("#masterMenu");
-      const items = [["class", "Classroom", "explain parts"], ["lab", "Soldering lab", "repair trials"], ["servo", "Servo bench", "open & drive"], ["servoLink", "Connect to drone FC", "live PWM", true], ["sticks", "Flight dynamics", "sticks \u2192 motors"], ["rf", "Control & video link", "signal flow"], ["explode", "Exploded view", "all parts"], ["bom", "Parts list", "BOM & specs"], ["quiz", "Quiz", "name the part"]];
+      const items = [["class", "Classroom", "explain parts"], ["radio", RUDRA_CONTROLLER.name, "inspect the handset"], ["lab", "Soldering lab", "repair trials"], ["servo", "Servo bench", "open & drive"], ["servoLink", "Connect to drone FC", "live PWM", true], ["sticks", "Flight dynamics", "sticks \u2192 motors"], ["rf", "Control & video link", "signal flow"], ["explode", "Exploded view", "all parts"], ["bom", "Parts list", "BOM & specs"], ["quiz", "Quiz", "name the part"]];
       mm.append(el("div", "mhead", "MASTER LINKS · RUDRA MR1- 5"));
       for (const [k, t, s, sub] of items) {
         const b = el("button", "mi" + (sub ? " sub" : ""), `${sub ? '<b class="tw">\u21B3</b>' : svg(k)}<span>${t}</span><em>${s}</em>`);
@@ -175,6 +175,10 @@
       if (k === "lab") {
         a.setMode("lab");
       }
+      if (k === "radio") {
+        this.hideHint();
+        a.focusPart(a.byKey.radio);
+      }
       if (k === "servo") {
         if (a.st.servoLink) a.setServoLink(false);
         a.focusPart(a.byKey.servo);
@@ -197,7 +201,7 @@
           if (st2.focus) a.back();
           const of = a.settings.ctrl === "of";
           a.setOrbit(of ? { theta: 2.05, phi: 0.9, r: 1900, target: [-170, 120, 230] } : { theta: 2.2, phi: 0.95, r: 1350, target: [0, 200, 40] });
-          this.toast(of ? "Blue = RC over fibre (1550 nm down) \xB7 orange = video back (1310 nm) \xB7 yellow = serial on the drone \xB7 green = motor phases" : `Blue = 2.4 GHz control \xB7 orange = 5.8 GHz ${a.settings.video} video \xB7 yellow = serial \xB7 green = motor phases`, 4600);
+          this.toast(of ? "Blue = RC over fibre (1550 nm down) \xB7 orange = video back (1310 nm) \xB7 yellow = serial on the drone \xB7 green = motor phases" : `Blue = aircraft control antenna feeds \xB7 orange = 5.8 GHz ${a.settings.video} video \xB7 yellow = serial \xB7 green = motor phases`, 4600);
         }
       }
       if (k === "explode") {
@@ -414,11 +418,12 @@
       if (!p.pointOnly) btn(st2.open ? "Close" : "Open up", () => a.toggleOpen(), st2.open);
       btn("Section cut", () => a.toggleSection(), st2.section);
       if (base.key === "fc") btn(st2.flip ? "Top side" : "Flip (bottom)", () => a.toggleFlip(), st2.flip);
+      if (base.key === "radio") btn(st2.flip ? "View front" : "View rear", () => a.toggleFlip(), st2.flip);
       if (base.key === "fc" || base.key === "esc") btn("Designators", () => {
         a.settings.designators = !a.settings.designators;
         this.renderFbar();
       }, a.settings.designators);
-      if (guideFor(base.key)) btn("How to build", () => this.openGuide(base.key));
+      if (guideFor(base.key)) btn(base.key === "radio" ? "Controller guide" : "How to build", () => this.openGuide(base.key));
       btn("Info", () => this.callout(this.coPart ? null : p), !!this.coPart);
       if (base.sys && base.sys.length) {
         const s0 = base.sys[0];
@@ -457,7 +462,7 @@
       }
       const a = this.a;
       const wires = this.wiresOf(p);
-      co.querySelector(".in").innerHTML = `<h4>${p.name}</h4>${p.short ? `<div class="s">${p.short}</div>` : ""}<ul>${p.lines.map((l) => `<li>${l}</li>`).join("")}</ul>` + (wires.length ? `<div class="wires">${wires.map((w) => `<span class="wc"><i style="background:${WIRE[w.color] || "#ccc"}"></i>${w.label}</span>`).join("")}</div>` : "") + (guideFor(p.key) ? `<div class="acts"><button class="hb" data-k="${p.key}">How to build it \u203A</button></div>` : "");
+      co.querySelector(".in").innerHTML = `<h4>${p.name}</h4>${p.short ? `<div class="s">${p.short}</div>` : ""}<ul>${p.lines.map((l) => `<li>${l}</li>`).join("")}</ul>` + (wires.length ? `<div class="wires">${wires.map((w) => `<span class="wc"><i style="background:${WIRE[w.color] || "#ccc"}"></i>${w.label}</span>`).join("")}</div>` : "") + (guideFor(p.key) ? `<div class="acts"><button class="hb" data-k="${p.key}">${p.key.startsWith("radio") ? "Controller guide" : "How to build it"} \u203A</button></div>` : "");
       const hb = co.querySelector(".hb");
       if (hb) hb.onclick = () => this.openGuide(hb.dataset.k);
       co.classList.add("on");
@@ -549,6 +554,7 @@
         for (const [a2, b] of rows2) body.append(el("div", "hw", `<span>${a2}</span><b>${b}</b>`));
       };
       sec("RUDRA MR1- 5 FRAME & MOUNTING", [["Carbon-fibre body and arms", "5-inch platform"], ["Battery straps", "2 illustrated"], ["Payload mounting", "Steel cable ties + screws recommended"], ["Payload balance", "Keep centre of gravity near aircraft centre"], ["Maximum recommended payload", "1kg"], ["Propeller layout", "Props-out · 5144R CW / 5144 CCW"]]);
+      sec(RUDRA_CONTROLLER.name.toUpperCase(), [["Dimensions", RUDRA_CONTROLLER.shell], ["Weight", RUDRA_CONTROLLER.weight], ["Charging", RUDRA_CONTROLLER.charge], ["Reference module", RUDRA_CONTROLLER.radio]]);
       sec("ELECTRONICS & CONNECTOR KIT", [["Orqa FC 3030 F405", "30.5 × 30.5mm mounting centres"], ["FC-to-ESC lead", "8-pin JST-GH · 60mm"], ["IRONghost Hybrid 5W cable", "FC 6-pin → Air Unit 5-pin · 60mm"], ["GPS cable options", "6-pin to open wire / JST-GH"], ["Camera cable", "6-pin to dual 3-pin camera connectors"], ["SiK telemetry cable", "4-pin to open wire"], ["Battery connection", "XT60"]]);
       const sund = [["Steel cable ties + screws for payload", "Recommended mounting method"], ["Battery straps", "Secure battery pack"], ["FC mounting gummies", "Use to isolate FC from vibration"], ["Correct JST-GH connector leads", "Use documented pinouts"], ["5.8GHz antenna", "Connect before powering Air Unit"]];
       sec("MOUNTING & SAFETY ITEMS", sund);
@@ -648,10 +654,13 @@
       const g = guideFor(key);
       if (!g) return;
       this.gkey = key;
-      $("#dlgt").textContent = "How to build it \xB7 " + g.title;
+      $("#dlgt").textContent = g === G3.radio ? g.title : "How to build it \xB7 " + g.title;
       const tabs = $("#dlgtabs");
       tabs.innerHTML = "";
-      for (const [k, t] of [["overview", "Overview"], ["market", "Market options"], ["build", "How to build"], ["diagram", "Diagram"], ["tips", "Tips & safety"]]) {
+      const guideTabs = g === G3.radio
+        ? [["overview", "Overview"], ["specs", "Specifications"], ["build", "Setup"], ["diagram", "Layout"], ["tips", "Care"]]
+        : [["overview", "Overview"], ["market", "Market options"], ["build", "How to build"], ["diagram", "Diagram"], ["tips", "Tips & safety"]];
+      for (const [k, t] of guideTabs) {
         const b = el("button", k === tab ? "on" : "", t);
         b.onclick = () => this.openGuide(key, k);
         tabs.append(b);
@@ -669,9 +678,9 @@
       const p = $("#svp");
       const a = this.a;
       p.innerHTML = `<div class="svh"><b>Servo \u2192 FC \xB7 live</b><button class="x2" title="Unlink">\xD7</button></div>
-      <div class="svc"><span>GX12 S1</span><i>\u203A</i><span>CH6</span><i>\u203A</i><span>IRONghost GHST</span><i>\u203A</i><span>FC</span><i>\u203A</i><span>S9</span><i>\u203A</i><span>SG90</span></div>
+      <div class="svc"><span>Simulated PWM</span><i>\u203A</i><span>FC output</span><i>\u203A</i><span>SG90</span></div>
       <canvas id="svscope" width="560" height="120"></canvas>
-      <div class="svr"><label>GX12 S1</label><input type="range" min="1000" max="2000" value="1500" id="svs"><b id="svv">1500 \xB5s</b></div>
+      <div class="svr"><label>Simulated PWM</label><input type="range" min="1000" max="2000" value="1500" id="svs"><b id="svv">1500 \xB5s</b></div>
       <div class="svb"><button id="svdrop">Release / reset</button><button id="svctr">Centre</button><button id="svhow">How to build</button></div>`;
       p.querySelector(".x2").onclick = () => a.setServoLink(false);
       const r = p.querySelector("#svs");
@@ -793,8 +802,6 @@
         const k = b.dataset.sys;
         if (ELNAME[k]) b.lastChild.textContent = this.sysName(k);
       });
-      const chain2 = document.querySelector("#svp .svc");
-      if (chain2) chain2.innerHTML = (["Orqa Tac.Ctrl", "IRONghost", "GHST", "FC 3030 F405", "60A AM32", "4 motors"]).map((x) => `<span>${x}</span>`).join("<i>\u203A</i>");
       if ($("#panel").classList.contains("on") && $("#ptitle").textContent.startsWith("Parts list")) this.bom();
       this.sync();
     }

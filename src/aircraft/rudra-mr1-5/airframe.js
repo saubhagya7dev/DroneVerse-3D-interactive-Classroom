@@ -1087,7 +1087,7 @@
     vp("mipi", "RF connector block · 3 × MMCX", [0, 3.2, -14.9], "Two control RF paths + one 5.8GHz video path", ["The Air Unit manual specifies robust MMCX connectors for all three radio paths.", "Identify the correct control or video antenna port from the unit markings before use."]);
     vp("ufl", "Three MMCX RF connections", [-1.5, 3.2, 15.2], "MMCX · 2 control + 1 video", ["The Air Unit manual identifies three MMCX connections.", "Connect a suitable antenna to the 5.8GHz VTX output before applying power."]);
     vp("heat", "Air Unit heatsink", [0, 10, -6], "Automatic thermal regulation", ["Provide airflow during high-power operation.", "The Air Unit reduces RF output when its core temperature exceeds 85°C."]);
-    vp("bind", "Binding control", [-12, 2.6, -15], "Drone bind control · variant specific", ["The aircraft manual shows an IRONghost Dual Sub-GHz Hybrid bind button on the drone.", "Use the compatible Tac.Ctrl binding procedure; the video goggles do not bind to the control link."]);
+    vp("bind", "Binding control", [-12, 2.6, -15], "Drone bind control · variant specific", ["The aircraft manual shows an IRONghost Dual Sub-GHz Hybrid bind button on the drone.", "Use the compatible EW controller's binding procedure; the video goggles do not bind to the control link."]);
     part(cam2, {
       key: "cam", name: "Camera · Orqa Justice analog", cat: "el", sys: ["video"], level: 0,
       anchor: [0, 12, -4], short: "1200 TVL · 4:3 / 16:9 switchable",

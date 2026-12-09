@@ -35,7 +35,7 @@
     ];
   }
   function edgetx(c) {
-    return [["Controller", "Orqa Tac.Ctrl (EW variant)"], ["Receiver", "IRONghost Air Unit DS 5W integrated dual sub-GHz receiver"], ["Default bands", "915MHz primary + 433MHz secondary/shadow"], ["Protocol", "GHST"], ["Binding", "New aircraft enter binding mode on first power-up; allow approximately 30 seconds"], ["Safety", "Throttle low and arm switch disengaged before binding"]];
+    return [["Controller", "Compatible IRONghost EW controller (aircraft reference)"], ["Receiver", "IRONghost Air Unit DS 5W integrated dual sub-GHz receiver"], ["Default bands", "915MHz primary + 433MHz secondary/shadow"], ["Protocol", "GHST"], ["Binding", "New aircraft enter binding mode on first power-up; allow approximately 30 seconds"], ["Safety", "Throttle low and arm switch disengaged before binding"]];
   }
   function goggles(c) {
     return [["Video format", "5.8GHz analog"], ["Transmitter", "IRONghost Air Unit DS 5W integrated analog VTX"], ["Receiver", "Compatible analog 5.8GHz FPV goggles"], ["Channel / power", "Set through the compatible controller menu"], ["Goggles model", "Not specified in the supplied manuals"]];
@@ -51,7 +51,7 @@
       "Confirm Air Unit direct-VBAT wiring; never power it from the FC 5V BEC.",
       "Fit the correct antennas before powering the IRONghost Air Unit DS 5W.",
       "Ensure airflow when testing the 5.8GHz transmitter; avoid extended high-power bench operation.",
-      "Bind with Tac.Ctrl, keep throttle low and arm switch disengaged during binding.",
+      "Bind with the compatible EW controller, keep throttle low and arm switch disengaged during binding.",
       "Verify GHST control, failsafe, GPS reception and camera video before flight.",
       "Confirm 5144 / 5144R props-out rotation and motor order before fitting propellers.",
       "Keep payload centre of gravity near the aircraft centre and do not exceed the 1kg recommended payload."

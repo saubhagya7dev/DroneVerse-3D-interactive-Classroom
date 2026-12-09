@@ -188,9 +188,9 @@
     title: "Control link · IRONghost integrated receiver",
     intro: "The IRONghost Air Unit DS 5W is an all-in-one control receiver and analog video transmitter. In the EW configuration used by this classroom, the default sub-GHz bands are 915MHz primary and 433MHz secondary/shadow. GHST is the protocol supported by the module and FC firmware ecosystem described in the manuals.",
     market: [["Control receiver", "Integrated in IRONghost Air Unit DS 5W", "No separate ELRS receiver in this product configuration"], ["Standard bands", "915MHz + 433MHz", "IRONghost manual"], ["Protocol", "GHST", "IRONghost manual"]],
-    steps: ["Confirm that the aircraft is the IRONghost EW configuration and use the compatible Orqa Tac.Ctrl controller as specified by the aircraft manual.", "On first power-up, the aircraft is described as entering binding mode by default.", "Start the bind process on the controller and allow the aircraft binding process to complete; the aircraft manual indicates approximately 30 seconds after power-up.", "Keep the transmitter throttle at its lowest position and the arm switch disengaged before binding.", "For Betaflight/iNav, connect the Air Unit S serial-data wire to an FC UART TX pin; for PX4/ArduPilot, follow the RX/TX convention documented for the firmware in use.", "After binding, verify control inputs, failsafe behaviour and telemetry before flight."],
-    diagram: () => chain([["Orqa Tac.Ctrl", "Pilot control"], ["IRONghost DS 5W", "Dual sub-GHz RX"], ["GHST serial", "UART"], ["FC F405", "Flight control"]], "Integrated control link"),
-    tips: ["The aircraft manual states Tac.Ctrl is the mandatory controller for the EW variant.", "The standard bands are 915MHz and 433MHz; do not alter the band configuration without checking the applicable radio authorization and product configuration.", "This classroom does not include an ELRS RP1 receiver in the active hardware configuration."]
+    steps: ["Confirm that the aircraft is the IRONghost EW configuration and use the compatible EW controller controller as specified by the aircraft manual.", "On first power-up, the aircraft is described as entering binding mode by default.", "Start the bind process on the controller and allow the aircraft binding process to complete; the aircraft manual indicates approximately 30 seconds after power-up.", "Keep the transmitter throttle at its lowest position and the arm switch disengaged before binding.", "For Betaflight/iNav, connect the Air Unit S serial-data wire to an FC UART TX pin; for PX4/ArduPilot, follow the RX/TX convention documented for the firmware in use.", "After binding, verify control inputs, failsafe behaviour and telemetry before flight."],
+    diagram: () => chain([["Compatible EW controller", "Pilot control"], ["IRONghost DS 5W", "Dual sub-GHz RX"], ["GHST serial", "UART"], ["FC F405", "Flight control"]], "Integrated control link"),
+    tips: ["The aircraft manual states the EW variant requires its compatible controller.", "The standard bands are 915MHz and 433MHz; do not alter the band configuration without checking the applicable radio authorization and product configuration.", "This classroom does not include an ELRS RP1 receiver in the active hardware configuration."]
   };
   G3.vtx = {
     title: "Analog video · IRONghost Air Unit DS 5W",
@@ -212,17 +212,28 @@
     title: "Optional payload servo · not part of the supplied configuration",
     intro: "A servo may be added as an optional payload accessory, but the supplied RUDRA / FC manuals do not identify a fitted servo or servo output assignment. Treat this bench as an accessory-learning module, not as the standard aircraft wiring.",
     market: [["TowerPro-style SG90", "9 g \xB7 plastic gears \xB7 1.8 kg\xB7cm", "Light payloads"], ["MG90S", "metal gears", "Survives crashes"], ["EMAX ES08MA II", "metal gears, compact", "Popular in RC planes"], ["Digital servos", "faster, hold stronger", "Draw more current"]],
-    steps: ["Mount the servo under the frame on a TPU bracket; make a release pin or hook on the horn.", "Solder a 3-pin header pigtail to the FC: brown \u2192 G, red \u2192 5V, orange \u2192 S9.", "Plug the servo's JR plug onto the header (brown to G).", "iNav/ArduPilot: assign S9 as a servo output and map it to an RC channel (GX12 S1 roller on CH6). Betaflight: remap S9 as SERVO and enable channel forwarding.", "Set end points so the servo does not stall against its stop.", "Test on the bench with props off."],
-    diagram: () => chain([["GX12 S1 roller", "CH6"], ["IRONghost GHST link", "CRSF"], ["FC mixer", "servo out"], ["GPIO1 pad", "50 Hz PWM"], ["SG90", "0\u2013180\xB0"]], "Servo control chain"),
+    steps: ["Mount the servo under the frame on a TPU bracket; make a release pin or hook on the horn.", "Solder a 3-pin header pigtail to the FC: brown \u2192 G, red \u2192 5V, orange \u2192 S9.", "Plug the servo's JR plug onto the header (brown to G).", "iNav/ArduPilot: assign S9 as a servo output and map it to an RC channel (a configured channel). Betaflight: remap S9 as SERVO and enable channel forwarding.", "Set end points so the servo does not stall against its stop.", "Test on the bench with props off."],
+    diagram: () => chain([["Simulated control input", "CH6"], ["IRONghost GHST link", "CRSF"], ["FC mixer", "servo out"], ["GPIO1 pad", "50 Hz PWM"], ["SG90", "0\u2013180\xB0"]], "Servo control chain"),
     tips: ["Never power servos from the 3V3 pad.", "A stalled servo draws ~0.7 A and gets hot \u2013 adjust the end points."]
   };
   G3.radio = {
-    title: "Control device · Orqa Tac.Ctrl",
-    intro: "The MRM1-5 aircraft manual identifies Orqa Tac.Ctrl as the mandatory controller device for the EW / IRONghost variant represented here. The supplied manuals do not describe the Tac.Ctrl hardware controls or menu layout in detail.",
-    market: [["EW controller", "Orqa Tac.Ctrl", "Mandatory per aircraft manual"], ["ISM controller", "Orqa FPV.Ctrl + Ghost UberLite Tx Module", "Alternative ISM variant only"]],
-    steps: ["Confirm the aircraft is configured with the IRONghost EW control link.", "Before binding, set the throttle stick to its lowest position and keep the arm switch disengaged.", "On first power-up, the aircraft enters binding mode by default; start the bind procedure on Tac.Ctrl.", "Allow approximately 30 seconds for the binding process to complete.", "When rebinding an already paired aircraft, use the IRONghost bind button on the powered aircraft and then start binding on the controller.", "Verify control inputs, failsafe and telemetry before flight."],
-    diagram: () => chain([["Orqa Tac.Ctrl", "EW controller"], ["IRONghost DS 5W", "Integrated receiver"], ["GHST serial", "FC UART"], ["FC F405", "Flight control"]], "RUDRA MR1- 5 control link"),
-    tips: ["The aircraft manual states Tac.Ctrl is mandatory for the EW version.", "The source manuals contain a secondary-band frequency discrepancy: the MRM1-5 text on page 8 says 490MHz, while its overview diagram and EW section show 433MHz and the Air Unit manual lists 915 + 433MHz. Verify the actual Tac.Ctrl profile and supplied hardware before use."]
+    title: RUDRA_CONTROLLER.name,
+    intro: "The RUDRA 5 Controller has two Hall-effect gimbals, A and B buttons, four status LEDs, a lanyard clip, shoulder switches and a removable module bay. " + RUDRA_CONTROLLER.compatibility,
+    specs: [
+      ["Dimensions", RUDRA_CONTROLLER.shell], ["Weight", RUDRA_CONTROLLER.weight],
+      ["Battery and voltage", RUDRA_CONTROLLER.power], ["Typical consumption", RUDRA_CONTROLLER.consumption],
+      ["Connectivity", RUDRA_CONTROLLER.connectivity], ["Charging", RUDRA_CONTROLLER.charge],
+      ["Reference radio module", RUDRA_CONTROLLER.radio]
+    ],
+    steps: [
+      "Fit the supplied stick ends and wake the transmitter by connecting it to USB-C before switching it on for the first time.",
+      "Use USB-C or Bluetooth for compatible simulator use. The status LEDs indicate the battery level and charging progress.",
+      "Tap A to check the active control profile or hold it to switch profiles. Hold B until the red indicator runs to clear the saved Bluetooth pairing.",
+      "The four LEDs show battery status when unplugged and pulse green while charging.",
+      "For radio use, verify that the module and receiver belong to the same supported control system."
+    ],
+    diagram: () => chain([["Front", "Hall sticks, A/B, status LEDs"], ["Shoulders", "L1/R1 and L2/R2"], ["Rear", "Radio bay and gimbal adjusters"]], "Controller layout"),
+    tips: ["The sticks are factory-calibrated. Recalibrate through the companion app after service if needed, and use a 1.5 mm hex driver for rear gimbal adjustment.", "Use the supplied manual and matching firmware utility for updates. Firmware update mode shows a white/blue/blue/white LED pattern."]
   };
   G3.goggles = {
     title: "FPV goggles · 5.8GHz analog video",
@@ -254,7 +265,7 @@
     intro: "Two optical transceivers turn one strand of fibre into a full-duplex link: each direction uses its own wavelength and the WDM filter inside each BOSA keeps them apart.",
     market: [["Analog (CVBS) fibre FPV kits", "video + CRSF / SBUS", "Lowest latency, most common"], ["HDMI fibre kits", "HD camera over HDMI", "Heavier, more power"], ["Ground modules", "AV / HDMI out \xB7 CRSF / SBUS / PPM in", "Must match the sky module"], ["Connectors", "FC/UPC, SC, LC or spliced", "Sky side is often spliced to save weight"]],
     steps: ["Sky module 6-pin: GND, VCC \u2190 FC VBAT (module must accept 7–26V), TX \u2192 FC RX1, RX \u2190 FC TX1, GND, VIDEO \u2190 FC VID2 pad (analog only).", "Betaflight: IRONghost GHST serial input \xB7 CRSF; OSD device MAX7456 (analog) or NONE (HDMI); confirm the FC VBAT rail and module voltage rating.", "Ground module: XT60 from a 4S pack, CRSF lead from the GX12 Nano bay, AV or HDMI to the goggles.", "EdgeTX: Internal RF OFF, External RF CRSF at the ground-module baud rate.", "Bench-test the link with a short patch cord before connecting the spool."],
-    diagram: () => chain([["Tac.Ctrl", "CRSF out"], ["Ground module", "TX 1550 nm"], ["One fibre", "WDM"], ["Sky module", "RX 1550 \xB7 TX 1310"], ["FC UART2", "CRSF"]], "One fibre, both directions"),
+    diagram: () => chain([["Legacy demo transmitter", "CRSF out"], ["Ground module", "TX 1550 nm"], ["One fibre", "WDM"], ["Sky module", "RX 1550 \xB7 TX 1310"], ["FC UART2", "CRSF"]], "One fibre, both directions"),
     tips: ["Never look into a lit fibre or connector \u2013 the laser light is invisible infrared.", "UPC (blue) and APC (green) connectors must never be mated together.", "Keep dust caps on every connector that is unplugged."]
   };
   G3.vtxA = {
@@ -352,6 +363,7 @@
   }
   function renderGuide(g, tab) {
     if (!g) return "";
+    if (tab === "specs") return tableHTML(g.specs, ["Feature", "Specification"]);
     if (tab === "market") return `<table class="gt"><tr><th>Option</th><th>Key specs</th><th>Notes</th></tr>${g.market.map((r) => `<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join("")}</table><p class="gn">Examples of products sold for this role (2024\u20132026). Prices and availability change \u2013 compare current specs before buying.</p>`;
     if (tab === "build") return `<ol class="gs">${g.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>`;
     if (tab === "diagram") return g.diagram ? `<div class="gd">${g.diagram()}</div>` : '<p class="gn">No diagram for this part.</p>';

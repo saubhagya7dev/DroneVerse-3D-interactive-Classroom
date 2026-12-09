@@ -295,9 +295,9 @@
     ctx.battery.ud.cells.visible = !!(f && open && (k === "battery" || f.parentKey === "battery")) || settings.coverClear || settings.xray;
     V.spool.ud.inner.visible = !!(f && open && (k === "spool" || f.parentKey === "spool"));
     for (const [m, kk] of [[V.smC, "skyModule"], [V.smH, "skyModuleHD"]]) m.ud.inner.visible = !!(f && open && (k === kk || f.parentKey === kk));
-    if (settings.ctrl === "of") {
-      setRoff(radio.ud.ant, [0.45, 0.14, 1.72]);
-      setRoff(radio.ud.antL, [0.45, -0.14, -1.72]);
+    if (st.flip && (k === "radio" || f?.parentKey === "radio")) {
+      setRoff(radio, [Math.PI, 0, 0]);
+      setOff(radio, [0, 71, 0]);
     }
     if (settings.xray) {
       for (const n of frameMeshes) setFade(n, 0.14);
@@ -513,7 +513,7 @@
       if (st.focus) back();
       const of = settings.ctrl === "of";
       setOrbit(of ? { theta: 1.2, phi: 1.62, r: 420, target: drone.wp([40, -26, 0]) } : { theta: 0.42, phi: 1.74, r: 360, target: drone.wp([8, -12, 18]) });
-      ui.toast(of ? "Servo linked (on the spool sled): GX12 S1 \u2192 CRSF \u2192 fibre \u2192 FC GPIO1 (configured as servo output) \u2192 PWM \u2192 servo." : "Servo linked: GX12 S1 roller \u2192 IRONghost GHST \u2192 FC GPIO1 (configured as servo output) \u2192 PWM \u2192 servo. Drag the roller slider.", 4200);
+      ui.toast("Servo demo linked. Move the PWM slider to watch the servo respond.", 4200);
     }
   }
   var bboxCache = /* @__PURE__ */ new WeakMap();
@@ -582,7 +582,7 @@
     stack: { phi: 0.9 },
     battery: { phi: 0.85 },
     servo: { phi: 1.05 },
-    radio: { phi: 0.72, theta: 2.5 },
+    radio: { phi: 0.82, theta: 2.91 },
     goggles: { phi: 1.15, theta: 2.05 },
     rx: { phi: 0.75 },
     gps: { phi: 0.8 },
@@ -653,10 +653,11 @@
     }
     const pre = VIEW[p.key] || VIEW[(p.key.match(/^[a-z]+/) || [""])[0]] || {};
     const boardish = ["fc", "esc", "rx", "gps", "radio", "goggles", "goggles04", "groundStation", "groundStationHD"].includes(p.key);
-    const dist = rad / Math.tan(cam.fov / 2) * (p.pointOnly ? 1.25 : boardish ? 0.82 : 1) + 12;
+    const framing = p.pointOnly ? 1.25 : p.key === "radio" ? 0.68 : boardish ? 0.82 : 1;
+    const dist = rad / Math.tan(cam.fov / 2) * framing + 12;
     const t = { target: center, r: clamp(dist, 40, 4e3) };
     if (pre.phi !== void 0) t.phi = pre.phi;
-    if (pre.theta !== void 0) t.theta = pre.theta;
+    if (pre.theta !== void 0) t.theta = pre.theta + (st.flip && (p.key === "radio" || p.parentKey === "radio") ? Math.PI : 0);
     setOrbit(t, instant);
   }
   function back() {
@@ -715,7 +716,12 @@
     stateTargets();
     st.focus = f;
     ui.sync();
-    setOrbit({ phi: 0.62 });
+    if (f.key === "radio" || f.parentKey === "radio") {
+      radio.roff[0] = st.flip ? Math.PI : 0;
+      radio.off[1] = st.flip ? 71 : 0;
+      followFocus = null;
+      frameFocus(byKey.radio);
+    } else setOrbit({ phi: 0.62 });
   }
   var ptr = { down: false, x: 0, y: 0, sx: 0, sy: 0, btn: 0, moved: false, touches: /* @__PURE__ */ new Map(), pinch: 0 };
   var hoverId = 0;
@@ -935,9 +941,10 @@
     const paths = [];
     const of = settings.ctrl === "of", ana = settings.video === "analog";
     if (!of) {
-      const tx = radio.ud.ant.wp(radio.ud.ant.ud.tip);
-      const rxA = ctx.au.wp([0, 30, 0]);
-      paths.push({ pts: up(tx, rxA, 60), mat: rfMat.rc, n: 14, speed: 0.55, size: 2.6 }, { pts: wPts(wp("rx_R2")), mat: rfMat.sig, n: 8, speed: 0.6, size: 1.1 });
+      for (const key of ["antc-1", "antc1"]) {
+        paths.push({ pts: wPts(wp(key)).reverse(), mat: rfMat.rc, n: 8, speed: 0.55, size: 1.4 });
+      }
+      paths.push({ pts: wPts(wp("vtx_3")), mat: rfMat.sig, n: 8, speed: 0.6, size: 1.1 });
       if (ana) {
         const a = ctx.antV.wp([0, 39, 0]), g = goggles2.wp([-70, 120, -40]);
         paths.push({ pts: up(a, g, 70), mat: rfMat.vid, n: 14, speed: 0.45, size: 2.6 }, { pts: wPts(wp("ua_2")).reverse(), mat: rfMat.vid, n: 6, speed: 0.5, size: 1 }, { pts: wPts(wp("ca_2")), mat: rfMat.vid, n: 6, speed: 0.5, size: 1 });
@@ -1289,7 +1296,6 @@
         sv.ud.g1.rot[1] = servoAng * 36;
         sv.ud.motor.rot[1] = -servoAng * 130;
       }
-      radio.ud.s1.rot[0] = (servoPW - 1500) / 500 * 2.2;
       const moving = animate(dt);
       if (settings.ctrl === "of") {
         const rate = st.armed ? 1.6 : st.rf ? 0.5 : 0;
