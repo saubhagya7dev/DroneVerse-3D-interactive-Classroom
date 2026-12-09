@@ -33,10 +33,10 @@ function paintTabletopDrawings(floor, light, refresh) {
   tabletopArtwork.then(image => {
     const ink = floor.getContext("2d");
     const color = light ? "#1d3848" : "#c1d9e3";
-    const title = light ? "#172f3a" : "#edf4f7";
-    const accent = light ? "#79520a" : "#e7b93d";
-    const border = light ? "#49677477" : "#a3c5d645";
-    const wash = light ? "#f9fcfd75" : "#070e15a6";
+    const title = light ? "#3e535c" : "#9fafb8";
+    const accent = light ? "#6e6654" : "#a59a7d";
+    const border = light ? "#49677444" : "#a3c5d632";
+    const wash = light ? "#f9fcfd30" : "#070e1538";
     const atlas = cv(image.width, image.height);
     const tint = atlas.getContext("2d");
     tint.drawImage(image, 0, 0);
@@ -60,7 +60,7 @@ function paintTabletopDrawings(floor, light, refresh) {
     }
 
     function heading(value, x, y, width) {
-      text(value, x, y, "700 22px Arial", title);
+      text(value, x, y, "700 19px Arial", title);
       rule(x, y + 9, width, border);
       rule(x, y + 9, 38, accent);
     }
@@ -77,7 +77,7 @@ function paintTabletopDrawings(floor, light, refresh) {
       ink.closePath();
       ink.fillStyle = wash;
       ink.fill();
-      ink.lineWidth = 1.3;
+      ink.lineWidth = 1;
       ink.strokeStyle = border;
       ink.stroke();
       text(caption, x + 13, y + 21, "700 12px Arial", accent, "0.9px");
@@ -90,8 +90,11 @@ function paintTabletopDrawings(floor, light, refresh) {
       const scale = Math.min((w - 26) / width, (h - 48) / height);
       const drawnW = width * scale;
       const drawnH = height * scale;
+      ink.save();
+      ink.globalAlpha = light ? 0.76 : 0.52;
       ink.drawImage(atlas, left, top, width, height,
         x + (w - drawnW) / 2, y + 36 + (h - 48 - drawnH) / 2, drawnW, drawnH);
+      ink.restore();
     }
 
     // Read from the table edge facing the opening camera.
@@ -109,12 +112,13 @@ function paintTabletopDrawings(floor, light, refresh) {
       text(part, 375, baseline, "14px Arial", color);
     });
 
-    heading("RUDRA 5 Controller", 884, 151, 214);
-    drawing(3, "CONTROL FACE", 884, 177, 214, 194);
+    // Keep the middle sightline clear of the aircraft and its floating labels.
+    heading("RUDRA 5 Controller", 530, 115, 188);
+    drawing(3, "CONTROL FACE", 530, 141, 188, 158);
 
-    heading("FPV.One Pilot Goggles", 1123, 323, 340);
-    drawing(4, "SHELL AND HEAD STRAP", 1123, 349, 340, 175);
-    drawing(5, "EYEPIECE SIDE", 1123, 736, 340, 191);
+    heading("FPV.One Pilot Goggles", 1242, 322, 240);
+    drawing(4, "SHELL AND HEAD STRAP", 1242, 348, 240, 150);
+    drawing(5, "EYEPIECE SIDE", 1226, 736, 256, 158);
     ink.restore();
     refresh();
   }).catch(() => console.warn("The tabletop drawings could not be displayed."));
