@@ -40,6 +40,23 @@ const RUDRA10_BATTERY = {
 };
 const RUDRA10_STRAP_SLOT_X = 30.6;
 
+const RUDRA10_UPPER_FASTENERS = [[22, -56], [25, -106], [84, -105], [94, -96], [24, -19], [24, 32],
+  [15, 82], [61, 75], [90, 96], [87, 107], [14, -20], [14, 29]];
+
+function rudra10ArmPlan(side, end) {
+  const rootX = side * 28, rootZ = end === -1 ? -70 : 68;
+  const dx = side * RUDRA10_MOTOR_X - rootX, dz = end * RUDRA10_MOTOR_Z - rootZ;
+  const length = Math.hypot(dx, dz);
+  const outline = [[-12, -19], [24, -20], [61, -18], [82, -15], [100, -11.5], [length - 25, -9],
+    [length - 15, -11], [length - 8, -14], [length + 4, -14], [length + 8, -16],
+    [length + 13, -15], [length + 16, -12], [length + 16, -8], [length + 13, -5],
+    [length + 12, -2], [length + 12, 2], [length + 13, 5], [length + 16, 8],
+    [length + 16, 12], [length + 13, 15], [length + 8, 16], [length + 4, 14],
+    [length - 8, 14], [length - 15, 11], [length - 25, 9], [100, 11.5], [82, 15],
+    [61, 18], [24, 20], [-12, 19]];
+  return { rootX, rootZ, heading: Math.atan2(dz, dx), length, outline };
+}
+
 // Exterior display model. The manual gives the 465 mm motor diagonal and
 // 10-inch propeller diameter. The planform and exterior contours are reconstructed
 // from the top, underside, and oblique photographs.
@@ -83,8 +100,6 @@ function buildRudra10Aircraft() {
   const strapStations = RUDRA10_BATTERY.strapStations;
   const strapSlotX = RUDRA10_STRAP_SLOT_X;
   const upperStrapSlots = strapStations.flatMap(z => [-strapSlotX, strapSlotX].map(x => slot(x, z, 2.9, 23, 1.4)));
-  const upperFasteners = [[22, -56], [25, -106], [84, -105], [94, -96], [24, -19], [24, 32],
-    [15, 82], [61, 75], [90, 96], [87, 107], [14, -20], [14, 29]];
   const upperCutouts = [...upperStrapSlots];
   for (const side of [-1, 1]) {
     upperCutouts.push(G2.shape.circle(side * 9, 34, 1.45, 20));
@@ -240,18 +255,9 @@ function buildRudra10Aircraft() {
 
   for (const side of [-1, 1]) {
     for (const end of [-1, 1]) {
-      const rootX = side * 28, rootZ = end === -1 ? -70 : 68;
-      const dx = side * motorHalfSpan - rootX, dz = end * motorHalfDepth - rootZ;
-      const length = Math.hypot(dx, dz);
-      const arm = N("carbonArm").at(rootX, 0, rootZ).ry(-Math.atan2(dz, dx));
+      const { rootX, rootZ, heading, length, outline: armOutline } = rudra10ArmPlan(side, end);
+      const arm = N("carbonArm").at(rootX, 0, rootZ).ry(-heading);
       aircraft.add(arm);
-      const armOutline = [[-12, -19], [24, -20], [61, -18], [82, -15], [100, -11.5], [length - 25, -9],
-        [length - 15, -11], [length - 8, -14], [length + 4, -14], [length + 8, -16],
-        [length + 13, -15], [length + 16, -12], [length + 16, -8], [length + 13, -5],
-        [length + 12, -2], [length + 12, 2], [length + 13, 5], [length + 16, 8],
-        [length + 16, 12], [length + 13, 15], [length + 8, 16], [length + 4, 14],
-        [length - 8, 14], [length - 15, 11], [length - 25, 9], [100, 11.5], [82, 15],
-        [61, 18], [24, 20], [-12, 19]];
       const boltHoles = [-8, 8].flatMap(dx => [-8, 8].map(z => [length + dx, z]));
       panel(arm, "armLaminate", armOutline, 8, 7, carbon, MAT.carbonEdge,
         boltHoles.map(([x, z]) => G2.shape.circle(x, -z, 1.52, 22)));
@@ -308,7 +314,7 @@ function buildRudra10Aircraft() {
     }
   }
 
-  for (const [x, z] of upperFasteners) {
+  for (const [x, z] of RUDRA10_UPPER_FASTENERS) {
     for (const side of [-1, 1]) mesh(aircraft, "plateScrew", bolt, MAT.screwBlack, [side * x, 38, z]);
   }
 

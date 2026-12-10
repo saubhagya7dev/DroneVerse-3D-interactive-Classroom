@@ -124,110 +124,185 @@ function paintTabletopDrawings(floor, light, refresh) {
   }).catch(() => console.warn("The tabletop drawings could not be displayed."));
 }
 
+function drawRudra10EngineeringGrid(ink, x, y, width, height, light, step) {
+  ink.save();
+  ink.translate(x, y);
+  const minor = light ? "#59757e18" : "#8dc6df18";
+  const major = light ? "#59757e34" : "#91d1ea32";
+  for (const [axis, limit, extent] of [[0, width, height], [1, height, width]]) {
+    for (let i = 1; i * step < limit; i++) {
+      const v = i * step;
+      ink.beginPath();
+      ink.moveTo(axis ? 0 : v, axis ? v : 0);
+      ink.lineTo(axis ? extent : v, axis ? v : extent);
+      ink.strokeStyle = i % 4 === 0 ? major : minor;
+      ink.stroke();
+    }
+  }
+  ink.strokeStyle = major;
+  ink.strokeRect(0.5, 0.5, width - 1, height - 1);
+  ink.restore();
+}
+
 function drawRudra10Plan(ink, x, y, scale, light) {
-  const line = light ? "#263742" : "#b9dae4";
-  const detail = light ? "#5f6d6f" : "#7e9ba8";
-  const accent = light ? "#83540c" : "#edc16a";
+  const line = light ? "#253940" : "#d6edf2";
+  const detail = light ? "#50707a" : "#83a9b8";
+  const ghost = light ? "#55747b44" : "#9bd5ed37";
+  const fill = light ? "#e3e9e6" : "#12252f";
+  const accent = light ? "#805309" : "#f3c76f";
+  const rotation = light ? "#963d28" : "#ffab8e";
   ink.save();
   ink.translate(x, y);
   ink.scale(scale, scale);
-  ink.lineWidth = 2;
   ink.lineJoin = "round";
-  const trace = (points, color, close = false) => {
-    ink.beginPath();
-    for (const point of points) ink.lineTo(...point);
-    if (close) ink.closePath();
+  ink.lineCap = "round";
+
+  function stroke(color, weight) {
     ink.strokeStyle = color;
+    ink.lineWidth = weight;
     ink.stroke();
-  };
-  const rectangle = (x, y, width, depth, radius, color) => {
+  }
+
+  function trace(points, color, weight = 1.2, closed = false) {
     ink.beginPath();
-    ink.roundRect(x, y, width, depth, radius);
-    ink.strokeStyle = color;
-    ink.stroke();
-  };
+    ink.moveTo(...points[0]);
+    for (const point of points.slice(1)) ink.lineTo(...point);
+    if (closed) {
+      ink.closePath();
+      ink.fillStyle = fill;
+      ink.fill();
+    }
+    stroke(color, weight);
+  }
+
+  function ring(x, z, radius, color, weight = 1) {
+    ink.beginPath();
+    ink.arc(x, z, radius, 0, Math.PI * 2);
+    stroke(color, weight);
+  }
+
+  function capsule(x, z, width, depth, radius, color) {
+    ink.beginPath();
+    ink.roundRect(x, z, width, depth, radius);
+    stroke(color, 1.2);
+  }
+
+  function note(text, x, z, color = accent, size = 15, align = "center") {
+    ink.font = "700 " + size + "px Consolas, monospace";
+    ink.textAlign = align;
+    ink.fillStyle = color;
+    ink.fillText(text, x, z);
+  }
+
+  ink.setLineDash([4, 7]);
+  trace([[0, -251], [0, 251]], ghost);
+  trace([[-288, 0], [288, 0]], ghost);
+  for (const station of RUDRA10_MOTOR_STATIONS) {
+    ring(station.side * RUDRA10_MOTOR_X, station.end * RUDRA10_MOTOR_Z, 127, ghost);
+  }
+  ink.setLineDash([]);
+
+  for (const { side, end } of RUDRA10_MOTOR_STATIONS) {
+    const arm = rudra10ArmPlan(side, end);
+    ink.save();
+    ink.translate(arm.rootX, arm.rootZ);
+    ink.rotate(arm.heading);
+    trace(arm.outline, line, 1.7, true);
+    trace([[69, -10], [94, -9], [106, -6], [106, 6], [95, 9], [69, 10]], detail, 1.1, true);
+    for (const z of [-3.7, 0, 3.7]) {
+      trace([[111, z], [124, z], [arm.length - 17, z]], detail, 0.9);
+    }
+    for (const dx of [-8, 8]) for (const z of [-8, 8]) ring(arm.length + dx, z, 1.7, detail, 0.85);
+    ink.restore();
+  }
 
   const half = RUDRA10_UPPER_HALF;
-  trace([...half, ...half.slice(1, -1).reverse().map(([x, z]) => [-x, z])], line, true);
-  for (const side of [-1, 1]) for (const end of [-1, 1]) {
+  trace([...half, ...half.slice(1, -1).reverse().map(([x, z]) => [-x, z])], line, 2, true);
+  for (const side of [-1, 1]) {
+    for (const [x, z] of RUDRA10_UPPER_FASTENERS) {
+      ring(side * x, z, 2.35, detail, 0.95);
+      ring(side * x, z, 0.95, line, 0.75);
+    }
+    ring(side * 53, -79, 7.3, accent, 1.25);
+    ring(side * 53, -79, 3.6, detail, 1);
+    trace([[side * 53, -79], [side * 71, -79]], detail);
+    for (const z of RUDRA10_BATTERY.strapStations) {
+      capsule(side * RUDRA10_STRAP_SLOT_X - 1.45, z - 11.5, 2.9, 23, 1.4, line);
+    }
+  }
+
+  const pack = RUDRA10_BATTERY;
+  ink.setLineDash([3, 3]);
+  capsule(-pack.width / 2, pack.z - pack.length / 2, pack.width, pack.length, 4, detail);
+  ink.setLineDash([]);
+  for (const z of pack.strapStations) capsule(-34, z - 10.5, 68, 21, 3, accent);
+  capsule(-21, -133, 42, 49, 9, detail);
+  capsule(-8, -141, 16, 11, 4, line);
+  capsule(-25, 65, 50, 13, 3, accent);
+  for (const [center, width] of [[-16, 10], [0, 16], [16, 10]]) {
+    capsule(center - width / 2, 68, width, 7, 1.8, detail);
+  }
+  trace([[-5, 80], [-5, 100], [5, 100], [5, 80]], line, 1.2, true);
+  trace([[0, 100], [0, 133]], detail, 1.2);
+  ring(0, 136, 7, detail);
+
+  for (const { side, end, number, dir } of RUDRA10_MOTOR_STATIONS) {
     ink.save();
-    ink.scale(side, end);
-    trace([[93, 89], [153, 138], [174, 140], [188, 150], [186, 164],
-      [171, 167], [156, 155], [91, 111]], line);
-    ink.translate(RUDRA10_MOTOR_X, RUDRA10_MOTOR_Z);
-    ink.beginPath();
-    ink.arc(0, 0, 16, 0, Math.PI * 2);
-    ink.strokeStyle = line;
-    ink.stroke();
-    ink.beginPath();
-    ink.arc(0, 0, 5, 0, Math.PI * 2);
-    ink.strokeStyle = accent;
-    ink.stroke();
-    ink.rotate(-RUDRA10_PROP_REST_ANGLE);
+    ink.translate(side * RUDRA10_MOTOR_X, end * RUDRA10_MOTOR_Z);
+    ring(0, 0, 18, line, 1.8);
+    ring(0, 0, 13, detail);
+    ring(0, 0, 6.2, accent, 1.1);
+    ink.rotate(-side * end * RUDRA10_PROP_REST_ANGLE);
     for (let blade = 0; blade < 2; blade++) {
       ink.rotate(Math.PI);
       ink.beginPath();
-      ink.moveTo(12, 5);
-      ink.bezierCurveTo(49, 2, 125, -3, 127, -16);
-      ink.bezierCurveTo(123, -28, 72, -26, 12, -7);
-      ink.strokeStyle = line;
-      ink.stroke();
+      ink.moveTo(8, 4);
+      ink.bezierCurveTo(28, 1, 95, 3, 121, -7);
+      ink.bezierCurveTo(144, -17, 96, -29, 55, -17);
+      ink.bezierCurveTo(34, -11, 16, -5, 8, -5);
+      ink.closePath();
+      ink.fillStyle = fill;
+      ink.fill();
+      stroke(line, 1.55);
+      ink.beginPath();
+      ink.moveTo(10, -1);
+      ink.bezierCurveTo(42, -3, 81, -18, 120, -11);
+      stroke(detail, 0.8);
     }
     ink.restore();
-  }
-  // Draw both arrow directions in the plan's unmirrored overhead coordinates.
-  const rotationInk = light ? "#962f26" : "#ffa089";
-  for (const station of RUDRA10_MOTOR_STATIONS) {
-    const centerX = station.side * 229, centerY = station.end * 179;
-    const direction = motorDirection(station);
-    const cw = direction === "CW";
-    const start = cw ? -2.7 : -0.44, end = cw ? 1.48 : -4.62;
-    const radius = 19;
-    ink.strokeStyle = rotationInk;
-    ink.fillStyle = rotationInk;
-    ink.lineWidth = 2.7;
+
+    const cx = side * 239, cz = end * 177, radius = 16;
+    const cw = dir < 0;
+    const first = cw ? -2.66 : -0.48, last = cw ? 1.25 : -4.39;
     ink.beginPath();
-    ink.arc(centerX, centerY, radius, start, end, !cw);
-    ink.stroke();
-    const tipX = centerX + Math.cos(end) * radius, tipY = centerY + Math.sin(end) * radius;
+    ink.arc(cx, cz, radius, first, last, !cw);
+    stroke(rotation, 2.4);
     ink.save();
-    ink.translate(tipX, tipY);
-    ink.rotate(end + (cw ? Math.PI / 2 : -Math.PI / 2));
+    ink.translate(cx + Math.cos(last) * radius, cz + Math.sin(last) * radius);
+    ink.rotate(last + (cw ? Math.PI / 2 : -Math.PI / 2));
     ink.beginPath();
-    ink.moveTo(4.4, 0);
-    ink.lineTo(-5, -4);
-    ink.lineTo(-5, 4);
+    ink.moveTo(4, 0);
+    ink.lineTo(-4.5, -3.7);
+    ink.lineTo(-4.5, 3.7);
     ink.closePath();
+    ink.fillStyle = rotation;
     ink.fill();
     ink.restore();
-    ink.font = "700 17px Consolas, monospace";
-    ink.textAlign = "center";
-    ink.fillText("M" + station.number + " " + direction, centerX, centerY + (station.end < 0 ? -29 : 36));
+    note("M" + number + " · " + motorDirection({ dir }), cx, cz + (end < 0 ? -26 : 33), rotation);
   }
-  ink.textAlign = "left";
-  ink.lineWidth = 2;
-  for (const station of RUDRA10_BATTERY.strapStations) {
-    for (const side of [-1, 1]) rectangle(side * RUDRA10_STRAP_SLOT_X - 1.45, station - 11.5, 2.9, 23, 1.4, line);
-    rectangle(-34, station - 10.5, 68, 21, 3, accent);
-  }
-  ink.setLineDash([5, 4]);
-  const { width, length, z } = RUDRA10_BATTERY;
-  rectangle(-width / 2, z - length / 2, width, length, 4, detail);
+
+  // The published 465 mm measurement runs between opposing motor centres.
+  ink.setLineDash([5, 5]);
+  trace([[-RUDRA10_MOTOR_X, -RUDRA10_MOTOR_Z], [RUDRA10_MOTOR_X, RUDRA10_MOTOR_Z]], accent, 0.95);
   ink.setLineDash([]);
-  rectangle(-14, -137, 28, 28, 6, line);
-  rectangle(-24, 64, 48, 14, 3, accent);
   for (const side of [-1, 1]) {
-    ink.beginPath();
-    ink.arc(side * 38, -81, 5, 0, Math.PI * 2);
-    ink.strokeStyle = accent;
-    ink.stroke();
+    const x = side * RUDRA10_MOTOR_X, z = side * RUDRA10_MOTOR_Z;
+    trace([[x - 6, z + 7], [x + 6, z - 7]], accent, 1.15);
   }
-  ink.setLineDash([4, 6]);
-  trace([[-RUDRA10_MOTOR_X, -RUDRA10_MOTOR_Z], [RUDRA10_MOTOR_X, RUDRA10_MOTOR_Z]], detail);
-  ink.setLineDash([]);
-  ink.font = "700 17px Consolas, monospace";
-  ink.fillStyle = accent;
-  ink.fillText("465 mm", 45, 36);
+  note("465 mm", 78, 42, accent, 16);
+  trace([[0, -181], [0, -207], [-4.5, -199]], accent, 1.35);
+  trace([[0, -207], [4.5, -199]], accent, 1.35);
+  note("NOSE", 0, -218, accent, 13);
   ink.restore();
 }
 
@@ -258,9 +333,15 @@ function paintRudra10Tabletop(floor, light) {
     ink.fillRect(x + 20, y + 45, width - 40, 1);
   };
 
-  panel(100, 280, 470, 424, "RUDRA 10 · TOP VIEW");
-  drawRudra10Plan(ink, 335, 503, 0.68, light);
-  print("465 mm motor diagonal · 10-inch two-blade props", 121, 678, 17, accent, true);
+  panel(100, 280, 470, 462, "RUDRA 10 / AIRFRAME");
+  const planBackground = light ? "#edf2ef" : "#10232e";
+  ink.fillStyle = planBackground;
+  ink.fillRect(120, 337, 430, 344);
+  drawRudra10EngineeringGrid(ink, 120, 337, 430, 344, light, 12.5);
+  drawRudra10Plan(ink, 335, 510, 0.61, light);
+  print("TOP VIEW", 121, 706, 16, heading, true);
+  print("M1–M4 rotation viewed from above", 230, 706, 14, body);
+  print("465 mm motor diagonal  /  10-inch propellers", 121, 729, 15, accent, true);
 
   const aircraftParts = RUDRA10_COMPONENTS.filter(part => part.type !== "Equipment");
   const equipment = RUDRA10_COMPONENTS.filter(part => part.type === "Equipment");
