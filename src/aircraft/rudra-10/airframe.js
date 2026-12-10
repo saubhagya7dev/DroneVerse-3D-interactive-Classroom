@@ -16,6 +16,14 @@ function rudra10SocketScrew(length, diameter = 3) {
 
 const RUDRA10_MOTOR_X = 175;
 const RUDRA10_MOTOR_Z = Math.sqrt((465 / 2) ** 2 - RUDRA10_MOTOR_X ** 2);
+const RUDRA10_PROP_REST_ANGLE = Math.atan2(RUDRA10_MOTOR_X, RUDRA10_MOTOR_Z);
+// Top view with the camera pointing toward -Z. Positive Y rotation is CCW.
+const RUDRA10_MOTOR_STATIONS = [
+  { number: 1, name: "Rear right", side: 1, end: 1, dir: 1 },
+  { number: 2, name: "Front right", side: 1, end: -1, dir: -1 },
+  { number: 3, name: "Rear left", side: -1, end: 1, dir: -1 },
+  { number: 4, name: "Front left", side: -1, end: -1, dir: 1 }
+];
 // Outline sampled from the overhead photos with the camera end toward -Z.
 // The front shoulders have a straighter edge than the swept rear shoulders.
 const RUDRA10_UPPER_HALF = [[0, -122], [20, -122], [24, -118], [27, -112], [31, -109],
@@ -288,13 +296,14 @@ function buildRudra10Aircraft() {
       mesh(rotor, "shaftThread", shaftThread, MAT.steel);
       rotor.add(bandLabel(18.13, 10.2, 15.1, -2.03, -1.15, motorMark),
         bandLabel(18.13, 10.2, 15.1, 1.15, 2.03, motorMark));
-      const index = side === end ? 0 : 1;
+      const station = RUDRA10_MOTOR_STATIONS.find(item => item.side === side && item.end === end);
+      const index = station.dir > 0 ? 0 : 1;
       mesh(propHardware, "twoBladePropeller", propellers[index], darkProp, [0, 25.2, 0])
-        .ry(index === 0 ? 0.28 : 1.83);
+        .ry(station.side * station.end * RUDRA10_PROP_REST_ANGLE);
       mesh(propHardware, "propWasher", propWasher, MAT.steel, [0, 32.28, 0]);
       mesh(propHardware, "propNut", motorCap, MAT.propNut, [0, 32.7, 0]).ry(Math.PI / 6);
       mesh(propHardware, "propLockRing", propLockRing, MAT.nylonWhite, [0, 36.65, 0]);
-      motor.ud = { base, stator, rotor, propHardware, mountBolts: arm.children.filter(node => node.name === "motorMountBolt") };
+      motor.ud = { station, base, stator, rotor, propHardware, mountBolts: arm.children.filter(node => node.name === "motorMountBolt") };
 
     }
   }

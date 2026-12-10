@@ -138,15 +138,18 @@ class Rudra10Classroom {
     };
 
     for (const part of parts) {
-      const { title, short, anchor, anchorNode, key, each, stations, internal, keyStation = 0 } = RUDRA10_LABELS[part.id];
+      const { title, short, anchor, anchorNode, key, each, stations, internal } = RUDRA10_LABELS[part.id];
       const occurrences = stations ? motors.map(({ node, name }) =>
         [part.id === "motor" ? node : node.find("twoBladePropeller"), name]) :
         (each ? part.objects.map((node, i) => [node, String(i + 1)]) : [[part.objects[0]]]);
       for (const [index, [node, suffix]] of occurrences.entries()) {
-        const name = suffix ? title + " · " + (stations ? "M" + (index + 1) : suffix) : title;
+        const station = stations ? motors[index] : null;
+        const name = part.id === "motor" ?
+          "Motor " + (index + 1) + " · " + station.name.toLowerCase() + " · " + station.direction :
+          suffix ? title + " · " + (stations ? "M" + (index + 1) : suffix) : title;
         const target = anchorNode ? node.find(anchorNode) || nodes.get(anchorNode)?.[0] : node;
-        add({ kind: "assembly", title: name, short: short || (stations ? suffix : ""), part, node, target, anchor,
-          key: key && index === keyStation, internal });
+        add({ kind: "assembly", title: name, short, part, node, target, anchor,
+          key: key && (part.id === "motor" || index === 0), internal });
 
         const scope = part.id === "prop" ? node.parent : node;
         for (const [label, targetName, offset, detail, options = {}] of RUDRA10_DETAIL_LABELS[part.id] || []) {
@@ -579,6 +582,7 @@ class Rudra10Classroom {
       .filter(rect => rect.width && rect.height)
       .map(({ left, right, top, bottom }) => ({ left: left - 5, right: right + 5, top: top - 4, bottom: bottom + 4 }));
     const placed = occupied.slice();
+    const reservedPins = [];
     const intersects = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
 
     for (const marker of this.markers) {
@@ -596,15 +600,20 @@ class Rudra10Classroom {
       const hit = !dragging && renderer.pickBuf && !wire && !motor && this.rig.pickTargets[renderer.pickAt(point.x, point.y)];
       const owner = marker.node;
       const occluded = hit && !isAnc(owner, hit.node) && !isAnc(hit.node, owner) && !isAnc(target, hit.node);
-      const title = motor ? marker.title + ' ' + Math.round(motor.output * 100) + '% · ' +
-        (motor.sign > 0 ? "CCW" : "CW") : marker.title;
-      const priority = this.focused && kind === "assembly" ? 0 : kind === "flight" ? 1 :
+      if (occluded && marker.part?.id !== "motor") {
+        element.hidden = true;
+        continue;
+      }
+      const title = motor ? marker.title + " · " + motor.name.toLowerCase() + " · " +
+        Math.round(motor.output * 100) + "% · " + motor.direction : marker.title;
+      const priority = this.focused && kind === "assembly" ? 0 : kind === "flight" || marker.part?.id === "motor" && kind === "assembly" ? 1 :
         kind === "detail" || marker.key ? 2 : kind === "assembly" ? 3 : 4;
-      candidates.push({ marker, point, occluded, title, priority });
+      candidates.push({ marker, point, title, priority });
+      if (priority <= 1 || marker.key) reservedPins.push(pin);
     }
 
     candidates.sort((a, b) => a.priority - b.priority);
-    for (const { marker, point, occluded, title } of candidates) {
+    for (const { marker, point, title, priority } of candidates) {
       const { element, labelText, kind } = marker;
       const { x, y } = point;
       if (marker.measuredTitle !== title) {
@@ -613,22 +622,27 @@ class Rudra10Classroom {
         marker.measuredTitle = title;
       }
       const labelWidth = marker.labelWidth;
-      const options = [
-        { left: x + 8, right: x + 8 + labelWidth, top: y - 10, bottom: y + 10 },
-        { left: x - 8 - labelWidth, right: x - 8, top: y - 10, bottom: y + 10 }
-      ];
-      const side = options.findIndex(rect => rect.left >= 5 && rect.right <= width - 5 && !placed.some(q => intersects(rect, q)));
-      const dotOnly = side < 0 || !!occluded;
-      element.hidden = false;
-      element.classList.toggle("nolabel", dotOnly);
-      element.classList.toggle("label-left", side === 1 || (side < 0 && x + labelWidth + 10 > width));
-      element.style.opacity = occluded ? "0.38" : "1";
+      const lanes = priority === 1 ? [0, -22, 22, -44, 44] : marker.key ? [0, -22, 22] : [0];
+      const choices = lanes.flatMap(offset => [
+        { left: x + 8, right: x + 8 + labelWidth, top: y + offset - 10, bottom: y + offset + 10, offset, leftSide: false },
+        { left: x - 8 - labelWidth, right: x - 8, top: y + offset - 10, bottom: y + offset + 10, offset, leftSide: true }
+      ]);
+      const choice = choices.find(rect => rect.left >= 5 && rect.right <= width - 5 && rect.top >= 5 &&
+        rect.bottom <= height - 5 && !placed.some(q => intersects(rect, q)) &&
+        !reservedPins.some(q => intersects(rect, q)));
+      const allowPin = kind === "detail" || this.settings.density === "all";
+      element.hidden = !choice && !allowPin;
+      element.classList.toggle("nolabel", !choice);
+      element.classList.toggle("label-left", choice ? choice.leftSide : x + labelWidth + 10 > width);
+      element.classList.toggle("label-offset", !!choice?.offset);
+      element.classList.toggle("label-down", choice?.offset > 0);
+      element.style.setProperty("--label-offset", (choice?.offset || 0) + "px");
       element.style.transform = 'translate(' + (x - 9) + 'px,' + (y - 9) + 'px)';
       if (labelText.data !== title) {
         labelText.data = title;
         element.setAttribute("aria-label", title);
       }
-      if (!dotOnly) placed.push(options[side]);
+      if (choice) placed.push(choice);
     }
   }
 

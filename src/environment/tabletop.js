@@ -163,7 +163,7 @@ function drawRudra10Plan(ink, x, y, scale, light) {
     ink.arc(0, 0, 5, 0, Math.PI * 2);
     ink.strokeStyle = accent;
     ink.stroke();
-    ink.rotate(-0.72);
+    ink.rotate(-RUDRA10_PROP_REST_ANGLE);
     for (let blade = 0; blade < 2; blade++) {
       ink.rotate(Math.PI);
       ink.beginPath();
@@ -175,6 +175,37 @@ function drawRudra10Plan(ink, x, y, scale, light) {
     }
     ink.restore();
   }
+  // Draw both arrow directions in the plan's unmirrored overhead coordinates.
+  const rotationInk = light ? "#962f26" : "#ffa089";
+  for (const station of RUDRA10_MOTOR_STATIONS) {
+    const centerX = station.side * 229, centerY = station.end * 179;
+    const direction = motorDirection(station);
+    const cw = direction === "CW";
+    const start = cw ? -2.7 : -0.44, end = cw ? 1.48 : -4.62;
+    const radius = 19;
+    ink.strokeStyle = rotationInk;
+    ink.fillStyle = rotationInk;
+    ink.lineWidth = 2.7;
+    ink.beginPath();
+    ink.arc(centerX, centerY, radius, start, end, !cw);
+    ink.stroke();
+    const tipX = centerX + Math.cos(end) * radius, tipY = centerY + Math.sin(end) * radius;
+    ink.save();
+    ink.translate(tipX, tipY);
+    ink.rotate(end + (cw ? Math.PI / 2 : -Math.PI / 2));
+    ink.beginPath();
+    ink.moveTo(4.4, 0);
+    ink.lineTo(-5, -4);
+    ink.lineTo(-5, 4);
+    ink.closePath();
+    ink.fill();
+    ink.restore();
+    ink.font = "700 17px Consolas, monospace";
+    ink.textAlign = "center";
+    ink.fillText("M" + station.number + " " + direction, centerX, centerY + (station.end < 0 ? -29 : 36));
+  }
+  ink.textAlign = "left";
+  ink.lineWidth = 2;
   for (const station of RUDRA10_BATTERY.strapStations) {
     for (const side of [-1, 1]) rectangle(side * RUDRA10_STRAP_SLOT_X - 1.45, station - 11.5, 2.9, 23, 1.4, line);
     rectangle(-34, station - 10.5, 68, 21, 3, accent);

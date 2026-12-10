@@ -137,10 +137,9 @@ function buildRudra10ClassroomScene(root, hover) {
   separate(["rudra10ESC"], [0, 21, 0]);
   separate(["rudra10VideoTransmitter"], [0, 43, 15]);
 
-  const motorNames = ["Rear right", "Front right", "Rear left", "Front left"];
-  const motors = nodes.get("rudra10Motor").toSorted((a, b) => b.pos[0] - a.pos[0] || b.pos[2] - a.pos[2])
-    .map((node, index) => ({
-      node, name: motorNames[index], sign: Math.sign(node.pos[0] * node.pos[2]), output: 0,
+  const motors = nodes.get("rudra10Motor").toSorted((a, b) => a.ud.station.number - b.ud.station.number)
+    .map(node => ({
+      node, name: node.ud.station.name, direction: motorDirection(node.ud.station), sign: motorSpin(node.ud.station, true), output: 0,
       spin: [node.ud.rotor, node.ud.propHardware]
     }));
   const motorLeads = motors.map(({ node }, i) => {

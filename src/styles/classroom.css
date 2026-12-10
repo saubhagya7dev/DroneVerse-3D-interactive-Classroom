@@ -422,8 +422,15 @@ body.light #rudra10Title{color:var(--ink)}
 #rudra10Rail .rlist{max-height:50vh;overflow:auto}
 #rudra10Markers{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 #rudra10Markers .mk{width:18px;height:18px;padding:0;justify-content:center;gap:0;z-index:1}
-#rudra10Markers .mk span{position:absolute;left:17px;top:50%;transform:translateY(-50%);max-width:230px}
+#rudra10Markers .mk span{position:absolute;left:17px;top:calc(50% + var(--label-offset, 0px));transform:translateY(-50%);max-width:230px}
 #rudra10Markers .mk.label-left span{left:auto;right:17px}
+#rudra10Markers .mk.label-offset:not(.nolabel)::before{
+  content:"";position:absolute;left:50%;top:min(50%,calc(50% + var(--label-offset)));
+  height:max(var(--label-offset),calc(-1 * var(--label-offset)));width:8px;
+  border-left:1px solid var(--acc);border-top:1px solid var(--acc);opacity:.7;pointer-events:none
+}
+#rudra10Markers .mk.label-down::before{border-top:0;border-bottom:1px solid var(--acc)}
+#rudra10Markers .mk.label-offset.label-left::before{left:auto;right:50%;border-left:0;border-right:1px solid var(--acc)}
 #rudra10Markers .mk:hover,#rudra10Markers .mk:focus-visible{z-index:2;opacity:1!important}
 #rudra10Markers .mk:focus-visible span{display:block}
 #rudra10Markers .mk:hover span small,#rudra10Markers .mk:focus-visible span small{display:inline}

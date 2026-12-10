@@ -429,8 +429,15 @@ body.light #rudra10Title{color:var(--ink)}
 #rudra10Rail .rlist{max-height:50vh;overflow:auto}
 #rudra10Markers{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 #rudra10Markers .mk{width:18px;height:18px;padding:0;justify-content:center;gap:0;z-index:1}
-#rudra10Markers .mk span{position:absolute;left:17px;top:50%;transform:translateY(-50%);max-width:230px}
+#rudra10Markers .mk span{position:absolute;left:17px;top:calc(50% + var(--label-offset, 0px));transform:translateY(-50%);max-width:230px}
 #rudra10Markers .mk.label-left span{left:auto;right:17px}
+#rudra10Markers .mk.label-offset:not(.nolabel)::before{
+  content:"";position:absolute;left:50%;top:min(50%,calc(50% + var(--label-offset)));
+  height:max(var(--label-offset),calc(-1 * var(--label-offset)));width:8px;
+  border-left:1px solid var(--acc);border-top:1px solid var(--acc);opacity:.7;pointer-events:none
+}
+#rudra10Markers .mk.label-down::before{border-top:0;border-bottom:1px solid var(--acc)}
+#rudra10Markers .mk.label-offset.label-left::before{left:auto;right:50%;border-left:0;border-right:1px solid var(--acc)}
 #rudra10Markers .mk:hover,#rudra10Markers .mk:focus-visible{z-index:2;opacity:1!important}
 #rudra10Markers .mk:focus-visible span{display:block}
 #rudra10Markers .mk:hover span small,#rudra10Markers .mk:focus-visible span small{display:inline}
@@ -6857,6 +6864,14 @@ function rudra10SocketScrew(length, diameter = 3) {
 
 const RUDRA10_MOTOR_X = 175;
 const RUDRA10_MOTOR_Z = Math.sqrt((465 / 2) ** 2 - RUDRA10_MOTOR_X ** 2);
+const RUDRA10_PROP_REST_ANGLE = Math.atan2(RUDRA10_MOTOR_X, RUDRA10_MOTOR_Z);
+// Top view with the camera pointing toward -Z. Positive Y rotation is CCW.
+const RUDRA10_MOTOR_STATIONS = [
+  { number: 1, name: "Rear right", side: 1, end: 1, dir: 1 },
+  { number: 2, name: "Front right", side: 1, end: -1, dir: -1 },
+  { number: 3, name: "Rear left", side: -1, end: 1, dir: -1 },
+  { number: 4, name: "Front left", side: -1, end: -1, dir: 1 }
+];
 // Outline sampled from the overhead photos with the camera end toward -Z.
 // The front shoulders have a straighter edge than the swept rear shoulders.
 const RUDRA10_UPPER_HALF = [[0, -122], [20, -122], [24, -118], [27, -112], [31, -109],
@@ -7129,13 +7144,14 @@ function buildRudra10Aircraft() {
       mesh(rotor, "shaftThread", shaftThread, MAT.steel);
       rotor.add(bandLabel(18.13, 10.2, 15.1, -2.03, -1.15, motorMark),
         bandLabel(18.13, 10.2, 15.1, 1.15, 2.03, motorMark));
-      const index = side === end ? 0 : 1;
+      const station = RUDRA10_MOTOR_STATIONS.find(item => item.side === side && item.end === end);
+      const index = station.dir > 0 ? 0 : 1;
       mesh(propHardware, "twoBladePropeller", propellers[index], darkProp, [0, 25.2, 0])
-        .ry(index === 0 ? 0.28 : 1.83);
+        .ry(station.side * station.end * RUDRA10_PROP_REST_ANGLE);
       mesh(propHardware, "propWasher", propWasher, MAT.steel, [0, 32.28, 0]);
       mesh(propHardware, "propNut", motorCap, MAT.propNut, [0, 32.7, 0]).ry(Math.PI / 6);
       mesh(propHardware, "propLockRing", propLockRing, MAT.nylonWhite, [0, 36.65, 0]);
-      motor.ud = { base, stator, rotor, propHardware, mountBolts: arm.children.filter(node => node.name === "motorMountBolt") };
+      motor.ud = { station, base, stator, rotor, propHardware, mountBolts: arm.children.filter(node => node.name === "motorMountBolt") };
 
     }
   }
@@ -7474,7 +7490,7 @@ function buildRudra10Battery() {
   const endCap = M({ color: hex("#1d2124"), rough: 0.92 });
   pack.add(N("packSleeve", G2.rbox(width, height, length, 4.1, 6), wrap));
   for (const side of [-1, 1]) {
-    pack.add(N("packEndWrap", G2.rbox(width - 1, height - 1, 3, 3, 5), endCap).at(0, 0, side * (length / 2 - 1.5)));
+    pack.add(N("packEndWrap", G2.rbox(width - 1, height - 1, 3, 3, 5), endCap).at(0, 0, side * (length / 2 - 1.42)));
   }
   pack.add(decal(25.9, 17.5, label(384, 256, [
     { t: "Li-ion", s: 75, w: 800, c: "#f0ede2" }
@@ -7620,10 +7636,9 @@ function buildRudra10ClassroomScene(root, hover) {
   separate(["rudra10ESC"], [0, 21, 0]);
   separate(["rudra10VideoTransmitter"], [0, 43, 15]);
 
-  const motorNames = ["Rear right", "Front right", "Rear left", "Front left"];
-  const motors = nodes.get("rudra10Motor").toSorted((a, b) => b.pos[0] - a.pos[0] || b.pos[2] - a.pos[2])
-    .map((node, index) => ({
-      node, name: motorNames[index], sign: Math.sign(node.pos[0] * node.pos[2]), output: 0,
+  const motors = nodes.get("rudra10Motor").toSorted((a, b) => a.ud.station.number - b.ud.station.number)
+    .map(node => ({
+      node, name: node.ud.station.name, direction: motorDirection(node.ud.station), sign: motorSpin(node.ud.station, true), output: 0,
       spin: [node.ud.rotor, node.ud.propHardware]
     }));
   const motorLeads = motors.map(({ node }, i) => {
@@ -7965,7 +7980,7 @@ function drawRudra10Plan(ink, x, y, scale, light) {
     ink.arc(0, 0, 5, 0, Math.PI * 2);
     ink.strokeStyle = accent;
     ink.stroke();
-    ink.rotate(-0.72);
+    ink.rotate(-RUDRA10_PROP_REST_ANGLE);
     for (let blade = 0; blade < 2; blade++) {
       ink.rotate(Math.PI);
       ink.beginPath();
@@ -7977,6 +7992,37 @@ function drawRudra10Plan(ink, x, y, scale, light) {
     }
     ink.restore();
   }
+  // Draw both arrow directions in the plan's unmirrored overhead coordinates.
+  const rotationInk = light ? "#962f26" : "#ffa089";
+  for (const station of RUDRA10_MOTOR_STATIONS) {
+    const centerX = station.side * 229, centerY = station.end * 179;
+    const direction = motorDirection(station);
+    const cw = direction === "CW";
+    const start = cw ? -2.7 : -0.44, end = cw ? 1.48 : -4.62;
+    const radius = 19;
+    ink.strokeStyle = rotationInk;
+    ink.fillStyle = rotationInk;
+    ink.lineWidth = 2.7;
+    ink.beginPath();
+    ink.arc(centerX, centerY, radius, start, end, !cw);
+    ink.stroke();
+    const tipX = centerX + Math.cos(end) * radius, tipY = centerY + Math.sin(end) * radius;
+    ink.save();
+    ink.translate(tipX, tipY);
+    ink.rotate(end + (cw ? Math.PI / 2 : -Math.PI / 2));
+    ink.beginPath();
+    ink.moveTo(4.4, 0);
+    ink.lineTo(-5, -4);
+    ink.lineTo(-5, 4);
+    ink.closePath();
+    ink.fill();
+    ink.restore();
+    ink.font = "700 17px Consolas, monospace";
+    ink.textAlign = "center";
+    ink.fillText("M" + station.number + " " + direction, centerX, centerY + (station.end < 0 ? -29 : 36));
+  }
+  ink.textAlign = "left";
+  ink.lineWidth = 2;
   for (const station of RUDRA10_BATTERY.strapStations) {
     for (const side of [-1, 1]) rectangle(side * RUDRA10_STRAP_SLOT_X - 1.45, station - 11.5, 2.9, 23, 1.4, line);
     rectangle(-34, station - 10.5, 68, 21, 3, accent);
@@ -8852,19 +8898,19 @@ const RUDRA10_INSPECTIONS = [
 
 // Assembly labels have shorter wording than the parts list and point to visible surfaces.
 const RUDRA10_LABELS = {
-  frame: { title: "Carbon frame", anchor: [22, 3.5, 15], key: true },
-  prop: { title: "10-inch propeller", anchor: [25, 3.5, 0], stations: true, key: true, keyStation: 1 },
-  motor: { title: "Brushless motor", anchor: [0, 25, 0], key: true, stations: true },
+  frame: { title: "Top plate (cover)", anchor: [44, 3.6, -76], key: true },
+  prop: { title: "10-inch propeller", anchor: [25, 3.5, 0], stations: true },
+  motor: { title: "Motor", anchorNode: "propSeat", anchor: [0, 1.4, 0], key: true, stations: true },
   fasteners: { title: "Frame screws", anchor: [0, 1, 0] },
   strap: { title: "Battery straps", anchorNode: "strapBuckle", anchor: [-24, 105, -29] },
-  battery: { title: "Flight battery", anchor: [0, 30.8, 0], key: true, short: "Li-ion pack" },
+  battery: { title: "Battery · Li-ion pack", anchor: [0, 31, 0], key: true },
   power: { title: "Rear power bank", anchor: [15, 6.4, 0], key: true },
   fc: { title: "Flight controller", anchor: [0, 2, 0], key: true, internal: true, short: "H7 QuadCore" },
   esc: { title: "ESC", anchorNode: "escHeatSink", anchor: [0, 3.3, 0], key: true, internal: true, short: "3030 v2" },
   stackMounts: { title: "Board mounts", anchor: [-15, 14, -15], internal: true },
   vtx: { title: "IRONghost Air Unit", anchor: [0, 12.4, 0], key: true, internal: true, short: "DS 5W" },
   service: { title: "Service access", anchor: [-1.5, 1, 0] },
-  gps: { title: "GPS and compass", anchor: [0, 48.7, 0], key: true },
+  gps: { title: "GPS module", short: "GPS and compass", anchor: [0, 48.7, 0], key: true },
   camera: { title: "FPV camera", anchorNode: "camGlass", anchor: [0, 0, 0], key: true, short: "Orqa Justice" },
   rx: { title: "Control antenna", anchorNode: "antennaSaddle", anchor: [0, 5, 0], key: true, each: true },
   video: { title: "Video antenna", anchorNode: "roundedAntennaCap", anchor: [0, 5, 0], key: true },
@@ -10214,15 +10260,18 @@ class Rudra10Classroom {
     };
 
     for (const part of parts) {
-      const { title, short, anchor, anchorNode, key, each, stations, internal, keyStation = 0 } = RUDRA10_LABELS[part.id];
+      const { title, short, anchor, anchorNode, key, each, stations, internal } = RUDRA10_LABELS[part.id];
       const occurrences = stations ? motors.map(({ node, name }) =>
         [part.id === "motor" ? node : node.find("twoBladePropeller"), name]) :
         (each ? part.objects.map((node, i) => [node, String(i + 1)]) : [[part.objects[0]]]);
       for (const [index, [node, suffix]] of occurrences.entries()) {
-        const name = suffix ? title + " · " + (stations ? "M" + (index + 1) : suffix) : title;
+        const station = stations ? motors[index] : null;
+        const name = part.id === "motor" ?
+          "Motor " + (index + 1) + " · " + station.name.toLowerCase() + " · " + station.direction :
+          suffix ? title + " · " + (stations ? "M" + (index + 1) : suffix) : title;
         const target = anchorNode ? node.find(anchorNode) || nodes.get(anchorNode)?.[0] : node;
-        add({ kind: "assembly", title: name, short: short || (stations ? suffix : ""), part, node, target, anchor,
-          key: key && index === keyStation, internal });
+        add({ kind: "assembly", title: name, short, part, node, target, anchor,
+          key: key && (part.id === "motor" || index === 0), internal });
 
         const scope = part.id === "prop" ? node.parent : node;
         for (const [label, targetName, offset, detail, options = {}] of RUDRA10_DETAIL_LABELS[part.id] || []) {
@@ -10655,6 +10704,7 @@ class Rudra10Classroom {
       .filter(rect => rect.width && rect.height)
       .map(({ left, right, top, bottom }) => ({ left: left - 5, right: right + 5, top: top - 4, bottom: bottom + 4 }));
     const placed = occupied.slice();
+    const reservedPins = [];
     const intersects = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
 
     for (const marker of this.markers) {
@@ -10672,15 +10722,20 @@ class Rudra10Classroom {
       const hit = !dragging && renderer.pickBuf && !wire && !motor && this.rig.pickTargets[renderer.pickAt(point.x, point.y)];
       const owner = marker.node;
       const occluded = hit && !isAnc(owner, hit.node) && !isAnc(hit.node, owner) && !isAnc(target, hit.node);
-      const title = motor ? marker.title + ' ' + Math.round(motor.output * 100) + '% · ' +
-        (motor.sign > 0 ? "CCW" : "CW") : marker.title;
-      const priority = this.focused && kind === "assembly" ? 0 : kind === "flight" ? 1 :
+      if (occluded && marker.part?.id !== "motor") {
+        element.hidden = true;
+        continue;
+      }
+      const title = motor ? marker.title + " · " + motor.name.toLowerCase() + " · " +
+        Math.round(motor.output * 100) + "% · " + motor.direction : marker.title;
+      const priority = this.focused && kind === "assembly" ? 0 : kind === "flight" || marker.part?.id === "motor" && kind === "assembly" ? 1 :
         kind === "detail" || marker.key ? 2 : kind === "assembly" ? 3 : 4;
-      candidates.push({ marker, point, occluded, title, priority });
+      candidates.push({ marker, point, title, priority });
+      if (priority <= 1 || marker.key) reservedPins.push(pin);
     }
 
     candidates.sort((a, b) => a.priority - b.priority);
-    for (const { marker, point, occluded, title } of candidates) {
+    for (const { marker, point, title, priority } of candidates) {
       const { element, labelText, kind } = marker;
       const { x, y } = point;
       if (marker.measuredTitle !== title) {
@@ -10689,22 +10744,27 @@ class Rudra10Classroom {
         marker.measuredTitle = title;
       }
       const labelWidth = marker.labelWidth;
-      const options = [
-        { left: x + 8, right: x + 8 + labelWidth, top: y - 10, bottom: y + 10 },
-        { left: x - 8 - labelWidth, right: x - 8, top: y - 10, bottom: y + 10 }
-      ];
-      const side = options.findIndex(rect => rect.left >= 5 && rect.right <= width - 5 && !placed.some(q => intersects(rect, q)));
-      const dotOnly = side < 0 || !!occluded;
-      element.hidden = false;
-      element.classList.toggle("nolabel", dotOnly);
-      element.classList.toggle("label-left", side === 1 || (side < 0 && x + labelWidth + 10 > width));
-      element.style.opacity = occluded ? "0.38" : "1";
+      const lanes = priority === 1 ? [0, -22, 22, -44, 44] : marker.key ? [0, -22, 22] : [0];
+      const choices = lanes.flatMap(offset => [
+        { left: x + 8, right: x + 8 + labelWidth, top: y + offset - 10, bottom: y + offset + 10, offset, leftSide: false },
+        { left: x - 8 - labelWidth, right: x - 8, top: y + offset - 10, bottom: y + offset + 10, offset, leftSide: true }
+      ]);
+      const choice = choices.find(rect => rect.left >= 5 && rect.right <= width - 5 && rect.top >= 5 &&
+        rect.bottom <= height - 5 && !placed.some(q => intersects(rect, q)) &&
+        !reservedPins.some(q => intersects(rect, q)));
+      const allowPin = kind === "detail" || this.settings.density === "all";
+      element.hidden = !choice && !allowPin;
+      element.classList.toggle("nolabel", !choice);
+      element.classList.toggle("label-left", choice ? choice.leftSide : x + labelWidth + 10 > width);
+      element.classList.toggle("label-offset", !!choice?.offset);
+      element.classList.toggle("label-down", choice?.offset > 0);
+      element.style.setProperty("--label-offset", (choice?.offset || 0) + "px");
       element.style.transform = 'translate(' + (x - 9) + 'px,' + (y - 9) + 'px)';
       if (labelText.data !== title) {
         labelText.data = title;
         element.setAttribute("aria-label", title);
       }
-      if (!dotOnly) placed.push(options[side]);
+      if (choice) placed.push(choice);
     }
   }
 
