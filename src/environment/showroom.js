@@ -9,6 +9,13 @@ function buildShowroom(appearance) {
   const accentInk = light ? headingInk : gold;
   const room = N(light ? "lightShowroom" : "darkShowroom");
   room.ud.always = true;
+  const logo = document.querySelector(light ? "#title .light-brand-logo" : "#title .brand-logo");
+
+  function drawLogo(context, x, y, width) {
+    if (logo.naturalWidth) {
+      context.drawImage(logo, x, y, width, width * logo.naturalHeight / logo.naturalWidth);
+    }
+  }
 
   function exhibit(name, geometry, material, position = [0, 0, 0]) {
     const node = N(name, geometry, material);
@@ -68,6 +75,20 @@ function buildShowroom(appearance) {
     trace(floorInk, [at(inner), at(262)], tick % 6 === 0 ? (light ? "#94621390" : "#fdc30065") : (light ? "#78684940" : "#aec6d222"), 1.5);
   }
   const deck = paintTexture(floor);
+  function drawDeckLogo() {
+    const width = 308;
+    const height = width * logo.naturalHeight / logo.naturalWidth;
+    floorInk.save();
+    floorInk.translate(...floorCenter);
+    // Angle the mark toward the opening camera so the full logo fits in view.
+    floorInk.rotate(Math.PI + 0.4);
+    floorInk.globalAlpha = light ? 0.66 : 0.72;
+    drawLogo(floorInk, -width / 2, -height / 2, width);
+    floorInk.restore();
+    deck.map.dirty = true;
+  }
+  if (logo.naturalWidth) drawDeckLogo();
+  else logo.addEventListener("load", drawDeckLogo, { once: true });
   paintTabletopDrawings(floor, light, () => { deck.map.dirty = true; });
   exhibit("brandedDisplayDeck", G2.plane(1940, 1420), deck);
   exhibit("roomFoundation", G2.plane(4400, 3800), M({ color: hex(light ? "#c9bd9e" : "#13181c"), rough: 1, unlit: true }), [0, -12, 0]);
@@ -203,9 +224,10 @@ function buildShowroom(appearance) {
     image.onload = redraw;
     image.src = art;
     redraw();
+    return redraw;
   }
 
-  display("flightMural", [-106, 353, 790], [-1, 0, 0], 1548, light ? "{{SHOWROOM_HERO_LIGHT}}" : "{{SHOWROOM_HERO}}", (context, image) => {
+  const redrawFlightMural = display("flightMural", [-106, 353, 790], [-1, 0, 0], 1548, light ? "{{SHOWROOM_HERO_LIGHT}}" : "{{SHOWROOM_HERO}}", (context, image) => {
     const x = 439, y = 190, width = 1097, height = 309;
     mural(context, image, x, y, width, height);
     const shade = context.createLinearGradient(x, 0, x + width, 0);
@@ -216,13 +238,15 @@ function buildShowroom(appearance) {
     context.fillStyle = shade;
     context.fillRect(x, y, width, height);
     registrationCorners(context, x, y, width, height);
-    micro(context, "DRONEVERSE FLIGHT SYSTEMS", 540, 275, 20, accentInk);
+    drawLogo(context, 536, 235, 262);
     title(context, "RUDRA MR1- 5", 535, 350, 73);
     trace(context, [[542, 371], [698, 371], [713, 386], [839, 386]], light ? "#946213b5" : "#fdc300c0", 2);
     micro(context, "5-INCH FPV PLATFORM", 544, 411, 21);
     micro(context, "COUNTER-UAS", 540, 545, 19, accentInk);
     micro(context, "ARJUNA  /  DRISHTI  /  GANDIVA  /  TRISHUL I & II", 540, 580, 20);
   });
+
+  if (!logo.naturalWidth) logo.addEventListener("load", redrawFlightMural, { once: true });
 
   display("airframeEngineeringWall", [-880, 353, 57], [0, 0, -1], 1500, light ? "{{SHOWROOM_TERRAIN_LIGHT}}" : "{{SHOWROOM_TERRAIN}}", (context, image) => {
     const x = 63, y = 186, width = 1132, height = 313;
