@@ -13,7 +13,7 @@
   showroom.add(showroomThemes.dark, showroomThemes.light);
   world.add(showroom);
   const rudra10Scene = N("rudra10Scene");
-  let rudra10Aircraft;
+  let rudra10Rig;
   var HOVER = 262;
   var { drone, ctx } = buildDrone();
   drone.pos = [0, HOVER, 0];
@@ -106,7 +106,7 @@
   var HOME = { theta: 2.37, phi: 1.22, r: 1100, target: [-95, HOVER - 35, 115] };
   var orb = { theta: 2.6, phi: 0.95, r: 1500, target: [0, 300, 0], t: { ...HOME, target: HOME.target.slice() } };
   const rudra5Orbit = orb;
-  const rudra10Home = { theta: -2.4, phi: 1.10, r: 1040, target: [0, HOVER + 103, 0] };
+  const rudra10Home = { theta: -2.4, phi: 1.05, r: 1610, target: [0, HOVER + 38, 110] };
   const rudra10Orbit = { ...rudra10Home, target: rudra10Home.target.slice(), t: { ...rudra10Home } };
   let rudra10Active = false;
   function setOrbit(o, instant = false) {
@@ -764,12 +764,7 @@
     if (rudra10Active === nextIsRudra10) return;
 
     if (nextIsRudra10) {
-      if (!rudra10Aircraft) {
-        rudra10Aircraft = buildRudra10Aircraft().at(0, HOVER, 0);
-        const shadow = N("rudra10Shadow", G2.plane(500, 490), MAT.shadowBlob).at(0, 0.55, 0);
-        shadow.cast = false;
-        rudra10Scene.add(rudra10Aircraft, shadow);
-      }
+      if (!rudra10Rig) rudra10Rig = buildRudra10ClassroomScene(rudra10Scene, HOVER);
       world.remove(showroom);
       rudra10Scene.add(showroom);
     } else {
@@ -1357,7 +1352,7 @@
     const t = (now - t0) / 1e3;
     governor(rawMs);
     if (rudra10Active) {
-      rudra10Aircraft.pos[1] = hoverHeight(t);
+      rudra10Rig.drone.pos[1] = hoverHeight(t);
       updateOrbit(dt);
       R2.render(rudra10Scene, cam);
     } else if (mode === "class") {

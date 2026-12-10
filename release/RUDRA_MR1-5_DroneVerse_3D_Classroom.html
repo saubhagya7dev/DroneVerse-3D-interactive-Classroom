@@ -7069,6 +7069,111 @@ function buildRudra10Aircraft() {
   }
   return aircraft;
 }
+function buildRudra10ClassroomScene(root, hover) {
+  const drone = buildRudra10Aircraft().at(0, hover, 0);
+  const radio = buildRadio().at(-400, 0, 365).ry(2.35);
+  const goggles = buildGoggles().at(405, 0, 280).ry(-2.2);
+  const { root: servoBench, servo } = buildServo();
+  servoBench.at(-318, 0, -224).ry(-0.85);
+  servoBench.visible = false;
+  const shadow = N("rudra10Shadow", G2.plane(500, 490), MAT.shadowBlob).at(0, 0.55, 0);
+  shadow.cast = false;
+  shadow.ud.nopick = true;
+  root.add(drone, radio, goggles, servoBench, shadow);
+
+  function electronics(name, y, width, depth) {
+    const group = N(name).at(0, y, 0);
+    const pcb = N("illustrativeBoard", G2.rbox(width, 1.8, depth, 1.5, 3), MAT.pcbGreenEdge);
+    const chip = N("chip", G2.rbox(11, 2.5, 11, 0.8, 2), MAT.ic).at(0, 2, -1);
+    group.add(pcb, chip);
+    for (const x of [-12, 12]) {
+      group.add(N("connector", G2.rbox(8, 2.7, 4, 0.5, 2), MAT.connWhite).at(x, 2.2, depth / 2 - 4));
+      group.add(N("chip", G2.rbox(6, 1.7, 7, 0.65, 2), MAT.ic).at(x, 1.5, -7));
+    }
+    group.visible = false;
+    drone.add(group);
+    return group;
+  }
+
+  const fc = electronics("rudra10FlightController", 27, 37, 40);
+  const esc = electronics("rudra10ESC", 16, 37, 40);
+  const nodes = new Map();
+  root.traverse(node => {
+    const list = nodes.get(node.name) || [];
+    list.push(node);
+    nodes.set(node.name, list);
+  });
+  const parts = RUDRA10_COMPONENTS.map((part, index) => ({
+    ...part, pickId: index + 1, objects: part.nodes.flatMap(name => nodes.get(name) || [])
+  }));
+  for (const part of parts) for (const node of part.objects) node.pickId = part.pickId;
+
+  const offsets = new Map();
+  function separate(names, delta) {
+    for (const name of names) for (const node of nodes.get(name) || []) {
+      offsets.set(node, typeof delta === "function" ? delta(node) : delta);
+    }
+  }
+  separate(["upperCarbonPlate", "plateScrew", "batteryPad", "frontPadInsert", "rearPadAnchor", "rearPowerPanel"], [0, 90, 0]);
+  separate(["strapBuckle", "strapWeave", "strapClosure", "wovenBatteryStrap"], [0, 130, 0]);
+  separate(["lowerCarbonPlate", "lowerPlateFastener", "undersideCenterBlock"], [0, -77, 0]);
+  separate(["carbonArm", "rudra10Motor"], node => [Math.sign(node.pos[0]) * 46, 0, Math.sign(node.pos[2]) * 42]);
+  separate(["twoBladePropeller", "propNut", "shaftTip"], [0, 47, 0]);
+  separate(["cameraAssembly"], [0, 16, -80]);
+  separate(["gpsCover"], [0, 110, -24]);
+  separate(["receiverAntenna"], node => [Math.sign(node.pos[0]) * 45, 97, -29]);
+  separate(["rearVideoAntenna"], [0, 77, 57]);
+  separate(["rudra10FlightController"], [0, 47, 0]);
+  separate(["rudra10ESC"], [0, 5, 0]);
+
+  const motorNames = ["Rear right", "Front right", "Rear left", "Front left"];
+  const motors = nodes.get("rudra10Motor").toSorted((a, b) => b.pos[0] - a.pos[0] || b.pos[2] - a.pos[2])
+    .map((node, index) => ({
+      node, name: motorNames[index], sign: Math.sign(node.pos[0] * node.pos[2]), output: 0,
+      spin: node.children.filter(child => ["ventedMotorCrown", "twoBladePropeller", "propNut", "shaftTip"].includes(child.name))
+    }));
+  const links = N("rudra10Signals");
+  links.ud.nopick = true;
+  links.visible = false;
+  root.add(links);
+  const control = M({ color: hex("#3a8bff"), unlit: true, emis: [0.02, 0.13, 0.7] });
+  const video = M({ color: hex("#ff8a25"), unlit: true, emis: [0.52, 0.12, 0] });
+  const pulseShape = G2.sphere(2.9, 10, 8);
+  const controlSource = () => radio.ud.antenna.wp([0, 9, 0]);
+  const routes = [
+    ...nodes.get("whipTip").map((antenna, index) => [controlSource, () => antenna.wp(), 88 + index * 35, control]),
+    [() => nodes.get("camGlass")[0].wp(), () => nodes.get("roundedAntennaCap")[0].wp(), 44, video],
+    [() => nodes.get("roundedAntennaCap")[0].wp(), () => goggles.ud.receiver.wp([-14, 7.5, -2.85]), 88, video]
+  ].map(([from, to, rise, material]) => ({ from, to, rise, dots: Array.from({ length: 12 }, () => {
+    const dot = N("rudra10Pulse", pulseShape, material);
+    dot.cast = false;
+    dot.ud.nopick = true;
+    links.add(dot);
+    return dot;
+  }) }));
+
+  function updateLinks(time) {
+    if (!links.visible) return;
+    root.update(null);
+    for (const { from, to, rise, dots } of routes) {
+      const start = from(), end = to();
+      for (const [i, dot] of dots.entries()) {
+        const t = (time * 0.55 + i / dots.length) % 1;
+        dot.pos = v3.lerp(start, end, t);
+        dot.pos[1] += 4 * rise * t * (1 - t);
+      }
+    }
+  }
+
+  function updateExplosion(amount, revealBoards) {
+    for (const [node, delta] of offsets) node.off = v3.scale(delta, amount);
+    nodes.get("enclosedBody")[0].fade = 1 - 0.84 * amount;
+    fc.visible = esc.visible = revealBoards || amount > 0.045;
+  }
+
+  return { root, drone, radio, goggles, servoBench, servo, motors, parts, links, updateExplosion, updateLinks,
+    fpvCamera: nodes.get("camera")[0] };
+}
 const tabletopParts = [
   "Carbon-fibre frame",
   "Brushless motors × 4",
@@ -7912,6 +8017,29 @@ function buildShowroom(appearance) {
     return `<table class="gt"><tr><th>${h2[0]}</th><th>${h2[1]}</th></tr>${rows.map((r) => `<tr><td><b>${esc2(r[0])}</b></td><td>${esc2(r[1])}</td></tr>`).join("")}</table>`;
   }
 
+// Exterior photographs and Orqa MRM2-10 User Manual v1.4.1, §§2.2–2.3.
+const RUDRA10_COMPONENTS = [
+  { id: "frame", nodes: ["upperCarbonPlate", "lowerCarbonPlate", "carbonArm", "undersideCenterBlock"], name: "Carbon-fibre frame", qty: "1 assembly", type: "Airframe", detail: "Carbon-fibre plates and arms. The documented diagonal motor spacing is 465 mm." },
+  { id: "prop", nodes: ["twoBladePropeller"], name: "Two-blade propellers", qty: "4", type: "Airframe", detail: "10-inch propellers. The classroom animation illustrates differential motor response." },
+  { id: "motor", nodes: ["rudra10Motor"], name: "Brushless motors", qty: "4", type: "Airframe", detail: "The specifications table lists 2814-class motors at 880 kV. The component drawing labels them 2819." },
+  { id: "strap", nodes: ["wovenBatteryStrap", "batteryPad"], name: "Battery pads and straps", qty: "3 pads · 2 straps", type: "Airframe", detail: "The photographs show three grip pads and four slots in the upper plate for the two straps." },
+  { id: "power", nodes: ["rearPowerPanel"], name: "Power connector bank", qty: "3", type: "Electronics", detail: "A central XT90 and two smaller XT60 connectors sit across the rear plate." },
+  { id: "fc", nodes: ["rudra10FlightController"], name: "H7 QuadCore flight controller", qty: "1", type: "Electronics", detail: "The manual specifies an STM32H743 processor. Exploded View shows an illustrative board layer." },
+  { id: "esc", nodes: ["rudra10ESC"], name: "AM32 electronic speed controller", qty: "1 assembly", type: "Electronics", detail: "The 30 × 30 system controls the motors. Exploded View shows its position schematically." },
+  { id: "gps", nodes: ["gpsCover"], name: "GPS cover and sensors", qty: "1", type: "Electronics", detail: "The GPS module includes a compass and the aircraft has an auxiliary barometer." },
+  { id: "camera", nodes: ["cameraAssembly"], name: "Orqa Justice FPV camera", qty: "1", type: "Electronics", detail: "Front-mounted 1200 TVL analog camera. The simulated video preview uses its viewpoint." },
+  { id: "rx", nodes: ["receiverAntenna"], name: "Control receiver antennas", qty: "2", type: "Electronics", detail: "The two color-coded mounts serve the aircraft’s dual control link." },
+  { id: "video", nodes: ["rearVideoAntenna"], name: "Analog video antenna", qty: "1", type: "Electronics", detail: "The hinged rear antenna represents the aircraft’s 5.8 GHz analog video link." },
+  { id: "radio", nodes: ["radio"], name: RUDRA_CONTROLLER.name, qty: "1 demo handset", type: "Equipment", detail: "The classroom reuses the RUDRA 5 handset for visual demonstrations. Compatibility depends on the installed control module." },
+  { id: "goggles", nodes: ["goggles"], name: PILOT_GOGGLES.name, qty: "1 demo headset", type: "Equipment", detail: PILOT_GOGGLES.receiver }
+];
+
+const RUDRA10_INSPECTIONS = [
+  { prompt: "A propeller station shows a loose motor lead. Select the assembly you would inspect.", target: "motor", answer: "The motor and its lead are the inspection point for this fault." },
+  { prompt: "The nose camera has an intermittent picture. Select the part to inspect first.", target: "camera", answer: "The FPV camera is the starting point for this simulated fault." },
+  { prompt: "A damaged socket is reported on the rear deck. Select the assembly to check.", target: "power", answer: "The rear connector bank groups the three power sockets." },
+  { prompt: "The headset has no simulated video. Locate the aircraft’s video antenna.", target: "video", answer: "The rear antenna is the airframe’s analog video output in the diagram." }
+];
   // src/ui.js
   var $ = (s) => document.querySelector(s);
   var el = (tag2, cls, html) => {
@@ -10040,7 +10168,7 @@ function buildShowroom(appearance) {
   showroom.add(showroomThemes.dark, showroomThemes.light);
   world.add(showroom);
   const rudra10Scene = N("rudra10Scene");
-  let rudra10Aircraft;
+  let rudra10Rig;
   var HOVER = 262;
   var { drone, ctx } = buildDrone();
   drone.pos = [0, HOVER, 0];
@@ -10133,7 +10261,7 @@ function buildShowroom(appearance) {
   var HOME = { theta: 2.37, phi: 1.22, r: 1100, target: [-95, HOVER - 35, 115] };
   var orb = { theta: 2.6, phi: 0.95, r: 1500, target: [0, 300, 0], t: { ...HOME, target: HOME.target.slice() } };
   const rudra5Orbit = orb;
-  const rudra10Home = { theta: -2.4, phi: 1.10, r: 1040, target: [0, HOVER + 103, 0] };
+  const rudra10Home = { theta: -2.4, phi: 1.05, r: 1610, target: [0, HOVER + 38, 110] };
   const rudra10Orbit = { ...rudra10Home, target: rudra10Home.target.slice(), t: { ...rudra10Home } };
   let rudra10Active = false;
   function setOrbit(o, instant = false) {
@@ -10791,12 +10919,7 @@ function buildShowroom(appearance) {
     if (rudra10Active === nextIsRudra10) return;
 
     if (nextIsRudra10) {
-      if (!rudra10Aircraft) {
-        rudra10Aircraft = buildRudra10Aircraft().at(0, HOVER, 0);
-        const shadow = N("rudra10Shadow", G2.plane(500, 490), MAT.shadowBlob).at(0, 0.55, 0);
-        shadow.cast = false;
-        rudra10Scene.add(rudra10Aircraft, shadow);
-      }
+      if (!rudra10Rig) rudra10Rig = buildRudra10ClassroomScene(rudra10Scene, HOVER);
       world.remove(showroom);
       rudra10Scene.add(showroom);
     } else {
@@ -11384,7 +11507,7 @@ function buildShowroom(appearance) {
     const t = (now - t0) / 1e3;
     governor(rawMs);
     if (rudra10Active) {
-      rudra10Aircraft.pos[1] = hoverHeight(t);
+      rudra10Rig.drone.pos[1] = hoverHeight(t);
       updateOrbit(dt);
       R2.render(rudra10Scene, cam);
     } else if (mode === "class") {
