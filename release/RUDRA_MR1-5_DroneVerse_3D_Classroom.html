@@ -9904,6 +9904,8 @@ function buildShowroom(appearance) {
   const showroomThemes = { dark: buildShowroom("dark"), light: buildShowroom("light") };
   showroom.add(showroomThemes.dark, showroomThemes.light);
   world.add(showroom);
+  const rudra10Scene = N("rudra10Scene");
+  let rudra10Aircraft;
   var HOVER = 262;
   var { drone, ctx } = buildDrone();
   drone.pos = [0, HOVER, 0];
@@ -9996,7 +9998,8 @@ function buildShowroom(appearance) {
   var HOME = { theta: 2.37, phi: 1.22, r: 1100, target: [-95, HOVER - 35, 115] };
   var orb = { theta: 2.6, phi: 0.95, r: 1500, target: [0, 300, 0], t: { ...HOME, target: HOME.target.slice() } };
   const rudra5Orbit = orb;
-  const rudra10Orbit = { ...HOME, target: HOME.target.slice(), t: { ...HOME, target: HOME.target.slice() } };
+  const rudra10Home = { theta: 2.41, phi: 1.05, r: 1090, target: [0, 101, 0] };
+  const rudra10Orbit = { ...rudra10Home, target: rudra10Home.target.slice(), t: { ...rudra10Home } };
   let rudra10Active = false;
   function setOrbit(o, instant = false) {
     Object.assign(orb.t, o);
@@ -10012,7 +10015,8 @@ function buildShowroom(appearance) {
     orb.r = damp(orb.r, orb.t.r, k, dt);
     for (let i = 0; i < 3; i++) orb.target[i] = damp(orb.target[i], orb.t.target[i], k, dt);
     const sp = Math.sin(orb.phi);
-    cam.eye = [orb.target[0] + orb.r * sp * Math.sin(orb.theta), orb.target[1] + orb.r * Math.cos(orb.phi), orb.target[2] + orb.r * sp * Math.cos(orb.theta)];
+    const radius = rudra10Active ? orb.r * Math.max(1, innerHeight / innerWidth) : orb.r;
+    cam.eye = [orb.target[0] + radius * sp * Math.sin(orb.theta), orb.target[1] + radius * Math.cos(orb.phi), orb.target[2] + radius * sp * Math.cos(orb.theta)];
     if (!inLab() && cam.eye[1] < 12) {
       cam.eye[1] = 12;
     }
@@ -10651,6 +10655,19 @@ function buildShowroom(appearance) {
     const nextIsRudra10 = aircraft === "rudra10";
     if (rudra10Active === nextIsRudra10) return;
 
+    if (nextIsRudra10) {
+      if (!rudra10Aircraft) {
+        rudra10Aircraft = buildRudra10Aircraft();
+        const shadow = N("rudra10ContactShadow", G2.plane(500, 490), MAT.shadowBlob).at(0, 0.55, 0);
+        shadow.cast = false;
+        rudra10Scene.add(rudra10Aircraft, shadow);
+      }
+      world.remove(showroom);
+      rudra10Scene.add(showroom);
+    } else {
+      rudra10Scene.remove(showroom);
+      world.add(showroom);
+    }
     rudra10Active = nextIsRudra10;
     orb = rudra10Active ? rudra10Orbit : rudra5Orbit;
     updateOrbit(0);
@@ -10733,7 +10750,7 @@ function buildShowroom(appearance) {
     const fwd = v3.norm(v3.sub(cam.target, cam.eye));
     const right = v3.norm(v3.cross(fwd, [0, 1, 0]));
     const up = v3.cross(right, fwd);
-    const s = orb.r * 16e-4;
+    const s = (rudra10Active ? v3.dist(cam.eye, cam.target) : orb.r) * 16e-4;
     orb.t.target = v3.add(orb.t.target, v3.add(v3.scale(right, -dx * s), v3.scale(up, dy * s)));
   }
   canvas.addEventListener("pointerup", (e) => {
@@ -11231,7 +11248,7 @@ function buildShowroom(appearance) {
     governor(rawMs);
     if (rudra10Active) {
       updateOrbit(dt);
-      R2.render(showroom, cam);
+      R2.render(rudra10Scene, cam);
     } else if (mode === "class") {
       if (settings.autorot && !ptr.down && !st.focus) orb.t.theta += dt * 0.12;
       updateProps(dt, t);
@@ -11330,7 +11347,7 @@ function buildShowroom(appearance) {
   window.addEventListener("keydown", (e) => {
     if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
     if (rudra10Active) {
-      if (e.key.toLowerCase() === "h") setOrbit(HOME);
+      if (e.key.toLowerCase() === "h") setOrbit(rudra10Home);
       return;
     }
     if (e.key === "Escape") {
