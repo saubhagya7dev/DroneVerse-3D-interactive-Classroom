@@ -4,8 +4,8 @@ function buildRudra10ClassroomScene(root, hover) {
   let radio, goggles, servoBench, servo;
   mute(true);
   try {
-    radio = buildRadio().at(-202, 0, 430).ry(2.35);
-    goggles = buildGoggles().at(430, 0, -146).ry(0.85);
+    radio = buildRadio().at(-32, 0, 480).ry(2.5);
+    goggles = buildGoggles().at(-500, 0, -10).ry(-0.85);
     ({ root: servoBench, servo } = buildServo());
   } finally {
     mute(wasMuted);
@@ -23,7 +23,17 @@ function buildRudra10ClassroomScene(root, hover) {
   const battery = buildRudra10Battery().at(0, pack.deckY + pack.height / 2, pack.z);
   const vtx = buildRudra10AirUnit().at(0, 14, 61);
   fc.visible = esc.visible = vtx.visible = false;
-  drone.add(esc, fc, vtx, battery);
+  const stack = N("rudra10StackHardware").at(0, 9, fc.pos[2]);
+  const spacer = G2.tubeCyl(2.35, 1.54, 9.65, 6);
+  const washer = G2.tubeCyl(3.15, 1.55, 0.72, 30);
+  for (const [x, z] of RUDRA10_BOARD_MOUNTS) {
+    stack.add(N("stackScrew", rudra10SocketScrew(23), MAT.screwBlack).at(x, 24.8, z),
+      N("stackSpacer", spacer, MAT.steelDark).at(x, 11.1, z),
+      N("stackWasher", washer, MAT.steel).at(x, 20.22, z),
+      N("stackLocknut", nylocM3(), MAT.steelDark).at(x, 20.62, z));
+  }
+  stack.visible = false;
+  drone.add(esc, fc, vtx, battery, stack);
 
   // Classroom cable bundles follow their components during flight and explosion.
   const harness = new Harness(drone);
@@ -97,10 +107,14 @@ function buildRudra10ClassroomScene(root, hover) {
     list.push(node);
     nodes.set(node.name, list);
   });
-  const parts = RUDRA10_COMPONENTS.map((part, index) => ({
-    ...part, pickId: index + 1, objects: part.nodes.flatMap(name => nodes.get(name) || [])
+  const parts = RUDRA10_COMPONENTS.map(part => ({
+    ...part, objects: part.nodes.flatMap(name => nodes.get(name) || [])
   }));
-  for (const part of parts) for (const node of part.objects) node.pickId = part.pickId;
+  const pickTargets = [null];
+  for (const part of parts) for (const node of part.objects) {
+    node.pickId = pickTargets.length;
+    pickTargets.push({ part, node });
+  }
 
   const offsets = new Map();
   function separate(names, delta) {
@@ -113,7 +127,8 @@ function buildRudra10ClassroomScene(root, hover) {
   separate(["strapBuckle", "strapWeave", "strapClosure", "wovenBatteryStrap"], [0, 224, 0]);
   separate(["lowerCarbonPlate", "lowerPlateFastener", "undersideCenterBlock"], [0, -77, 0]);
   separate(["carbonArm", "rudra10Motor"], node => [Math.sign(node.pos[0]) * 46, 0, Math.sign(node.pos[2]) * 42]);
-  separate(["twoBladePropeller", "propNut", "shaftTip"], [0, 47, 0]);
+  separate(["motorMountBolt"], [0, -18, 0]);
+  separate(["rudra10StackHardware"], [0, 108, 0]);
   separate(["cameraAssembly"], [0, 16, -80]);
   separate(["gpsCover"], [0, 110, -24]);
   separate(["receiverAntenna"], node => [Math.sign(node.pos[0]) * 45, 97, -29]);
@@ -126,7 +141,7 @@ function buildRudra10ClassroomScene(root, hover) {
   const motors = nodes.get("rudra10Motor").toSorted((a, b) => b.pos[0] - a.pos[0] || b.pos[2] - a.pos[2])
     .map((node, index) => ({
       node, name: motorNames[index], sign: Math.sign(node.pos[0] * node.pos[2]), output: 0,
-      spin: node.children.filter(child => ["ventedMotorCrown", "twoBladePropeller", "propNut", "shaftTip"].includes(child.name))
+      spin: [node.ud.rotor, node.ud.propHardware]
     }));
   const motorLeads = motors.map(({ node }, i) => {
     const side = Math.sign(node.pos[0]), end = Math.sign(node.pos[2]);
@@ -223,12 +238,62 @@ function buildRudra10ClassroomScene(root, hover) {
     }
   }
 
-  function updateExplosion(amount, revealBoards) {
+  const internal = [fc, esc, vtx, stack];
+  const body = nodes.get("enclosedBody")[0];
+  const upper = nodes.get("upperCarbonPlate")[0];
+  const sink = esc.find("escHeatSink");
+  function contains(node, focus) {
+    for (let current = focus; current; current = current.parent) {
+      if (current === node) return true;
+    }
+    return false;
+  }
+
+  function updateExplosion(amount, selected, xray) {
     for (const [node, delta] of offsets) node.off = v3.scale(delta, amount);
-    nodes.get("enclosedBody")[0].fade = 1 - 0.84 * Math.max(amount, revealBoards ? 0.9 : 0);
-    fc.visible = esc.visible = vtx.visible = revealBoards || amount > 0.045;
-    nodes.get("upperCarbonPlate")[0].fade = links.visible ? 0.36 + 0.64 * amount : 1;
-    for (const { node, exterior } of harness.list) node.visible = !!exterior || revealBoards || amount > 0.12;
+    const boardFocus = selected && internal.some(node => contains(node, selected));
+    const reveal = links.visible || !!boardFocus || (xray && (!selected || contains(drone, selected)));
+    body.fade = 1 - 0.84 * Math.max(amount, reveal ? 0.9 : 0);
+    upper.fade = reveal ? 0.36 + 0.64 * amount : 1;
+    for (const node of internal) node.visible = reveal || amount > 0.045;
+    for (const { node, exterior } of harness.list) node.visible = !!exterior || reveal || amount > 0.12;
+
+    const isolate = xray && selected && contains(drone, selected);
+    if (isolate) {
+      for (const node of drone.children) {
+        if (node === body || node === upper) continue;
+        if (node.ud.wire && links.visible) { node.fade = 1; continue; }
+        node.fade = contains(node, selected) ? 1 : 0.075;
+      }
+    } else {
+      for (const node of drone.children) {
+        if (node !== body && node !== upper) node.fade = 1;
+      }
+    }
+    if (isolate) {
+      upper.fade = contains(upper, selected) ? 1 : 0.08;
+      body.fade = 0.065;
+      if (boardFocus && amount < 0.95) selected.off[1] += (1 - amount) * 27;
+    }
+
+    for (const { node } of motors) {
+      const { rotor, propHardware, mountBolts } = node.ud;
+      const detail = xray && contains(node, selected) ? 1 : amount;
+      rotor.off[1] = detail * 30;
+      propHardware.off[1] = detail * 66;
+      propHardware.find("propWasher").off[1] = detail * 9;
+      propHardware.find("propNut").off[1] = detail * 17;
+      propHardware.find("propLockRing").off[1] = detail * 21;
+      for (const bolt of mountBolts) bolt.off[1] = detail * -18;
+    }
+
+    const sinkOpen = xray && contains(esc, selected);
+    sink.off = sinkOpen ? [-22, 22, 0] : [0, 6 * amount, 0];
+    const stackOpen = xray && contains(stack, selected) ? 1 : amount;
+    for (const node of stack.children) {
+      const travel = { stackScrew: 24, stackLocknut: 14, stackWasher: 9, stackSpacer: 0 }[node.name];
+      node.off[1] = travel * stackOpen;
+    }
   }
 
   const videoScene = N("rudra10VideoCourse");
@@ -244,7 +309,11 @@ function buildRudra10ClassroomScene(root, hover) {
       N("courseGate", rail, gold).at(x + 124, 150, z), N("courseGate", crossbar, gold).at(x, 310, z));
   }
 
-  const explodedCenter = node => drone.wp(v3.add(node.pos, offsets.get(node) || [0, 0, 0]));
-  return { drone, radio, goggles, servoBench, servo, motors, parts, links, servoSignals, updateExplosion, updateLinks, explodedCenter,
+  function inspectionCenter(node, y, exploded) {
+    const parent = node.parent;
+    const offset = exploded ? offsets.get(node) || [0, 0, 0] : [0, 0, 0];
+    return parent.wp(v3.add(v3.add(node.pos, offset), [0, y, 0]));
+  }
+  return { drone, radio, goggles, servoBench, servo, motors, parts, pickTargets, links, servoSignals, updateExplosion, updateLinks, inspectionCenter,
     videoScene, fpvCamera: nodes.get("camera")[0] };
 }

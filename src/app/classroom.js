@@ -107,7 +107,7 @@
   var HOME = { theta: 2.37, phi: 1.22, r: 1100, target: [-95, HOVER - 35, 115] };
   var orb = { theta: 2.6, phi: 0.95, r: 1500, target: [0, 300, 0], t: { ...HOME, target: HOME.target.slice() } };
   const rudra5Orbit = orb;
-  const rudra10Home = { theta: -2.4, phi: 1.05, r: 1610, target: [0, HOVER + 38, 110] };
+  const rudra10Home = { ...HOME, r: 1520, target: [-30, HOVER + 28, 84] };
   const rudra10Orbit = { ...rudra10Home, target: rudra10Home.target.slice(), t: { ...rudra10Home } };
   let rudra10Active = false;
   function setOrbit(o, instant = false) {
@@ -879,8 +879,8 @@
         R2.render(rudra10Scene, cam);
         R2.renderPick(0.5);
         const id = R2.pickAt(e.clientX, e.clientY);
-        const part = rudra10Rig.parts[id - 1];
-        if (part) rudra10UI.select(part);
+        const hit = rudra10Rig.pickTargets[id];
+        if (hit) rudra10UI.select(hit.part, hit.node);
       } else click(e.clientX, e.clientY);
     }
     ptr.down = false;
@@ -1497,6 +1497,7 @@
       if (inLab()) return lab.key(e);
       if (e.key === "Escape") { rudra10UI.toggleMenu(false); rudra10UI.closePanel(); }
       if (e.key.toLowerCase() === "h") rudra10UI.reset();
+      if (e.key.toLowerCase() === "x") rudra10UI.toggleXray();
       return;
     }
     if (e.key === "Escape") {

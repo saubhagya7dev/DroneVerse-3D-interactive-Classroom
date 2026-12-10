@@ -4,6 +4,7 @@ class Rudra10Classroom {
     this.view = "class";
     this.demos = new Set();
     this.focused = null;
+    this.xray = false;
     this.explosion = 0;
     this.controls = { thr: 0, yaw: 0, pitch: 0, roll: 0 };
     this.buttons = new Map();
@@ -31,12 +32,13 @@ class Rudra10Classroom {
       ["sticks", "Flight dynamics", () => this.toggleView("sticks")],
       ["rf", "Control & video link", () => this.toggleView("rf")],
       ["explode", "Exploded view", () => this.toggleView("explode")],
+      ["xray", "X-ray", () => this.toggleXray()],
       ["bom", "Parts list", () => this.partsList()],
       ["quiz", "Quiz", () => this.startPractice(true)]
     ];
     menu.append(el("div", "mhead", "MASTER LINKS · RUDRA 10"));
     for (const [key, label, action] of actions) {
-      const icon = { radio: "sticks", inspect: "hw", servoLink: "rf" }[key] || key;
+      const icon = { radio: "sticks", inspect: "hw", xray: "hw", servoLink: "rf" }[key] || key;
       const button = el("button", "mi", `${svg(icon)}<span>${label}</span>`);
       button.type = "button";
       button.dataset.k = key;
@@ -109,11 +111,12 @@ class Rudra10Classroom {
     const rf = this.demos.has("rf") && !inLab;
     const flight = this.demos.has("sticks") && !inLab;
     for (const [key, button] of this.buttons) {
-      const toggle = ["rf", "sticks", "explode", "servoLink"].includes(key);
-      const active = toggle ? this.demos.has(key) : this.view === key || this.focused?.id === key;
+      const toggle = ["rf", "sticks", "explode", "servoLink", "xray"].includes(key);
+      const active = key === "xray" ? this.xray : toggle ? this.demos.has(key) : this.view === key || this.focused?.id === key;
       button.classList.toggle("on", active);
       if (toggle) button.setAttribute("aria-pressed", String(active));
     }
+    this.xrayButton?.setAttribute("aria-pressed", String(this.xray));
     this.legend.hidden = this.video.hidden = !rf;
     this.flightHud.hidden = !flight;
     this.legend.classList.toggle("with-flight", flight);
@@ -142,12 +145,17 @@ class Rudra10Classroom {
   toggleView(view) {
     if (this.demos.delete(view)) {
       if (view === "sticks") Object.assign(this.controls, { thr: 0, yaw: 0, pitch: 0, roll: 0 });
-      if (view === "explode" && this.isBoard(this.focused?.id)) this.closePanel();
+      if (view === "explode" && this.inspectNode) this.frameInspection();
       if (!this.demos.size && !this.focused) this.setOrbit(this.home);
       this.sync();
       return;
     }
     this.demos.add(view);
+    if (view === "explode" && this.inspectNode) {
+      this.frameInspection();
+      this.sync();
+      return;
+    }
     const combined = this.demos.has("rf") && this.demos.size > 1;
     const views = {
       sticks: { ...this.home, r: 1120, target: [0, 349, 0] },
@@ -170,7 +178,9 @@ class Rudra10Classroom {
       this.setView("class");
     } else {
       this.panel.hidden = true;
+      const wasInspecting = !!this.inspectNode;
       this.clearFocus();
+      if (wasInspecting && !this.demos.size) this.setOrbit(this.home);
       this.sync();
     }
   }
@@ -178,6 +188,10 @@ class Rudra10Classroom {
   clearFocus() {
     for (const part of this.rig.parts) for (const node of part.objects) node.hl = null;
     this.focused = null;
+    this.inspectNode = null;
+    this.boardSide = "top";
+    this.xray = false;
+    this.xrayButton = null;
   }
 
   highlight(part) {
@@ -186,25 +200,59 @@ class Rudra10Classroom {
     for (const node of part.objects) node.hl = [0.13, 0.09, 0.025];
   }
 
-  select(part) {
+  select(part, node) {
     if (this.practice && this.view === "inspect") this.answer(part.id);
-    else if (this.view !== "quiz") this.focus(part.id);
+    else if (this.view !== "quiz") this.focus(part.id, node);
   }
 
-  focus(id) {
+  focus(id, pickedNode) {
     const part = this.part(id);
-    const boards = this.isBoard(id);
     this.setView("class");
-    if (boards) this.demos.add("explode");
-    this.highlight(part);
+    this.focused = part;
     const panel = this.openPanel(part.name);
     panel.append(el("p", "", part.detail));
-    const node = part.objects[0];
+    const node = pickedNode || part.objects[0];
     const equipment = part.type === "Equipment";
-    const target = id === "frame" ? this.rig.drone.wp([0, 40, 0]) :
-      boards ? this.rig.explodedCenter(node) : node.wp([0, equipment ? 35 : 10, 0]);
-    this.setOrbit({ ...this.home, target, r: equipment ? 390 : id === "frame" ? 760 : boards ? 485 : 425 });
+    this.inspectNode = node;
+    this.xray = ["motor", "prop", "fc", "esc", "vtx", "stackMounts", "fasteners"].includes(id);
+    this.frameInspection();
+    if (!equipment) {
+      this.xrayButton = el("button", "btnw r10-xray", "X-ray");
+      this.xrayButton.type = "button";
+      this.xrayButton.onclick = () => this.toggleXray();
+      panel.append(this.xrayButton);
+    }
+    if (id === "fc" || id === "esc") {
+      const sides = el("label", "r10-station", "Board face");
+      const select = document.createElement("select");
+      select.add(new Option("Top", "top"));
+      select.add(new Option("Underside", "bottom"));
+      select.onchange = () => {
+        this.boardSide = select.value;
+        this.frameInspection();
+      };
+      sides.append(select);
+      panel.append(sides);
+    }
+    if (id === "motor" || id === "prop") {
+      const label = el("label", "r10-station", "Motor station");
+      const select = document.createElement("select");
+      const stations = this.rig.motors.map(({ name, node: motor }) => [
+        name, id === "motor" ? motor : motor.find("twoBladePropeller")
+      ]);
+      for (const [index, [name, station]] of stations.entries()) {
+        const option = new Option(name, index, false, station === node);
+        select.add(option);
+      }
+      select.onchange = () => {
+        this.inspectNode = stations[Number(select.value)][1];
+        this.frameInspection();
+      };
+      label.append(select);
+      panel.append(label);
+    }
     if (equipment) {
+      const target = node.wp([0, 35, 0]);
       const alternate = el("button", "btnw", id === "radio" ? "View rear" : "View eyepieces");
       alternate.onclick = () => this.setOrbit({ theta: node.rot[1] + (id === "radio" ? 0 : Math.PI), phi: 1.18, r: 330, target });
       panel.append(alternate);
@@ -212,6 +260,41 @@ class Rudra10Classroom {
         ["Module", RUDRA_CONTROLLER.radio]] : PILOT_GOGGLES.specs;
       for (const [label, value] of specs) panel.append(el("div", "hw", `<b>${label}</b><span>${value}</span>`));
     }
+    this.sync();
+  }
+
+  frameInspection() {
+    const node = this.inspectNode;
+    const part = this.focused;
+    if (!node || !part) return;
+    const id = part.id;
+    const exploded = this.demos.has("explode");
+    const opened = this.xray || exploded;
+    const motorDetail = id === "motor" || id === "prop";
+    let target, r, phi;
+    if (motorDetail) {
+      const motor = id === "motor" ? node : node.parent.parent;
+      target = this.rig.inspectionCenter(motor, opened ? 57 : 21, exploded);
+      r = opened ? 325 : 250;
+      phi = 1.08;
+    } else if (this.isBoard(id)) {
+      const lift = this.xray && !exploded ? 27 : 0;
+      const centerHeight = id === "stackMounts" ? 24 : id === "esc" && opened ? 7 : 2;
+      target = this.rig.inspectionCenter(node, lift + centerHeight, exploded);
+      r = id === "stackMounts" ? 212 : id === "esc" ? 190 : 152;
+      phi = this.boardSide === "bottom" ? 2.43 : 0.66;
+    } else {
+      target = id === "frame" ? this.rig.drone.wp([0, 36, 0]) :
+        this.rig.inspectionCenter(node, part.type === "Equipment" ? 35 : 8, exploded);
+      r = part.type === "Equipment" ? 390 : id === "frame" ? 760 : id === "fasteners" ? 140 : 285;
+      phi = id === "fasteners" ? (node.rot[0] > 1.5 ? 2.38 : 0.7) : this.home.phi;
+    }
+    this.setOrbit({ ...this.home, target, r, phi });
+  }
+
+  toggleXray() {
+    this.xray = !this.xray;
+    this.frameInspection();
     this.sync();
   }
 
@@ -333,7 +416,7 @@ class Rudra10Classroom {
     const flying = this.demos.has("sticks");
     const { thr, roll, pitch, yaw } = this.controls;
     this.explosion = damp(this.explosion, Number(this.demos.has("explode")), 7, dt);
-    this.rig.updateExplosion(this.explosion, this.demos.has("rf") || this.isBoard(this.focused?.id));
+    this.rig.updateExplosion(this.explosion, this.inspectNode, this.xray);
     drone.pos[1] = hover + (flying ? thr * 8 : 0);
     drone.rot[0] = damp(drone.rot[0], flying ? -pitch * 0.26 : 0, 6, dt);
     drone.rot[2] = damp(drone.rot[2], flying ? -roll * 0.26 : 0, 6, dt);
@@ -383,6 +466,6 @@ class Rudra10Classroom {
   }
 
   isBoard(id) {
-    return id === "fc" || id === "esc" || id === "vtx";
+    return id === "fc" || id === "esc" || id === "vtx" || id === "stackMounts";
   }
 }

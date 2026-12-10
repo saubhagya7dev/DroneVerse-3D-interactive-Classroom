@@ -210,7 +210,9 @@ function buildShowroom(appearance, aircraft = "rudra5") {
     context.restore();
   }
 
-  function display(name, center, right, width, art, draw) {
+  const flightWall = [[-106, 353, 790], [-1, 0, 0], 1548];
+  const engineeringWall = [[-880, 353, 57], [0, 0, -1], 1500];
+  function display(name, [center, right, width], art, draw) {
     const canvas = cv(1600, 700);
     const context = canvas.getContext("2d");
     const texture = paintTexture(canvas);
@@ -228,7 +230,7 @@ function buildShowroom(appearance, aircraft = "rudra5") {
   }
 
   if (isRudra10) {
-    const redraw = display("rudra10FlightMural", [-106, 353, 790], [-1, 0, 0], 1548, "{{SHOWROOM_RUDRA10_HERO}}", (context, image) => {
+    const redraw = display("rudra10FlightMural", flightWall, "{{SHOWROOM_RUDRA10_HERO}}", (context, image) => {
       const x = 858, y = 108, width = 650, height = 485;
       context.fillStyle = light ? "#ede6d0" : "#18242e";
       context.fillRect(439, y, x - 439, height);
@@ -253,7 +255,7 @@ function buildShowroom(appearance, aircraft = "rudra5") {
     });
     if (!logo.naturalWidth) logo.addEventListener("load", redraw, { once: true });
 
-    display("rudra10EngineeringWall", [928, 353, 12], [0, 0, 1], 1500, light ? "{{SHOWROOM_TERRAIN_LIGHT}}" : "{{SHOWROOM_TERRAIN}}", (context, image) => {
+    display("rudra10EngineeringWall", engineeringWall, light ? "{{SHOWROOM_TERRAIN_LIGHT}}" : "{{SHOWROOM_TERRAIN}}", (context, image) => {
       const x = 63, y = 124, width = 1132, height = 454;
       mural(context, image, x, y, width, height);
       context.fillStyle = light ? "#e9e2cffa" : "#111e28ef";
@@ -272,7 +274,7 @@ function buildShowroom(appearance, aircraft = "rudra5") {
     return room;
   }
 
-  const redrawFlightMural = display("flightMural", [-106, 353, 790], [-1, 0, 0], 1548, light ? "{{SHOWROOM_HERO_LIGHT}}" : "{{SHOWROOM_HERO}}", (context, image) => {
+  const redrawFlightMural = display("flightMural", flightWall, light ? "{{SHOWROOM_HERO_LIGHT}}" : "{{SHOWROOM_HERO}}", (context, image) => {
     const x = 439, y = 190, width = 1097, height = 309;
     mural(context, image, x, y, width, height);
     const shade = context.createLinearGradient(x, 0, x + width, 0);
@@ -293,7 +295,7 @@ function buildShowroom(appearance, aircraft = "rudra5") {
 
   if (!logo.naturalWidth) logo.addEventListener("load", redrawFlightMural, { once: true });
 
-  display("airframeEngineeringWall", [-880, 353, 57], [0, 0, -1], 1500, light ? "{{SHOWROOM_TERRAIN_LIGHT}}" : "{{SHOWROOM_TERRAIN}}", (context, image) => {
+  display("airframeEngineeringWall", engineeringWall, light ? "{{SHOWROOM_TERRAIN_LIGHT}}" : "{{SHOWROOM_TERRAIN}}", (context, image) => {
     const x = 63, y = 186, width = 1132, height = 313;
     mural(context, image, x, y, width, height);
     context.fillStyle = light ? "#e3dcc5b0" : "#0b1520a0";

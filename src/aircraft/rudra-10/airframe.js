@@ -1,3 +1,19 @@
+function rudra10SocketScrew(length, diameter = 3) {
+  return cg("rudra10Socket" + diameter + "x" + length, () => {
+    const scale = diameter / 3, radius = diameter * 0.49;
+    const face = G2.bevelPlate(G2.shape.circle(0, 0, 2.6 * scale, 36),
+      [G2.shape.circle(0, 0, 1.13 * scale, 6)], 1.45 * scale, 0.23 * scale);
+    const shaft = G2.xf(G2.cyl(radius * 0.82, length, 22), [0, -length / 2, 0]);
+    const turns = Math.max(3, Math.round(length / (0.6 * scale)));
+    const helix = Array.from({ length: turns * 8 + 1 }, (_, i) => {
+      const a = i / 8 * Math.PI * 2;
+      return [radius * Math.cos(a), -0.18 - i / (turns * 8) * (length - 0.38), radius * Math.sin(a)];
+    });
+    return G2.merge([face.caps, face.sides, shaft, G2.tube(helix, 0.15 * scale, 5),
+      G2.xf(G2.cyl(1.11 * scale, 0.17, 18), [0, 0.26 * scale, 0])]);
+  });
+}
+
 const RUDRA10_MOTOR_X = 175;
 const RUDRA10_MOTOR_Z = Math.sqrt((465 / 2) ** 2 - RUDRA10_MOTOR_X ** 2);
 // Outline sampled from the overhead photos with the camera end toward -Z.
@@ -83,7 +99,7 @@ function buildRudra10Aircraft() {
   const rearPad = frontPad.map(([x, z]) => [x * 0.98, -49 - (z - 57) * 0.86]);
   const rearPadSlots = [-1, 1].map(side => slot(0, 0, 5.3, 10.4, 2.5).map(([x, z]) =>
     [side * (12.5 + 0.76 * x + 0.65 * z), -48 - 0.65 * x + 0.76 * z]));
-  const padBolt = screwM3(3, "button", 2.6);
+  const padBolt = rudra10SocketScrew(3, 2.6);
   const frontPadHoles = [-13, 13].map(x => G2.shape.circle(x, 57, 3.2, 24));
   panel(aircraft, "batteryPad", frontPad, 38, 3, MAT.foam, MAT.foam, frontPadHoles);
   panel(aircraft, "batteryPad", slot(0, 4, 41, 30, 0.8), 38, 3, MAT.foam);
@@ -124,7 +140,7 @@ function buildRudra10Aircraft() {
   for (const z of centerBoltPositions) {
     mesh(centerBlock, "recessedMountBolt", recessedBolt, MAT.steelDark, [0, 1.25, z]).rx(Math.PI);
   }
-  const underBolt = screwM3(4, "button");
+  const underBolt = rudra10SocketScrew(4);
   for (const [x, z] of [[16, -109], [16, 84], [62, 84]]) {
     for (const side of [-1, 1]) mesh(aircraft, "lowerPlateFastener", underBolt, MAT.screwBlack, [side * x, 5.8, z]).rx(Math.PI);
   }
@@ -150,9 +166,12 @@ function buildRudra10Aircraft() {
     const width = 5.4 - 1.7 * u - 0.65 * (2 * u - 1) ** 8;
     return [x, y + 0.1, (1 - 2 * v) * width];
   }, 16, 5);
-  const bolt = screwM3(4, "button");
-  const motorBell = G2.lathe([[16.5, 1], [17.4, 1], [18.1, 2.5], [18.1, 21],
-    [17.1, 23.5], [15.9, 23.5], [16.5, 1]], 48, { crease: 38 });
+  const bolt = rudra10SocketScrew(4);
+  const bellMetal = M({ color: hex("#353a42"), metal: 0.63, rough: 0.36, envI: 0.73 });
+  const crownMetal = M({ color: hex("#242931"), metal: 0.61, rough: 0.46 });
+  const copperGlaze = M({ ...MAT.copperEnamel, rough: 0.31 });
+  const motorBell = G2.lathe([[16.7, 4], [17.2, 4], [17.8, 4.5], [18.1, 5.4], [18.1, 20.9],
+    [17.8, 21.6], [17.3, 22.6], [16.5, 22.6], [16.7, 4]], 72, { crease: 38 });
   const motorBase = G2.lathe([[0, 0], [15.7, 0], [17.2, 1], [17.2, 3], [11, 4.5], [0, 4.5]], 40, { crease: 35 });
   const motorVents = [0, 1, 2].map(k => {
     const angle = k * Math.PI * 2 / 3;
@@ -162,7 +181,8 @@ function buildRudra10Aircraft() {
     });
     return [...arc(15.4, 0.76), ...arc(7.3, 0.62).reverse()];
   });
-  const ventedTop = G2.plate(G2.shape.circle(0, 0, 17.25, 48), motorVents, 1.85);
+  const ventedTop = G2.bevelPlate(G2.shape.circle(0, 0, 17.65, 64),
+    [...motorVents, G2.shape.circle(0, 0, 2.5, 24)], 1.85, 0.36);
   const motorCrown = G2.merge([ventedTop.caps, ventedTop.sides]);
   const motorCoils = G2.merge(Array.from({ length: 12 }, (_, k) => {
     const angle = k * Math.PI / 6;
@@ -173,6 +193,31 @@ function buildRudra10Aircraft() {
       return G2.xf(G2.tube(points, 0.3, 6, { caps: false }), [0, 0, 0], [0, angle, 0]);
     });
   }).flat());
+  const teeth = new Batch();
+  const magnets = [];
+  const tooth = G2.rbox(5.3, 11.2, 2.65, 0.23, 2);
+  for (let k = 0; k < 12; k++) {
+    const a = k * Math.PI / 6;
+    const pos = [11.75 * Math.cos(a), 12.4, -11.75 * Math.sin(a)];
+    teeth.add(MAT.statorCoat, tooth, pos, [0, a, 0]);
+    for (let i = 0; i < 12; i++) {
+      teeth.add(MAT.lamSteel, G2.box(4.8, 0.22, 2.85), [pos[0], 7.2 + i * 0.91, pos[2]], [0, a, 0]);
+    }
+  }
+  for (let k = 0; k < 14; k++) {
+    const a = k * Math.PI / 7;
+    magnets.push(G2.lathe([[15.65, 6], [16.72, 6], [16.72, 19.2], [15.65, 19.2], [15.65, 6]],
+      6, { a0: a - 0.197, a1: a + 0.197, crease: 32 }));
+  }
+  const rotorMagnets = G2.merge(magnets);
+  const bearingOuter = G2.tubeCyl(5.6, 3.9, 2.2, 40);
+  const bearingInner = G2.tubeCyl(3.35, 2.5, 2.5, 40);
+  const statorCore = G2.tubeCyl(9.1, 5.55, 12.2, 48);
+  const bearingSeal = G2.tubeCyl(3.9, 3.33, 1.95, 36);
+  const shaft = G2.cyl(2.48, 34.9, 28);
+  const shaftThread = G2.merge(Array.from({ length: 6 }, (_, i) =>
+    G2.xf(G2.torus(2.48, 0.135, 28, 5), [0, 32.9 + i * 0.61, 0])));
+  const motorMark = label(460, 90, [{ t: "880 KV", s: 62, w: 700, c: "#bcc4cb" }]);
   const propHub = G2.lathe([[0, 0], [9, 0], [9, 5.2], [7.5, 6.7], [0, 6.7]], 36, { crease: 28 });
   const propellers = [-1, 1].map(hand => {
     const blade = bladeGeo(hand);
@@ -180,8 +225,10 @@ function buildRudra10Aircraft() {
     return G2.merge([propHub, blade, G2.xf(G2.clone(blade), [0, 0, 0], [0, Math.PI, 0])]);
   });
   const darkProp = M({ color: hex("#1a1c21"), rough: 0.51, clear: 0.025, envI: 0.63 });
-  const motorCap = G2.cyl(5.2, 4, 6);
-  const shaftTip = G2.cyl(2.2, 2.2, 18);
+  const motorCap = G2.lathe([[2.5, 0], [5.15, 0], [5.45, 0.52], [5.45, 3.3], [4.8, 4.25],
+    [2.5, 4.25], [2.5, 0]], 6, { crease: 20 });
+  const propWasher = G2.tubeCyl(6.6, 2.6, 0.8, 36);
+  const propLockRing = G2.tubeCyl(3.65, 2.45, 0.7, 36);
 
   for (const side of [-1, 1]) {
     for (const end of [-1, 1]) {
@@ -197,9 +244,11 @@ function buildRudra10Aircraft() {
         [length + 16, 12], [length + 13, 15], [length + 8, 16], [length + 4, 14],
         [length - 8, 14], [length - 15, 11], [length - 25, 9], [100, 11.5], [82, 15],
         [61, 18], [24, 20], [-12, 19]];
-      panel(arm, "armLaminate", armOutline, 8, 7, carbon, MAT.carbonEdge);
-      for (const x of [length - 6, length + 9]) {
-        for (const z of [-8, 8]) mesh(arm, "motorMountBolt", underBolt, MAT.screwBlack, [x, 8, z]).rx(Math.PI);
+      const boltHoles = [-8, 8].flatMap(dx => [-8, 8].map(z => [length + dx, z]));
+      panel(arm, "armLaminate", armOutline, 8, 7, carbon, MAT.carbonEdge,
+        boltHoles.map(([x, z]) => G2.shape.circle(x, -z, 1.52, 22)));
+      for (const [x, z] of boltHoles) {
+        mesh(arm, "motorMountBolt", rudra10SocketScrew(9), MAT.screwBlack, [x, 8, z]).rx(Math.PI);
       }
       mesh(arm, "shroudBeam", G2.rbox(67, 13, 19, 3, 3), shellInset, [49, 18, 0]);
       for (const z of [-12, 8.5]) mesh(arm, "moldedShroud", coverSides[end === -1 ? 0 : 1], shell, [0, 0, z]);
@@ -217,16 +266,36 @@ function buildRudra10Aircraft() {
       mesh(arm, "armLeadDetail", G2.merge(leads), MAT.strap);
       const motor = N("rudra10Motor").at(side * motorHalfSpan, 15, end * motorHalfDepth);
       aircraft.add(motor);
-      mesh(motor, "motorBase", motorBase, MAT.motorBase);
-      mesh(motor, "motorBell", motorBell, shell);
-      mesh(motor, "copperWindings", motorCoils, MAT.copperEnamel);
-      mesh(motor, "ventedMotorCrown", motorCrown, shell, [0, 21.8, 0]);
-      mesh(motor, "propSeat", G2.cyl(8.2, 4, 32), shellInset, [0, 23.7, 0]);
+      const base = mesh(motor, "motorBase", motorBase, MAT.motorBase);
+      const stator = N("rudra10Stator");
+      const rotor = N("rudra10Rotor");
+      const propHardware = N("rudra10PropHardware");
+      motor.add(stator, rotor, propHardware);
+      stator.add(...teeth.nodes("statorLaminations"));
+      mesh(stator, "motorStatorCore", statorCore, MAT.statorCoat, [0, 12.4, 0]);
+      mesh(stator, "copperWindings", motorCoils, copperGlaze);
+      for (const y of [3.3, 20.6]) {
+        mesh(stator, "bearingOuterRace", bearingOuter, MAT.steel, [0, y, 0]);
+        mesh(stator, "bearingInnerRace", bearingInner, MAT.steel, [0, y, 0]);
+        mesh(stator, "bearingSeal", bearingSeal, MAT.steelDark, [0, y + 0.12, 0]);
+      }
+      mesh(base, "shaftRetainingRing", G2.torus(2.54, 0.27, 24, 6, Math.PI * 1.63), MAT.steelDark, [0, -0.23, 0]);
+      mesh(rotor, "motorBell", motorBell, bellMetal);
+      mesh(rotor, "rotorMagnets", rotorMagnets, MAT.magnet);
+      mesh(rotor, "ventedMotorCrown", motorCrown, crownMetal, [0, 21.35, 0]);
+      mesh(rotor, "propSeat", G2.tubeCyl(7.2, 2.5, 2.7, 40), MAT.steelDark, [0, 23.88, 0]);
+      mesh(rotor, "motorShaft", shaft, MAT.steel, [0, 18.5, 0]);
+      mesh(rotor, "shaftThread", shaftThread, MAT.steel);
+      rotor.add(bandLabel(18.13, 10.2, 15.1, -2.03, -1.15, motorMark),
+        bandLabel(18.13, 10.2, 15.1, 1.15, 2.03, motorMark));
       const index = side === end ? 0 : 1;
-      mesh(motor, "twoBladePropeller", propellers[index], darkProp, [0, 25.2, 0])
+      mesh(propHardware, "twoBladePropeller", propellers[index], darkProp, [0, 25.2, 0])
         .ry(index === 0 ? 0.28 : 1.83);
-      mesh(motor, "propNut", motorCap, MAT.propNut, [0, 33.4, 0]).ry(Math.PI / 6);
-      mesh(motor, "shaftTip", shaftTip, MAT.steel, [0, 35.6, 0]);
+      mesh(propHardware, "propWasher", propWasher, MAT.steel, [0, 32.28, 0]);
+      mesh(propHardware, "propNut", motorCap, MAT.propNut, [0, 32.7, 0]).ry(Math.PI / 6);
+      mesh(propHardware, "propLockRing", propLockRing, MAT.nylonWhite, [0, 36.65, 0]);
+      motor.ud = { base, stator, rotor, propHardware, mountBolts: arm.children.filter(node => node.name === "motorMountBolt") };
+
     }
   }
 

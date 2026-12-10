@@ -191,7 +191,7 @@
     return n;
   }
   function board(name, W, H, t, holes, topCanvasPainter, botPainter, opt = {}) {
-    const outer = shape.rrect(W / 2, -H / 2, W, H, opt.r ?? 2, 4);
+    const outer = opt.outline ?? shape.rrect(W / 2, -H / 2, W, H, opt.r ?? 2, 4);
     const hs = holes.map(([x, z, d]) => shape.circle(x, -z, d / 2, 20));
     const r = plate(outer, hs, t, { uvs: 1 });
     const top = G(), bot = G();
