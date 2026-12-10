@@ -4,8 +4,9 @@ const SHOWROOM_LIGHT_BASE = "#E3DCC5";
 function buildShowroom(appearance) {
   const light = appearance === "light";
   const gold = light ? "#946213" : SHOWROOM_GOLD;
-  const headingInk = light ? "#30281e" : "#ecf1f4";
-  const bodyInk = light ? "#524636" : "#b8c7ce";
+  const headingInk = light ? "#000" : "#ecf1f4";
+  const bodyInk = light ? "#000" : "#b8c7ce";
+  const accentInk = light ? headingInk : gold;
   const room = N(light ? "lightShowroom" : "darkShowroom");
   room.ud.always = true;
 
@@ -134,13 +135,13 @@ function buildShowroom(appearance) {
     context.save();
     context.translate(x, y);
     context.scale(0.86, 0.86);
-    const outline = light ? "#534832ee" : "#a5d3e5b3", detail = light ? "#7463459e" : "#6caab985";
-    const detailGold = light ? "#8e6417ad" : "#e8b64fbd";
+    const outline = light ? "#000" : "#a5d3e5b3", detail = light ? "#0000009e" : "#6caab985";
+    const detailGold = light ? "#000000ad" : "#e8b64fbd";
     context.setLineDash([5, 9]);
     trace(context, [[-177, 0], [177, 0]], detail);
     trace(context, [[0, -173], [0, 173]], detail);
     context.setLineDash([]);
-    for (const [radius, stroke] of [[164, light ? "#79664248" : "#80a9c331"], [145, light ? "#79664256" : "#80a9c349"]]) {
+    for (const [radius, stroke] of [[164, light ? "#00000048" : "#80a9c331"], [145, light ? "#00000056" : "#80a9c349"]]) {
       context.beginPath();
       context.arc(0, 0, radius, 0, Math.PI * 2);
       context.strokeStyle = stroke;
@@ -215,11 +216,11 @@ function buildShowroom(appearance) {
     context.fillStyle = shade;
     context.fillRect(x, y, width, height);
     registrationCorners(context, x, y, width, height);
-    micro(context, "DRONEVERSE FLIGHT SYSTEMS", 540, 275, 20, gold);
+    micro(context, "DRONEVERSE FLIGHT SYSTEMS", 540, 275, 20, accentInk);
     title(context, "RUDRA MR1- 5", 535, 350, 73);
     trace(context, [[542, 371], [698, 371], [713, 386], [839, 386]], light ? "#946213b5" : "#fdc300c0", 2);
     micro(context, "5-INCH FPV PLATFORM", 544, 411, 21);
-    micro(context, "COUNTER-UAS", 540, 545, 19, gold);
+    micro(context, "COUNTER-UAS", 540, 545, 19, accentInk);
     micro(context, "ARJUNA  /  DRISHTI  /  GANDIVA  /  TRISHUL I & II", 540, 580, 20);
   });
 
@@ -231,12 +232,12 @@ function buildShowroom(appearance) {
     for (let ix = x + 20; ix < x + width; ix += 45) trace(context, [[ix, y], [ix, y + height]], light ? "#79664228" : "#a8ceda18");
     for (let iy = y + 20; iy < y + height; iy += 45) trace(context, [[x, iy], [x + width, iy]], light ? "#79664228" : "#a8ceda18");
     registrationCorners(context, x, y, width, height);
-    micro(context, "RUDRA MR1- 5", 116, 265, 24, gold);
+    micro(context, "RUDRA MR1- 5", 116, 265, 24, accentInk);
     title(context, "AIRFRAME", 109, 337, 68);
     title(context, "STUDY", 109, 403, 68);
     micro(context, "ILLUSTRATED TOP VIEW", 116, 446, 20);
     airframeDrawing(context, 770, 342);
-    micro(context, "UAV & TRAINING", 116, 545, 19, gold);
+    micro(context, "UAV & TRAINING", 116, 545, 19, accentInk);
     micro(context, "RUDRA MR1- 5  /  RUDRA 8  /  RUDRA MR2- 10  /  VIKAS", 116, 580, 22);
   });
 

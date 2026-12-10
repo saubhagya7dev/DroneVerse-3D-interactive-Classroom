@@ -322,7 +322,7 @@ body.light{
   color-scheme:light;
   --light-base:#E3DCC5;--light-raised:#f2ecdb;--light-recess:#d6ccb0;
   background:var(--light-base);
-  --ink:#29251c;--ink2:#504638;--ink3:#645842;
+  --ink:#000;--ink2:var(--ink);--ink3:var(--ink);
   --line:#64533232;--glass:#e3dcc5f2;--glass2:var(--light-raised);
   --acc:#96620c;--acc2:#b78b2427;
   --red:#b9253c;--green:#18724a;--amber:#95610f;
@@ -338,33 +338,33 @@ body.light .appearance-options button.on:focus-visible{outline-color:#fff9e9}
 body.light .glass{background:var(--glass);color:var(--ink);border-color:#986c2736}
 body.light #title b,body.light .hw b,body.light .bom b{color:var(--ink)}
 body.light #cfgPill,body.light #masterTab b,body.light .rbtn b,body.light .mhead,body.light .mi,body.light .ri{color:var(--ink2)}
-body.light #master.open #masterTab b,body.light .rgrp.open .rbtn b,body.light .rgrp.act .rbtn b{color:var(--acc)}
+body.light #master.open #masterTab b,body.light .rgrp.open .rbtn b,body.light .rgrp.act .rbtn b{color:var(--ink)}
 body.light .msep{background:var(--line)}
 body.light .rlist,body.light #settings,body.light #co,body.light #panel,body.light #labtask,body.light #heat,body.light #svp{
   background:var(--glass2);color:var(--ink);border-color:#986c2747
 }
-body.light .sh,body.light .bomh,body.light .gt th{color:#815610}
+body.light .sh,body.light .bomh,body.light .gt th,body.light #crumb,body.light #co .s{color:var(--ink)}
 body.light .seg{background:var(--light-recess)}
 body.light .seg button,body.light .tool,body.light .fb{color:var(--ink2)}
-body.light .seg button.on{background:#f5c518;color:#292005}
+body.light .seg button.on{background:#f5c518;color:var(--ink)}
 body.light .mi:hover,body.light .ri:hover,body.light .fb:hover,body.light .tool:hover,body.light .bom:hover,body.light .qopt:hover{background:var(--light-base);color:var(--ink)}
-body.light .mi.on,body.light .ri.on,body.light .fb.on,body.light .tool.on{background:var(--acc2);color:var(--acc)}
+body.light .mi.on,body.light .ri.on,body.light .fb.on,body.light .tool.on{background:var(--acc2);color:var(--ink)}
 body.light .btnw,body.light .qopt,body.light .svb button{background:var(--light-base);color:var(--ink)}
-body.light .btnw:hover,body.light .svb button:hover{background:var(--acc2);color:var(--acc)}
+body.light .btnw:hover,body.light .svb button:hover{background:var(--acc2);color:var(--ink)}
 body.light .qopt.ok{background:#d9f2e4;color:#11633c}
 body.light .qopt.no{background:#f7dfe2;color:#982039}
 body.light .mk span,body.light .mk:hover span{background:var(--light-raised);color:var(--ink);border:1px solid #986c2750}
 body.light .mk.bad span{background:#f7dfe2;color:#982039}
 body.light #co ul,body.light #panel .body,body.light #labtask ol,body.light .hw,body.light .bom{color:var(--ink2)}
-body.light #co .acts button,body.light .acts2 button,body.light #svp .svc span{background:var(--acc2);color:#704603}
-body.light #co .hb{background:#f5c518;color:#292005}
+body.light #co .acts button,body.light .acts2 button,body.light #svp .svc span{background:var(--acc2);color:var(--ink)}
+body.light #co .hb{background:#f5c518;color:var(--ink)}
 body.light #panel header,body.light .hw,body.light .gt td,body.light .gt th,body.light #dlg header,body.light #dlgtabs{border-color:var(--line)}
 body.light #labtask select,body.light .sel{background:var(--light-raised);color:var(--ink);border-color:var(--line)}
 body.light #dlg{background:var(--light-raised)!important;color:var(--ink);border-color:#986c2747;box-shadow:var(--sh)}
 body.light #dlgbody,body.light #dlgbody .gi,body.light .gd{color:var(--ink)}
 body.light .gn,body.light #dlg .dx,body.light #dlgtabs button{color:var(--ink2)}
 body.light .gd{background:var(--light-base);border-color:var(--line)}
-body.light #dlgtabs button.on{background:var(--acc2);color:#704603}
+body.light #dlgtabs button.on{background:var(--acc2);color:var(--ink)}
 body.light #hint{background:var(--glass);color:var(--ink2);border-color:#986c2747}
 body.light #loader{background:var(--light-base);color:var(--ink)}
 body.light #loader i{background:var(--light-recess)}
@@ -6587,9 +6587,9 @@ function paintTabletopDrawings(floor, light, refresh) {
 
   tabletopArtwork.then(image => {
     const ink = floor.getContext("2d");
-    const color = light ? "#4a3c2a" : "#c1d9e3";
-    const title = light ? "#53442f" : "#9fafb8";
-    const accent = light ? "#6e6654" : "#a59a7d";
+    const color = light ? "#000" : "#c1d9e3";
+    const title = light ? "#000" : "#9fafb8";
+    const accent = light ? "#000" : "#a59a7d";
     const border = light ? "#78664544" : "#a3c5d632";
     const wash = light ? "#fff7df30" : "#070e1538";
     const atlas = cv(image.width, image.height);
@@ -6684,8 +6684,9 @@ const SHOWROOM_LIGHT_BASE = "#E3DCC5";
 function buildShowroom(appearance) {
   const light = appearance === "light";
   const gold = light ? "#946213" : SHOWROOM_GOLD;
-  const headingInk = light ? "#30281e" : "#ecf1f4";
-  const bodyInk = light ? "#524636" : "#b8c7ce";
+  const headingInk = light ? "#000" : "#ecf1f4";
+  const bodyInk = light ? "#000" : "#b8c7ce";
+  const accentInk = light ? headingInk : gold;
   const room = N(light ? "lightShowroom" : "darkShowroom");
   room.ud.always = true;
 
@@ -6814,13 +6815,13 @@ function buildShowroom(appearance) {
     context.save();
     context.translate(x, y);
     context.scale(0.86, 0.86);
-    const outline = light ? "#534832ee" : "#a5d3e5b3", detail = light ? "#7463459e" : "#6caab985";
-    const detailGold = light ? "#8e6417ad" : "#e8b64fbd";
+    const outline = light ? "#000" : "#a5d3e5b3", detail = light ? "#0000009e" : "#6caab985";
+    const detailGold = light ? "#000000ad" : "#e8b64fbd";
     context.setLineDash([5, 9]);
     trace(context, [[-177, 0], [177, 0]], detail);
     trace(context, [[0, -173], [0, 173]], detail);
     context.setLineDash([]);
-    for (const [radius, stroke] of [[164, light ? "#79664248" : "#80a9c331"], [145, light ? "#79664256" : "#80a9c349"]]) {
+    for (const [radius, stroke] of [[164, light ? "#00000048" : "#80a9c331"], [145, light ? "#00000056" : "#80a9c349"]]) {
       context.beginPath();
       context.arc(0, 0, radius, 0, Math.PI * 2);
       context.strokeStyle = stroke;
@@ -6895,11 +6896,11 @@ function buildShowroom(appearance) {
     context.fillStyle = shade;
     context.fillRect(x, y, width, height);
     registrationCorners(context, x, y, width, height);
-    micro(context, "DRONEVERSE FLIGHT SYSTEMS", 540, 275, 20, gold);
+    micro(context, "DRONEVERSE FLIGHT SYSTEMS", 540, 275, 20, accentInk);
     title(context, "RUDRA MR1- 5", 535, 350, 73);
     trace(context, [[542, 371], [698, 371], [713, 386], [839, 386]], light ? "#946213b5" : "#fdc300c0", 2);
     micro(context, "5-INCH FPV PLATFORM", 544, 411, 21);
-    micro(context, "COUNTER-UAS", 540, 545, 19, gold);
+    micro(context, "COUNTER-UAS", 540, 545, 19, accentInk);
     micro(context, "ARJUNA  /  DRISHTI  /  GANDIVA  /  TRISHUL I & II", 540, 580, 20);
   });
 
@@ -6911,12 +6912,12 @@ function buildShowroom(appearance) {
     for (let ix = x + 20; ix < x + width; ix += 45) trace(context, [[ix, y], [ix, y + height]], light ? "#79664228" : "#a8ceda18");
     for (let iy = y + 20; iy < y + height; iy += 45) trace(context, [[x, iy], [x + width, iy]], light ? "#79664228" : "#a8ceda18");
     registrationCorners(context, x, y, width, height);
-    micro(context, "RUDRA MR1- 5", 116, 265, 24, gold);
+    micro(context, "RUDRA MR1- 5", 116, 265, 24, accentInk);
     title(context, "AIRFRAME", 109, 337, 68);
     title(context, "STUDY", 109, 403, 68);
     micro(context, "ILLUSTRATED TOP VIEW", 116, 446, 20);
     airframeDrawing(context, 770, 342);
-    micro(context, "UAV & TRAINING", 116, 545, 19, gold);
+    micro(context, "UAV & TRAINING", 116, 545, 19, accentInk);
     micro(context, "RUDRA MR1- 5  /  RUDRA 8  /  RUDRA MR2- 10  /  VIKAS", 116, 580, 22);
   });
 

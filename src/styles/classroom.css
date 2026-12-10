@@ -315,7 +315,7 @@ body.light{
   color-scheme:light;
   --light-base:#E3DCC5;--light-raised:#f2ecdb;--light-recess:#d6ccb0;
   background:var(--light-base);
-  --ink:#29251c;--ink2:#504638;--ink3:#645842;
+  --ink:#000;--ink2:var(--ink);--ink3:var(--ink);
   --line:#64533232;--glass:#e3dcc5f2;--glass2:var(--light-raised);
   --acc:#96620c;--acc2:#b78b2427;
   --red:#b9253c;--green:#18724a;--amber:#95610f;
@@ -331,33 +331,33 @@ body.light .appearance-options button.on:focus-visible{outline-color:#fff9e9}
 body.light .glass{background:var(--glass);color:var(--ink);border-color:#986c2736}
 body.light #title b,body.light .hw b,body.light .bom b{color:var(--ink)}
 body.light #cfgPill,body.light #masterTab b,body.light .rbtn b,body.light .mhead,body.light .mi,body.light .ri{color:var(--ink2)}
-body.light #master.open #masterTab b,body.light .rgrp.open .rbtn b,body.light .rgrp.act .rbtn b{color:var(--acc)}
+body.light #master.open #masterTab b,body.light .rgrp.open .rbtn b,body.light .rgrp.act .rbtn b{color:var(--ink)}
 body.light .msep{background:var(--line)}
 body.light .rlist,body.light #settings,body.light #co,body.light #panel,body.light #labtask,body.light #heat,body.light #svp{
   background:var(--glass2);color:var(--ink);border-color:#986c2747
 }
-body.light .sh,body.light .bomh,body.light .gt th{color:#815610}
+body.light .sh,body.light .bomh,body.light .gt th,body.light #crumb,body.light #co .s{color:var(--ink)}
 body.light .seg{background:var(--light-recess)}
 body.light .seg button,body.light .tool,body.light .fb{color:var(--ink2)}
-body.light .seg button.on{background:#f5c518;color:#292005}
+body.light .seg button.on{background:#f5c518;color:var(--ink)}
 body.light .mi:hover,body.light .ri:hover,body.light .fb:hover,body.light .tool:hover,body.light .bom:hover,body.light .qopt:hover{background:var(--light-base);color:var(--ink)}
-body.light .mi.on,body.light .ri.on,body.light .fb.on,body.light .tool.on{background:var(--acc2);color:var(--acc)}
+body.light .mi.on,body.light .ri.on,body.light .fb.on,body.light .tool.on{background:var(--acc2);color:var(--ink)}
 body.light .btnw,body.light .qopt,body.light .svb button{background:var(--light-base);color:var(--ink)}
-body.light .btnw:hover,body.light .svb button:hover{background:var(--acc2);color:var(--acc)}
+body.light .btnw:hover,body.light .svb button:hover{background:var(--acc2);color:var(--ink)}
 body.light .qopt.ok{background:#d9f2e4;color:#11633c}
 body.light .qopt.no{background:#f7dfe2;color:#982039}
 body.light .mk span,body.light .mk:hover span{background:var(--light-raised);color:var(--ink);border:1px solid #986c2750}
 body.light .mk.bad span{background:#f7dfe2;color:#982039}
 body.light #co ul,body.light #panel .body,body.light #labtask ol,body.light .hw,body.light .bom{color:var(--ink2)}
-body.light #co .acts button,body.light .acts2 button,body.light #svp .svc span{background:var(--acc2);color:#704603}
-body.light #co .hb{background:#f5c518;color:#292005}
+body.light #co .acts button,body.light .acts2 button,body.light #svp .svc span{background:var(--acc2);color:var(--ink)}
+body.light #co .hb{background:#f5c518;color:var(--ink)}
 body.light #panel header,body.light .hw,body.light .gt td,body.light .gt th,body.light #dlg header,body.light #dlgtabs{border-color:var(--line)}
 body.light #labtask select,body.light .sel{background:var(--light-raised);color:var(--ink);border-color:var(--line)}
 body.light #dlg{background:var(--light-raised)!important;color:var(--ink);border-color:#986c2747;box-shadow:var(--sh)}
 body.light #dlgbody,body.light #dlgbody .gi,body.light .gd{color:var(--ink)}
 body.light .gn,body.light #dlg .dx,body.light #dlgtabs button{color:var(--ink2)}
 body.light .gd{background:var(--light-base);border-color:var(--line)}
-body.light #dlgtabs button.on{background:var(--acc2);color:#704603}
+body.light #dlgtabs button.on{background:var(--acc2);color:var(--ink)}
 body.light #hint{background:var(--glass);color:var(--ink2);border-color:#986c2747}
 body.light #loader{background:var(--light-base);color:var(--ink)}
 body.light #loader i{background:var(--light-recess)}
