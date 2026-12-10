@@ -191,6 +191,7 @@
       setOff(drone.find("standoffs"), [0, 26 * E, 0]);
       drone.traverse((n) => {
         if (n.name === "sidePlate") setOff(n, [Math.sign(n.pos[0]) * 26 * E, 30 * E, 0]);
+        if (n.name === "bodySideShroud") setOff(n, [Math.sign(n.pos[0]) * 53 * E, 20 * E, 0]);
         if (n.name === "bscrews") setOff(n, [0, -70 * E, 0]);
       });
       setOff(ctx.cover, [0, 150 * E, 0]);
@@ -473,7 +474,7 @@
     return false;
   }
   var cfgOn = (tags) => !tags || tags.every((t) => t === settings.ctrl || t === settings.video);
-  var camNode = () => settings.video === "digital" ? settings.ctrl === "rf" ? ctx.cam : V.hd : V.r2;
+  var camNode = () => settings.ctrl === "rf" ? ctx.cam : settings.video === "digital" ? V.hd : V.r2;
   var payoutKm = 0;
   var balloonA = 0;
   function applyConfig(prev, quiet = false) {
@@ -972,7 +973,7 @@
       }
       paths.push({ pts: wPts(wp("vtx_3")), mat: rfMat.sig, n: 8, speed: 0.6, size: 1.1 });
       if (ana) {
-        const a = ctx.antV.wp([0, 39, 0]), g = goggles2.ud.receiver.wp([-14, 7.5, -2.85]);
+        const a = ctx.antV.ud.cap.wp([0, 6, 0]), g = goggles2.ud.receiver.wp([-14, 7.5, -2.85]);
         paths.push({ pts: up(a, g, 70), mat: rfMat.vid, n: 14, speed: 0.45, size: 2.6 }, { pts: wPts(wp("vtx_1")).reverse(), mat: rfMat.vid, n: 6, speed: 0.5, size: 1 }, { pts: wPts(wp("cam_2")), mat: rfMat.vid, n: 6, speed: 0.5, size: 1 });
       } else {
         const gg = goggles2.ud.receiver.wp([0, 3, -2.7]);
@@ -1372,6 +1373,7 @@
     const ch = canvas.height;
     const vp = [Math.round(r.left * pr), Math.round(ch - r.bottom * pr), Math.round(r.width * pr), Math.round(r.height * pr)];
     const cn = camNode();
+    const cameraVisible = cn.visible;
     const cw = cn.world;
     const eye = m4.point(cw, [0, 0, -16]);
     const fwd = v3.norm(m4.dir(cw, [0, 0, -1]));
@@ -1383,7 +1385,7 @@
     R2.render(scene, fcam, { noUpdate: false, noShadow: true, viewport: vp, clear: [0.86, 0.88, 0.9, 1] });
     pipEnv.visible = false;
     showroom.visible = true;
-    cn.visible = true;
+    cn.visible = cameraVisible;
   }
   setAppearance(settings.appearance);
   quality(settings.quality);

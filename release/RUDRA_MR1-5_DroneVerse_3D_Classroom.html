@@ -3434,6 +3434,27 @@ layout(location=0) in vec3 aP; uniform mat4 uM, uVP; out vec3 vW; void main(){ v
     for (let k = top.length - 2; k >= 1; k--) out.push([top[k][0], -top[k][1]]);
     return out.filter((p, i) => i === 0 || Math.hypot(p[0] - out[i - 1][0], p[1] - out[i - 1][1]) > 1e-3);
   }
+  function spineOutline(sections) {
+    const edge = sections.map(([z, halfWidth]) => [halfWidth, -z]);
+    return [...edge, ...edge.slice().reverse().map(([x, y]) => [-x, y])];
+  }
+  function gripMaterial() {
+    const canvas = cv(128, 128);
+    const ink = canvas.getContext("2d");
+    ink.fillStyle = "#282b2c";
+    ink.fillRect(0, 0, 128, 128);
+    for (let x = -128; x <= 256; x += 16) {
+      for (const slope of [-1, 1]) {
+        ink.beginPath();
+        ink.moveTo(x, 0);
+        ink.lineTo(x + slope * 128, 128);
+        ink.strokeStyle = "#161818";
+        ink.lineWidth = 3;
+        ink.stroke();
+      }
+    }
+    return M({ color: [1, 1, 1], map: R.tex(canvas), rough: 0.94 });
+  }
   function buildFrame(ctx2) {
     const frame = N("frame");
     const standoffXZ = [];
@@ -3454,11 +3475,21 @@ layout(location=0) in vec3 aP; uniform mat4 uM, uVP; out vec3 vW; void main(){ v
     const sideXZ = [[10.75, -74], [10.75, -50], [-10.75, -74], [-10.75, -50]];
     const sideH = sideXZ.map(([x, z]) => holeAt(x, z));
     const vtxH = [[10, 29], [-10, 29], [10, 49], [-10, 49], [15.25, 23.75], [-15.25, 23.75], [15.25, 54.25], [-15.25, 54.25]].map(([x, z], i) => holeAt(x, z, i < 4 ? 2.2 : 3.2, 14));
-    const lobes = [];
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) lobes.push(...S.circle(sx * 30.5, -sz * 54.5, 11.5, 24));
-    const bodyOuter = S.hull([...S.rrect(0, 2, 52, 156, 8, 8), ...lobes]);
+    const bodyOuter = spineOutline([
+      [-157, 17], [-151, 24], [-105, 24], [-86, 31], [-67, 39], [-44, 39],
+      [-25, 30], [23, 30], [44, 39], [67, 39], [88, 27], [147, 26], [159, 17]
+    ]);
     const light = [S.slot(17.5, 6, 17.5, -10, 2.6), S.slot(-17.5, 6, -17.5, -10, 2.6), S.slot(0, -62, 0, -68, 3), S.slot(6.5, 62, 6.5, 72, 2), S.slot(-6.5, 62, -6.5, 72, 2)];
     const bottom = carbonPlate("bottomPlate", bodyOuter, [...armHoles, ...stackH, ...sideH, ...vtxH, ...light, S.slot(0, -32, 0, -46, 3.5)], 3);
+    const grip = gripMaterial();
+    ctx2.frameGrip = grip;
+    const skid = G2.bevelPlate(spineOutline([
+      [-145, 14], [-139, 18], [-85, 18], [-70, 21], [-51, 22], [-39, 17],
+      [30, 17], [49, 22], [65, 22], [78, 17], [139, 16], [147, 12]
+    ]), [holeAt(0, -102, 3.7), S.slot(0, -54, 0, -46, 3.4), holeAt(0, 109, 3.7)], 2.1, 0.65, { uvs: 1 / 14 });
+    const bottomGrip = N("undersideGrip", G2.merge([skid.caps, skid.sides]), grip);
+    bottomGrip.pos[1] = -2.05;
+    bottom.add(bottomGrip);
     frame.add(bottom);
     part(bottom, {
       key: "bottomPlate",
@@ -3485,16 +3516,17 @@ layout(location=0) in vec3 aP; uniform mat4 uM, uVP; out vec3 vW; void main(){ v
     });
     // Model units are twice the displayed size. The guards define the square footprint.
     const perimeter = N("perimeterSideRails");
-    const railY = D.yArm + 2;
+    const railY = D.yArm;
     for (const side of [-1, 1]) {
       const longEdge = carbonPlate("sideRail", [
-        [173, -176], [188, -176], [188, 176], [173, 176], [175, 147], [175, -147]
+        [173, -174], [188, -174], [184, -146], [184, 146], [188, 174], [173, 174], [171, 145], [171, -145]
       ].map(([x, z]) => [side * x, -z]), [], 8);
-      const crossEdge = carbonPlate("crossRail", [
-        [-178, 175], [-126, 175], [-112, 169], [-98, 167], [98, 167],
-        [112, 169], [126, 175], [178, 175], [178, 163], [128, 163],
-        [115, 157], [99, 154], [-99, 154], [-115, 157], [-128, 163], [-178, 163]
-      ].map(([x, z]) => [x, -side * z]), [], 8);
+      const frontRail = [
+        [-178, 176], [-132, 176], [-120, 173], [-111, 165], [-102, 162], [102, 162],
+        [111, 165], [120, 173], [132, 176], [178, 176], [178, 162], [132, 162],
+        [124, 160], [115, 153], [104, 148], [-104, 148], [-115, 153], [-124, 160], [-132, 162], [-178, 162]
+      ];
+      const crossEdge = carbonPlate("crossRail", side < 0 ? frontRail : S.rrect(0, -169, 356, 14, 4, 5), [], 8);
       longEdge.pos[1] = crossEdge.pos[1] = railY;
       perimeter.add(longEdge, crossEdge);
     }
@@ -3537,9 +3569,9 @@ layout(location=0) in vec3 aP; uniform mat4 uM, uVP; out vec3 vW; void main(){ v
       frame.add(arm);
       ctx2.arms[m.k] = arm;
       const fairing = G2.bevelPlate([
-        [3, -13], [19, -17], [39, -16], [77, -10], [103, -7],
-        [101, 6], [75, 9], [31, 14], [10, 13], [2, 7]
-      ], [], 7, 2.5, {});
+        [-8, -13], [9, -23], [29, -22], [54, -17], [90, -13], [133, -9],
+        [137, -5], [136, 8], [121, 11], [76, 13], [42, 17], [12, 19], [-7, 10]
+      ], [], 13, 3.5, {});
       const shell = N("armFairing", G2.merge([fairing.caps, fairing.sides]), MAT.tpu);
       shell.pos[1] = 7.3;
       arm.add(shell);
@@ -3552,8 +3584,13 @@ layout(location=0) in vec3 aP; uniform mat4 uM, uVP; out vec3 vW; void main(){ v
         [-13, 25], [-26, 19]
       ].map(([x, z]) => [sx * x, -sz * z]), [], 34, 6, {});
       const corner = N("motorCornerGuard", G2.merge([bumper.caps, bumper.sides]), MAT.tpu);
-      corner.pos = [m.x, -10, m.z];
-      frame.add(corner);
+      corner.pos = [L, -10 - D.yArm, 0];
+      corner.rot[1] = -arm.rot[1];
+      arm.add(corner);
+      const guardScrew = N("guardScrew", screwM3(10), MAT.screwBlack);
+      guardScrew.pos = [Math.sign(m.x) * 23, 1, Math.sign(m.z) * 22];
+      guardScrew.rot[0] = Math.PI;
+      corner.add(guardScrew);
       part(arm, {
         key: "arm" + m.k,
         name: "Arm (" + m.k + ")",
@@ -3575,6 +3612,17 @@ layout(location=0) in vec3 aP; uniform mat4 uM, uVP; out vec3 vW; void main(){ v
         nd.ud.sys = ["fasteners", "motors", "propulsion"];
         arm.add(nd);
       }
+    }
+    for (const side of [-1, 1]) {
+      const outline = [[2, 146], [30, 148], [38, 135], [37, 75], [30, 48], [31, 0],
+        [32, -51], [39, -89], [36, -140], [28, -147], [5, -141], [3, -84],
+        [9, -58], [7, 52], [1, 78]];
+      const port = S.rrect(19, 1, 8, 22, 3, 6);
+      const profile = G2.bevelPlate(outline, side === 1 ? [port] : [], 5, 1.2, {});
+      const shell = N("bodySideShroud", G2.merge([profile.caps, profile.sides]), MAT.tpu);
+      shell.rot[2] = Math.PI / 2;
+      shell.pos = [side * 28 + 2.5, 9, 0];
+      frame.add(shell);
     }
     const so = new Batch();
     for (const [x, z] of standoffXZ) so.add(MAT.standoff, cg("standoff", () => G2.merge([G2.lathe([[1.6, -17.5], [2.3, -17.5], [2.5, -17.2], [2.5, 17.2], [2.3, 17.5], [1.6, 17.5]], 20, { crease: 40 })])), [x, D.yMidTop + 17.5, z]);
@@ -3707,9 +3755,21 @@ layout(location=0) in vec3 aP; uniform mat4 uM, uVP; out vec3 vW; void main(){ v
         S.slot(sx * 10.5, sz * 21 - 10, sx * 10.5, sz * 21 + 10, 3.8, 8)
       ))
     ];
-    const tl = [];
-    for (const [x, z] of standoffXZ) tl.push(...S.circle(x, -z, 5.5, 14));
-    const top = carbonPlate("topPlate", S.hull([...S.rrect(0, 1, 44, 160, 6, 6), ...tl]), holes, 3);
+    const top = carbonPlate("topPlate", spineOutline([
+      [-151, 15], [-146, 25], [-121, 25], [-100, 23], [-74, 32], [-62, 38],
+      [-52, 34], [-37, 28], [36, 28], [55, 36], [67, 39], [83, 30],
+      [111, 23], [125, 27], [147, 27], [154, 19]
+    ]), [...holes, S.rrect(0, -132, 18, 9, 2.5, 5)], 3);
+    const gripHoles = [-1, 1].flatMap(sx => [-1, 1].map(sz =>
+      S.slot(sx * 10.5, sz * 21 - 11, sx * 10.5, sz * 21 + 11, 4.5, 10)
+    ));
+    const grip = G2.bevelPlate(spineOutline([
+      [-109, 18], [-100, 24], [-78, 25], [-64, 23], [-48, 23], [-34, 21],
+      [37, 21], [52, 23], [66, 22], [79, 19], [101, 19], [113, 10]
+    ]), gripHoles, 2.0, 0.6, { uvs: 1 / 14 });
+    const topGrip = N("batteryGrip", G2.merge([grip.caps, grip.sides]), ctx2.frameGrip);
+    topGrip.pos[1] = 3;
+    top.add(topGrip);
     cover.add(top);
     part(top, {
       key: "topPlate",
@@ -3726,7 +3786,7 @@ layout(location=0) in vec3 aP; uniform mat4 uM, uVP; out vec3 vW; void main(){ v
     for (const [x, z] of sideXZ) b.add(MAT.screwBlack, screwM3(12), [x, 2, z]);
     for (const nd of b.nodes("topscrews")) cover.add(nd);
     const gpsMount = N("gpsMount");
-    gpsMount.pos = [0, 0, -57];
+    gpsMount.pos = [0, 1, -125];
     const base = N("gpsMountBase", G2.rbox(30, 3, 29, 2, 4), MAT.tpu);
     base.pos[1] = 1.5;
     gpsMount.add(base);
@@ -3742,7 +3802,7 @@ layout(location=0) in vec3 aP; uniform mat4 uM, uVP; out vec3 vW; void main(){ v
     ctx2.gps = gps;
     const am = N("antMount");
     const amb = N("amb", G2.rbox(30, 8, 9, 2, 3), MAT.tpu);
-    amb.pos = [0, 6, 74.5];
+    amb.pos = [0, 2, 154];
     am.add(amb);
     cover.add(am);
     ctx2.antMount = am;
@@ -3810,15 +3870,15 @@ layout(location=0) in vec3 aP; uniform mat4 uM, uVP; out vec3 vW; void main(){ v
     const bellGeo = cg("bellGeo", () => {
       const can = G2.lathe([[17.4, 5.8], [18.75, 5.8], [18.75, 31.2], [17.6, 33], [17.4, 33], [17.4, 5.8]], 64, { crease: 35 });
       const ventShape = [];
-      for (let k = 0; k < 6; k++) {
-        const a0 = k * Math.PI / 3 + 0.12, a1 = (k + 1) * Math.PI / 3 - 0.12;
+      for (let k = 0; k < 12; k++) {
+        const a0 = k * Math.PI / 6 + 0.055, a1 = (k + 1) * Math.PI / 6 - 0.055;
         const p = [];
         for (let s = 0; s <= 8; s++) {
           const a = a0 + (a1 - a0) * s / 8;
           p.push([Math.cos(a) * 15.5, Math.sin(a) * 15.5]);
         }
         for (let s = 8; s >= 0; s--) {
-          const a = a0 + 0.08 + (a1 - a0 - 0.16) * s / 8;
+          const a = a0 + 0.045 + (a1 - a0 - 0.09) * s / 8;
           p.push([Math.cos(a) * 7.2, Math.sin(a) * 7.2]);
         }
         ventShape.push(p);
@@ -4098,11 +4158,12 @@ layout(location=0) in vec3 aP; uniform mat4 uM, uVP; out vec3 vW; void main(){ v
   }
   function buildVideoAntenna() {
     const antenna = N("videoAntenna");
-    const stem = N("stem", G2.cyl(2.3, 29, 20), MAT.plasticBlack);
-    stem.pos[1] = 14.5;
+    const stem = N("stem", G2.cyl(2.3, 50, 20), MAT.plasticBlack);
+    stem.pos[1] = 25;
     const head = N("antennaCap", G2.lathe([[0, 0], [8, 0], [9, 2], [9, 11], [8, 13], [0, 13]], 32, { crease: 40 }), MAT.plasticDark);
-    head.pos[1] = 27;
+    head.pos[1] = 48;
     antenna.add(stem, head);
+    antenna.ud.cap = head;
     return antenna;
   }
   function buildControlAntenna(span) {
@@ -4390,23 +4451,23 @@ layout(location=0) in vec3 aP; uniform mat4 uM, uVP; out vec3 vW; void main(){ v
       }
     }
     const cam2 = buildCamera();
-    cam2.pos = [0, 31, -67];
+    cam2.pos = [0, 31, -126];
     cam2.rot = [0.42, 0, 0];
     drone2.add(cam2);
     ctx2.cam = cam2;
     const noseHardware = new Batch();
     for (const side of [-1, 1]) {
       const x = side * 23;
-      noseHardware.add(MAT.standoff, G2.cyl(3.2, 31, 20), [x, 25, -85]);
-      for (const y of [9, 41]) noseHardware.add(MAT.tpu, G2.cyl(5.6, 8, 20), [x, y, -85]);
-      noseHardware.add(MAT.screwBlack, screwM3(6), [x, 45, -85]);
+      noseHardware.add(MAT.standoff, G2.cyl(3.2, 31, 20), [x, 25, -145]);
+      for (const y of [9, 41]) noseHardware.add(MAT.tpu, G2.cyl(5.6, 8, 20), [x, y, -145]);
+      noseHardware.add(MAT.screwBlack, screwM3(6), [x, 48, -145]);
     }
     for (const node of noseHardware.nodes("cameraGuardPosts")) frame.add(node);
     {
       const cb = new Batch();
       for (const sx of [-1, 1]) for (const [dy, dz] of [[0, 0], [-6.5, 5.5]]) {
         const c = Math.cos(0.42), s = Math.sin(0.42);
-        cb.add(MAT.screwBlack, screwM3(4, "button", 2), [sx * 12, 31 + dy * c - dz * s, -67 + dy * s + dz * c], [0, 0, -sx * Math.PI / 2]);
+        cb.add(MAT.screwBlack, screwM3(4, "button", 2), [sx * 12, 31 + dy * c - dz * s, cam2.pos[2] + dy * s + dz * c], [0, 0, -sx * Math.PI / 2]);
       }
       for (const nd of cb.nodes("camHW")) {
         nd.ud.sys = ["fasteners", "video", "mounts"];
@@ -4418,8 +4479,8 @@ layout(location=0) in vec3 aP; uniform mat4 uM, uVP; out vec3 vW; void main(){ v
     const antV = buildVideoAntenna();
     antL.pos = [0, 4, -173];
     antR.pos = [0, 4, 173];
-    antV.pos = [0, 5, 81];
-    antV.rot = [0.23, 0, 0];
+    antV.pos = [0, 4, 155];
+    antV.rot = [0.42, 0, 0];
     for (const antenna of [antL, antR]) {
       const clamp = N("antennaBracket", G2.rbox(23, 9, 26, 2, 4), MAT.tpu);
       antenna.add(clamp);
@@ -4433,7 +4494,7 @@ layout(location=0) in vec3 aP; uniform mat4 uM, uVP; out vec3 vW; void main(){ v
     drone2.add(cap);
     ctx2.cap = cap;
     const xt = buildXT60Pair();
-    xt.pos = [0, D.yTop - 11, 98];
+    xt.pos = [0, D.yTop - 11, 132];
     xt.rot[0] = -Math.PI / 2;
     drone2.add(xt);
     ctx2.xt = xt;
@@ -4477,7 +4538,7 @@ layout(location=0) in vec3 aP; uniform mat4 uM, uVP; out vec3 vW; void main(){ v
     });
     part(antL, { key: "antL", name: "IRONghost control antenna · primary path", cat: "el", sys: ["rc"], level: 1, anchor: [54, 0, 0], short: "Sub-GHz · MMCX", lines: ["Primary sub-GHz control-radio antenna path.", "The aircraft overview labels a 915MHz antenna for the EW variant.", "Keep the antenna clear of carbon, power wiring and propellers."] });
     part(antR, { key: "antR", name: "IRONghost control antenna · secondary path", cat: "el", sys: ["rc"], level: 1, anchor: [201, 0, 0], short: "Sub-GHz · MMCX", lines: ["Secondary / shadow sub-GHz control-radio antenna path.", "The aircraft overview labels a 433MHz antenna for the EW variant.", "Keep the antenna clear of carbon, power wiring and propellers."] });
-    part(ctx2.antV, { key: "antV", name: "IRONghost video antenna · 5.8GHz", cat: "el", sys: ["video"], level: 1, anchor: [0, 44, 0], short: "5.8GHz · MMCX", lines: ["Dedicated antenna path for the integrated 5.8GHz analog VTX.", "Always connect a suitable 5.8GHz antenna before powering the Air Unit."] });
+    part(ctx2.antV, { key: "antV", name: "IRONghost video antenna · 5.8GHz", cat: "el", sys: ["video"], level: 1, anchor: [0, 59, 0], short: "5.8GHz · MMCX", lines: ["Dedicated antenna path for the integrated 5.8GHz analog VTX.", "Always connect a suitable 5.8GHz antenna before powering the Air Unit."] });
     part(cap, {
       key: "cap",
       name: "Optional input capacitor · illustrative, not confirmed fitted",
@@ -5704,12 +5765,12 @@ layout(location=0) in vec3 aP; uniform mat4 uM, uVP; out vec3 vW; void main(){ v
       if (/^vtx_/.test(w.key) || w.key === "mipi" || /^antc/.test(w.key)) w.cfg = ["rf", "analog"];
     }
     const r2 = buildRatel2();
-    r2.pos = [0, 31, -67];
+    r2.pos = ctx2.cam.pos.slice();
     r2.rot = [0.42, 0, 0];
     drone2.add(r2);
     tag2(r2, ["of"]);
     const hd = buildHDCam();
-    hd.pos = [0, 31, -67];
+    hd.pos = ctx2.cam.pos.slice();
     hd.rot = [0.42, 0, 0];
     drone2.add(hd);
     tag2(hd, ["of", "digital"]);
@@ -9691,6 +9752,7 @@ function buildShowroom(appearance) {
       setOff(drone.find("standoffs"), [0, 26 * E, 0]);
       drone.traverse((n) => {
         if (n.name === "sidePlate") setOff(n, [Math.sign(n.pos[0]) * 26 * E, 30 * E, 0]);
+        if (n.name === "bodySideShroud") setOff(n, [Math.sign(n.pos[0]) * 53 * E, 20 * E, 0]);
         if (n.name === "bscrews") setOff(n, [0, -70 * E, 0]);
       });
       setOff(ctx.cover, [0, 150 * E, 0]);
@@ -9973,7 +10035,7 @@ function buildShowroom(appearance) {
     return false;
   }
   var cfgOn = (tags) => !tags || tags.every((t) => t === settings.ctrl || t === settings.video);
-  var camNode = () => settings.video === "digital" ? settings.ctrl === "rf" ? ctx.cam : V.hd : V.r2;
+  var camNode = () => settings.ctrl === "rf" ? ctx.cam : settings.video === "digital" ? V.hd : V.r2;
   var payoutKm = 0;
   var balloonA = 0;
   function applyConfig(prev, quiet = false) {
@@ -10472,7 +10534,7 @@ function buildShowroom(appearance) {
       }
       paths.push({ pts: wPts(wp("vtx_3")), mat: rfMat.sig, n: 8, speed: 0.6, size: 1.1 });
       if (ana) {
-        const a = ctx.antV.wp([0, 39, 0]), g = goggles2.ud.receiver.wp([-14, 7.5, -2.85]);
+        const a = ctx.antV.ud.cap.wp([0, 6, 0]), g = goggles2.ud.receiver.wp([-14, 7.5, -2.85]);
         paths.push({ pts: up(a, g, 70), mat: rfMat.vid, n: 14, speed: 0.45, size: 2.6 }, { pts: wPts(wp("vtx_1")).reverse(), mat: rfMat.vid, n: 6, speed: 0.5, size: 1 }, { pts: wPts(wp("cam_2")), mat: rfMat.vid, n: 6, speed: 0.5, size: 1 });
       } else {
         const gg = goggles2.ud.receiver.wp([0, 3, -2.7]);
@@ -10872,6 +10934,7 @@ function buildShowroom(appearance) {
     const ch = canvas.height;
     const vp = [Math.round(r.left * pr), Math.round(ch - r.bottom * pr), Math.round(r.width * pr), Math.round(r.height * pr)];
     const cn = camNode();
+    const cameraVisible = cn.visible;
     const cw = cn.world;
     const eye = m4.point(cw, [0, 0, -16]);
     const fwd = v3.norm(m4.dir(cw, [0, 0, -1]));
@@ -10883,7 +10946,7 @@ function buildShowroom(appearance) {
     R2.render(scene, fcam, { noUpdate: false, noShadow: true, viewport: vp, clear: [0.86, 0.88, 0.9, 1] });
     pipEnv.visible = false;
     showroom.visible = true;
-    cn.visible = true;
+    cn.visible = cameraVisible;
   }
   setAppearance(settings.appearance);
   quality(settings.quality);

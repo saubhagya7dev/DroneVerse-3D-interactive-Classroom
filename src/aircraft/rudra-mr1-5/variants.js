@@ -35,12 +35,12 @@
       if (/^vtx_/.test(w.key) || w.key === "mipi" || /^antc/.test(w.key)) w.cfg = ["rf", "analog"];
     }
     const r2 = buildRatel2();
-    r2.pos = [0, 31, -67];
+    r2.pos = ctx2.cam.pos.slice();
     r2.rot = [0.42, 0, 0];
     drone2.add(r2);
     tag2(r2, ["of"]);
     const hd = buildHDCam();
-    hd.pos = [0, 31, -67];
+    hd.pos = ctx2.cam.pos.slice();
     hd.rot = [0.42, 0, 0];
     drone2.add(hd);
     tag2(hd, ["of", "digital"]);
