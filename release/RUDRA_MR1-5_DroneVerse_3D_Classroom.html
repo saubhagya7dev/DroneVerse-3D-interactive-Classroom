@@ -6780,6 +6780,28 @@ function buildRudra10Aircraft() {
   const cover = G2.extrude(coverProfile, [coverWindow], 3, { uvs: 1 / 24 });
   const coverSide = G2.merge([cover.caps, cover.sides]);
   const bolt = screwM3(4, "button");
+  const motorBell = G2.lathe([[16.5, 1], [17.4, 1], [18.1, 2.5], [18.1, 21],
+    [17.1, 23.5], [15.9, 23.5], [16.5, 1]], 48, { crease: 38 });
+  const motorBase = G2.lathe([[0, 0], [15.7, 0], [17.2, 1], [17.2, 3], [11, 4.5], [0, 4.5]], 40, { crease: 35 });
+  const motorSpokes = G2.merge([0, 1, 2].map(k => {
+    const spoke = G2.rbox(12.5, 2.8, 4.6, 0.9, 3);
+    G2.xf(spoke, [10.5, 21, 0]);
+    return G2.xf(spoke, [0, 0, 0], [0, k * Math.PI * 2 / 3, 0]);
+  }));
+  const motorCoils = G2.merge(Array.from({ length: 12 }, (_, k) => {
+    const angle = k * Math.PI / 6;
+    return G2.lathe([[10, 18.8], [10, 11], [15, 11], [15, 18.8], [10, 18.8]], 7,
+      { a0: angle - 0.165, a1: angle + 0.165, crease: 28 });
+  }));
+  const propHub = G2.lathe([[0, 0], [9, 0], [9, 5.2], [7.5, 6.7], [0, 6.7]], 36, { crease: 28 });
+  const propellers = [-1, 1].map(hand => {
+    const blade = bladeGeo(hand);
+    G2.xf(blade, [0, 3.5, 0], [0, 0, 0], [1, 1.1, 1.45]);
+    return G2.merge([propHub, blade, G2.xf(G2.clone(blade), [0, 0, 0], [0, Math.PI, 0])]);
+  });
+  const darkProp = M({ color: hex("#24272d"), rough: 0.37, clear: 0.16 });
+  const motorCap = G2.cyl(5.2, 4, 6);
+  const shaftTip = G2.cyl(2.2, 2.2, 18);
 
   for (const side of [-1, 1]) {
     for (const end of [-1, 1]) {
@@ -6808,6 +6830,19 @@ function buildRudra10Aircraft() {
       for (const [x, z] of [[30, -9], [30, 9], [62, 0]]) {
         mesh(arm, "plateScrew", bolt, MAT.screwBlack, [x, 37.3, z]);
       }
+
+      const motor = N("rudra10Motor").at(side * motorOffset, 15, end * motorOffset);
+      aircraft.add(motor);
+      mesh(motor, "motorBase", motorBase, MAT.motorBase);
+      mesh(motor, "motorBell", motorBell, shell);
+      mesh(motor, "copperWindings", motorCoils, MAT.copperEnamel);
+      mesh(motor, "bellSpokes", motorSpokes, shell);
+      mesh(motor, "propSeat", G2.cyl(8.2, 4, 32), shellInset, [0, 23.7, 0]);
+      const index = side === end ? 0 : 1;
+      mesh(motor, "twoBladePropeller", propellers[index], darkProp, [0, 25.2, 0])
+        .ry(index === 0 ? 0.28 : 1.83);
+      mesh(motor, "propNut", motorCap, MAT.propNut, [0, 33.4, 0]).ry(Math.PI / 6);
+      mesh(motor, "shaftTip", shaftTip, MAT.steel, [0, 35.6, 0]);
     }
   }
 
