@@ -6809,10 +6809,19 @@ function buildRudra10Aircraft() {
   const lowerStrapSlots = [-17, 30].flatMap(z => [-34, 34].map(x => slot(x, z, 3.8, 24, 1.8)));
   deck("lowerCarbonPlate", lowerOutline, 5.8, 2.8, [...lowerStrapSlots, ...lowerHoles, rearSlot]);
   mesh(aircraft, "enclosedBody", G2.rbox(60, 24, 151, 6, 3), shellInset, [0, 23, -8]);
-  for (const [z, length, radius] of [[-49, 31, 5.5], [6, 33, 1], [56, 27, 5.5]]) {
-    const cutouts = z === 6 ? [] : [-13, 13].map(x => G2.shape.circle(x, -z, 2.7, 20));
-    const outline = slot(0, z, 46, length, radius).map(([x, v]) => [x, -v]);
-    panel(aircraft, "batteryPad", outline, 38, 3.5, MAT.foam, MAT.foam, cutouts);
+  const frontPad = [[-19, 16], [19, 16], [20.5, 14], [20.5, -10], [18, -14], [14, -17],
+    [-14, -17], [-18, -14], [-20.5, -10], [-20.5, 14]].map(([x, z]) => [x, z + 57]);
+  const rearPad = frontPad.map(([x, z]) => [x * 0.98, -49 - (z - 57) * 0.86]);
+  const rearPadSlots = [-1, 1].map(side => slot(0, 0, 5.3, 10.4, 2.5).map(([x, z]) =>
+    [side * (12.5 + 0.76 * x + 0.65 * z), -48 - 0.65 * x + 0.76 * z]));
+  const padBolt = screwM3(3, "button", 2.6);
+  const frontPadHoles = [-13, 13].map(x => G2.shape.circle(x, 57, 3.2, 24));
+  panel(aircraft, "batteryPad", frontPad, 38, 3, MAT.foam, MAT.foam, frontPadHoles);
+  panel(aircraft, "batteryPad", slot(0, 4, 41, 30, 0.8), 38, 3, MAT.foam);
+  panel(aircraft, "batteryPad", rearPad, 38, 3, MAT.foam, MAT.foam, rearPadSlots);
+  for (const side of [-1, 1]) {
+    mesh(aircraft, "frontPadInsert", G2.tubeCyl(2.65, 1.25, 1.25, 24), MAT.steelDark, [side * 13, 38.7, -57]);
+    mesh(aircraft, "rearPadAnchor", padBolt, MAT.screwBlack, [side * 14.4, 38.5, 50.4]);
   }
   mesh(aircraft, "sideAccessFrame", G2.rbox(2.6, 10, 22, 1.1, 3), shell, [-30, 21, -10]);
   mesh(aircraft, "sideAccessRecess", G2.rbox(1.4, 5.3, 13, 0.65, 3), MAT.hole, [-31.4, 21, -13]);
@@ -6863,9 +6872,15 @@ function buildRudra10Aircraft() {
     const cover = G2.extrude(coverProfile, holes, 3.5, { uvs: 1 / 24 });
     return G2.merge([cover.caps, cover.sides]);
   });
-  const coverTop = G2.extrude([[71, 35], [82, 34], [94, 25], [104, 20], [104, 16],
+  const coverTop = G2.extrude([[70, 37.4], [81, 35.6], [94, 25], [104, 20], [104, 16],
     [94, 19], [82, 27], [71, 30]], [], 22);
   const coverNose = G2.merge([coverTop.caps, coverTop.sides]);
+  const coverInset = G2.surface((u, v) => {
+    const x = 83 + u * 17;
+    const y = x < 94 ? 35.6 - (x - 81) * 10.6 / 13 : 25 - (x - 94) * 0.5;
+    const width = 5.4 - 1.7 * u - 0.65 * (2 * u - 1) ** 8;
+    return [x, y + 0.1, (1 - 2 * v) * width];
+  }, 16, 5);
   const bolt = screwM3(4, "button");
   const motorBell = G2.lathe([[16.5, 1], [17.4, 1], [18.1, 2.5], [18.1, 21],
     [17.1, 23.5], [15.9, 23.5], [16.5, 1]], 48, { crease: 38 });
@@ -6901,7 +6916,7 @@ function buildRudra10Aircraft() {
 
   for (const side of [-1, 1]) {
     for (const end of [-1, 1]) {
-      const rootX = side * 28, rootZ = end === -1 ? -81 : 68;
+      const rootX = side * 28, rootZ = end === -1 ? -70 : 68;
       const dx = side * motorHalfSpan - rootX, dz = end * motorHalfDepth - rootZ;
       const length = Math.hypot(dx, dz);
       const arm = N("carbonArm").at(rootX, 0, rootZ).ry(-Math.atan2(dz, dx));
@@ -6920,6 +6935,7 @@ function buildRudra10Aircraft() {
       mesh(arm, "shroudBeam", G2.rbox(67, 13, 19, 3, 3), shellInset, [49, 18, 0]);
       for (const z of [-12, 8.5]) mesh(arm, "moldedShroud", coverSides[end === -1 ? 0 : 1], shell, [0, 0, z]);
       mesh(arm, "moldedShroudCap", coverNose, shell, [0, 0, -11]);
+      mesh(arm, "moldedShroudInset", coverInset, shellInset);
       if (end === 1) {
         for (const z of [-12.2, 12.2]) {
           for (const [x, w] of [[26, 20], [54, 25]]) {
@@ -6927,9 +6943,6 @@ function buildRudra10Aircraft() {
           }
         }
       }
-      const taperTrim = G2.tube([[81, 33.6, -6], [91, 27, -6], [101, 22, -4], [102, 21.6, 4],
-        [91, 27, 6], [81, 33.6, 6]], 0.85, 6);
-      mesh(arm, "shroudTaper", taperTrim, shellEdge);
       const leads = [-2.6, 0, 2.6].map(z => G2.tube(G2.catmull([[103, 17.5, z], [119, 16.7, z],
         [length - 36, 18.7, z + 3], [length - 27, 19.8, z - 2], [length - 13, 16.8, z]], 4), 1, 6));
       mesh(arm, "armLeadDetail", G2.merge(leads), MAT.strap);
@@ -7034,16 +7047,24 @@ function buildRudra10Aircraft() {
   mesh(videoAntenna, "antennaNeck", G2.lathe([[2, 0], [6.6, 10], [0, 10]], 32), shell, [0, 144, 0]);
   mesh(videoAntenna, "roundedAntennaCap", G2.rbox(26, 16, 24, 6, 5), shell, [0, 158, 0]);
 
-  const powerPanel = N("rearPowerPanel").at(0, 38, 78);
+  const powerPanel = N("rearPowerPanel").at(0, 38, 72);
   aircraft.add(powerPanel);
-  mesh(powerPanel, "socketMount", G2.rbox(56, 6, 17, 3, 3), shellInset, [0, 2, 0]);
+  const socketFlange = [[-28,-5],[-26,-7],[-11,-7],[-9,-8],[9,-8],[11,-7],[26,-7],[28,-5],
+    [28,5],[26,7],[-26,7],[-28,5]];
+  panel(powerPanel, "connectorFlange", socketFlange, 0, 3.25, shellInset, shellEdge);
+  const socketRecess = M({ color: hex("#9a6324"), rough: 0.55 });
   for (const [x, width] of [[0, 20], [-17, 13], [17, 13]]) {
-    const outline = G2.rrectLoop(width, 11, 1.5, 3).slice(0, -1).map(([u, v]) => [u + x, v]);
-    const pocket = G2.rrectLoop(width - 3, 8, 1.3, 3).slice(0, -1).map(([u, v]) => [u + x, v]);
-    panel(powerPanel, "yellowSocket", outline, 5, 3.5, MAT.xt60, MAT.xt60, [pocket]);
-    const spacing = width === 20 ? 5.2 : 3.2;
+    const halfWidth = width / 2, halfLength = x === 0 ? 5.4 : 4.35;
+    const outline = [[-halfWidth,-halfLength],[halfWidth,-halfLength],[halfWidth,halfLength],[-halfWidth,halfLength]]
+      .map(([u, v]) => [x + u, v]);
+    const w = halfWidth - 1.4, l = halfLength - 1.4;
+    const pocket = [[-w + 1.5,-l],[w,-l],[w,l],[-w + 1.5,l],[-w,l - 1.5],[-w,-l + 1.5]]
+      .map(([u, v]) => [x + u, v]);
+    panel(powerPanel, "yellowSocket", outline, 3.25, 3.15, MAT.xt60, MAT.xt60, [pocket]);
+    panel(powerPanel, "socketWell", pocket, 3.25, 0.5, socketRecess);
+    const spacing = x === 0 ? 5.2 : 3.2;
     for (const contact of [-spacing, spacing]) {
-      mesh(powerPanel, "recessedContact", G2.tubeCyl(1.55, 0.81, 1.6, 20), MAT.goldPin, [x + contact, 6.3, 0]);
+      mesh(powerPanel, "recessedContact", G2.tubeCyl(1.55, 0.81, 1.6, 20), MAT.goldPin, [x + contact, 4.25, 0]);
     }
   }
   return aircraft;
