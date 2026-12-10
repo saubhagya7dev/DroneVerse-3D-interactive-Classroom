@@ -324,10 +324,7 @@
         button.setAttribute("aria-label", label);
         button.title = label;
         button.dataset.appearance = value;
-        button.onclick = () => {
-          this.a.setAppearance(value);
-          this.sync();
-        };
+        button.onclick = () => this.a.switchAppearance(value);
         group.append(button);
       }
     }

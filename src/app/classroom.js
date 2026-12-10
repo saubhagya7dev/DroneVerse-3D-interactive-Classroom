@@ -154,6 +154,27 @@
       themes.dark.visible = !light;
     }
   }
+  let requestedAppearance = settings.appearance;
+  function switchAppearance(appearance) {
+    if (appearance === requestedAppearance) return;
+    requestedAppearance = appearance;
+    function apply() {
+      if (requestedAppearance !== appearance) return false;
+      setAppearance(appearance);
+      ui.sync();
+      return true;
+    }
+    if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      apply();
+      return;
+    }
+    const transition = document.startViewTransition(() => {
+      // Paint the new WebGL theme before the browser captures the updated view.
+      if (apply() && !inLab()) R2.render(rudra10Active ? rudra10Scene : scene, cam);
+    });
+    // A newer theme selection can supersede a transition before it starts.
+    transition.ready.catch(() => {});
+  }
   var anim = /* @__PURE__ */ new Set();
   var tOff = /* @__PURE__ */ new Map();
   var tRoff = /* @__PURE__ */ new Map();
@@ -1175,7 +1196,7 @@
     toggleFlip,
     frameFocus,
     setOrbit,
-    setAppearance,
+    switchAppearance,
     HOME,
     stateTargets,
     applyIso,

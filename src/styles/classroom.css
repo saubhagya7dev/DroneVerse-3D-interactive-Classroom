@@ -4,6 +4,8 @@ html,body{margin:0;height:100%;overflow:hidden;font:13px/1.35 system-ui,-apple-s
 #bg{position:fixed;inset:0;background:radial-gradient(120% 90% at 50% 38%,#ffffff 0%,#f7f8fa 55%,#eceef2 100%);transition:background .4s}
 body.dark #bg{background:radial-gradient(120% 90% at 50% 38%,#3a3f47 0%,#25282d 60%,#17191c 100%)}
 canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+::view-transition{pointer-events:none}
+::view-transition-old(root),::view-transition-new(root){animation-duration:420ms;animation-timing-function:ease-in-out}
 canvas#gl.hov{cursor:pointer}canvas#gl.drag{cursor:grabbing}
 #mk{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 .mk{position:absolute;left:0;top:0;display:flex;align-items:center;gap:6px;pointer-events:auto;transition:opacity .25s;white-space:nowrap;will-change:transform}

@@ -41,7 +41,7 @@ async function readSource(path) {
   return (await readFile(new URL(path, root), "utf8")).replaceAll("\r\n", "\n");
 }
 
-const [template, css, diagnostics, logo, tableMark, hero, terrain, lightHero, lightTerrain, tabletop, rudra10Cinematic, sections] = await Promise.all([
+const [template, css, diagnostics, logo, tableMark, hero, terrain, lightHero, lightTerrain, tabletop, rudra10Cinematic, rudra10Sunset, sections] = await Promise.all([
   readSource("src/index.html"),
   readSource("src/styles/classroom.css"),
   readSource("src/app/startup-diagnostics.js"),
@@ -53,6 +53,7 @@ const [template, css, diagnostics, logo, tableMark, hero, terrain, lightHero, li
   readFile(new URL("assets/showroom-terrain-light.jpg", root)),
   readFile(new URL("assets/tabletop-wireframes.png", root)),
   readFile(new URL("assets/showroom-rudra-10-cinematic.jpg", root)),
+  readFile(new URL("assets/showroom-rudra-10-sunset.jpg", root)),
   Promise.all(classroomSections.map((section) => readSource("src/" + section))),
 ]);
 
@@ -66,6 +67,7 @@ const html = template
   .replace("{{TABLE_MARK_LIGHT}}", () => svgData(tableMark.replace("#ffb801", "#b87800")))
   .replace("{{TABLE_MARK_DARK}}", () => svgData(tableMark.replace("#1b2023", "#e2e9ed")))
   .replaceAll("{{SHOWROOM_RUDRA10_CINEMATIC}}", () => "data:image/jpeg;base64," + rudra10Cinematic.toString("base64"))
+  .replaceAll("{{SHOWROOM_RUDRA10_SUNSET}}", () => "data:image/jpeg;base64," + rudra10Sunset.toString("base64"))
   .replaceAll("{{SHOWROOM_HERO}}", () => "data:image/jpeg;base64," + hero.toString("base64"))
   .replaceAll("{{SHOWROOM_TERRAIN}}", () => "data:image/jpeg;base64," + terrain.toString("base64"))
   .replaceAll("{{SHOWROOM_HERO_LIGHT}}", () => "data:image/jpeg;base64," + lightHero.toString("base64"))

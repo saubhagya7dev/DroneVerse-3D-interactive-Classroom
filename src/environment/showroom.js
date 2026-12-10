@@ -232,34 +232,28 @@ function buildShowroom(appearance, aircraft = "rudra5") {
   }
 
   if (isRudra10) {
-    const redraw = display("rudra10FlightMural", flightWall, "{{SHOWROOM_RUDRA10_CINEMATIC}}", (ink, scene) => {
+    const art = light ? "{{SHOWROOM_RUDRA10_CINEMATIC}}" : "{{SHOWROOM_RUDRA10_SUNSET}}";
+    const redraw = display("rudra10FlightMural", flightWall, art, (ink, scene) => {
       const x = 399, y = 90, width = 1139, height = 514;
       const bottom = y + height;
       const titleColor = light ? "#222b32" : "#f6ecd9";
       const copyColor = light ? "#323b42" : "#ddd9ce";
       const accent = light ? "#87500d" : "#f1b65a";
 
-      ink.fillStyle = light ? "#f6e8d5" : "#142034";
+      ink.fillStyle = light ? "#f6e8d5" : "#101113";
       ink.fillRect(x, y, width, height);
-      if (scene.naturalWidth) {
-        ink.save();
-        // The artwork was composed at the mural's aspect ratio, with narrow margins around the aircraft.
-        ink.filter = light ? "none" : "brightness(.81) saturate(.62) contrast(1.07)";
-        ink.drawImage(scene, x, y, width, height);
-        ink.restore();
-      }
-      if (!light) {
-        ink.fillStyle = "#15365b36";
-        ink.fillRect(x, y, width, height);
-      }
+      // Both artworks leave narrow margins around the aircraft at the mural's aspect ratio.
+      if (scene.naturalWidth) ink.drawImage(scene, x, y, width, height);
 
-      const copyWash = ink.createLinearGradient(x, y, x + width * .42, y);
-      copyWash.addColorStop(0, light ? "#fff2dddb" : "#0a1426f5");
-      copyWash.addColorStop(.50, light ? "#f9e8d2c4" : "#111e32df");
-      copyWash.addColorStop(.72, light ? "#f9e8d235" : "#15213756");
-      copyWash.addColorStop(1, light ? "#f9e8d200" : "#15213700");
-      ink.fillStyle = copyWash;
-      ink.fillRect(x, y, width * .42, height);
+      if (light) {
+        const copyWash = ink.createLinearGradient(x, y, x + width * .42, y);
+        copyWash.addColorStop(0, "#fff2dddb");
+        copyWash.addColorStop(.50, "#f9e8d2c4");
+        copyWash.addColorStop(.72, "#f9e8d235");
+        copyWash.addColorStop(1, "#f9e8d200");
+        ink.fillStyle = copyWash;
+        ink.fillRect(x, y, width * .42, height);
+      }
 
       const copyX = x + 53;
       drawLogo(ink, copyX, 135, 187);
