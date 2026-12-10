@@ -6739,14 +6739,16 @@ function buildGoggles() {
   return goggles;
 }
 // Exterior display model. The manual gives the 465 mm motor diagonal and
-// 10-inch propeller diameter. Other contours are reconstructed visually.
+// 10-inch propeller diameter. The planform and exterior contours are reconstructed
+// from the top, underside, and oblique photographs.
 function buildRudra10Aircraft() {
   const aircraft = N("rudra10Aircraft");
   const shell = M({ color: hex("#25292e"), rough: 0.77 });
   const shellInset = M({ color: hex("#171a1e"), rough: 0.82 });
   const shellEdge = M({ color: hex("#363c44"), rough: 0.64 });
   const carbon = M({ ...MAT.carbon, color: [0.64, 0.67, 0.71], clear: 0.05, envI: 0.72 });
-  const motorOffset = 465 / Math.sqrt(8);
+  const motorHalfSpan = 175;
+  const motorHalfDepth = Math.sqrt((465 / 2) ** 2 - motorHalfSpan ** 2);
 
   function mesh(parent, name, geometry, material, position = [0, 0, 0]) {
     const node = N(name, geometry, material).at(...position);
@@ -6762,29 +6764,48 @@ function buildRudra10Aircraft() {
     parent.add(group);
   }
 
-  const frameOutline = [[-25, 95], [-44, 88], [-63, 79], [-80, 83], [-102, 70], [-106, 54],
-    [-83, 34], [-60, 26], [-44, 11], [-40, -21], [-47, -45], [-76, -59], [-95, -65],
-    [-101, -83], [-91, -97], [-75, -97], [-50, -81], [-25, -76], [-16, -86],
-    [16, -86], [25, -76], [50, -81], [75, -97], [91, -97], [101, -83], [95, -65],
-    [76, -59], [47, -45], [40, -21], [44, 11], [60, 26], [83, 34], [106, 54],
-    [102, 70], [80, 83], [63, 79], [44, 88], [25, 95]];
-  const plateSlots = [-19, 24].flatMap(z => [-32, 32].map(x =>
-    G2.rrectLoop(5, 23, 2, 3).slice(0, -1).map(([u, v]) => [x + u, z + v])));
-  panel(aircraft, "lowerCarbonPlate", frameOutline, 8, 3, carbon, MAT.carbonEdge, plateSlots);
-  panel(aircraft, "upperCarbonPlate", frameOutline, 35, 3, carbon, MAT.carbonEdge, plateSlots);
-  mesh(aircraft, "enclosedBody", G2.rbox(76, 24, 137, 6, 3), shellInset, [0, 23, 0]);
-  mesh(aircraft, "batteryPad", G2.rbox(59, 5, 108, 5, 4), MAT.foam, [0, 40.5, -4]);
-  mesh(aircraft, "sideAccessFrame", G2.rbox(2.6, 10, 22, 1.1, 3), shell, [-38, 21, -10]);
-  mesh(aircraft, "sideAccessRecess", G2.rbox(1.4, 5.3, 13, 0.65, 3), MAT.hole, [-39.4, 21, -13]);
-  mesh(aircraft, "sideAccessRim", G2.rbox(0.8, 0.65, 11, 0.15, 2), MAT.steelDark, [-40, 19, -13]);
+  function outlineFromHalf(half) {
+    return [...half, ...half.slice(1, -1).reverse().map(([x, z]) => [-x, z])];
+  }
 
-  const coverProfile = [[14, 17], [14, 32], [20, 35], [63, 35], [75, 29], [96, 19],
-    [106, 18], [109, 13], [105, 10], [65, 10], [54, 11], [20, 11]];
-  const coverWindow = [[31, 19], [28, 22], [30, 26], [51, 28], [57, 24], [54, 19]];
-  const cover = G2.extrude(coverProfile, [coverWindow], 3, { uvs: 1 / 24 });
-  const coverSide = G2.merge([cover.caps, cover.sides]);
-  const coverTop = G2.extrude([[71, 35], [78, 30], [93, 22], [106, 19], [106, 16],
-    [92, 18], [77, 25], [71, 30]], [], 23);
+  function slot(x, z, width, length, radius) {
+    return G2.rrectLoop(width, length, radius, 5).slice(0, -1).map(([u, v]) => [x + u, z + v]);
+  }
+
+  function deck(name, outline, y, thickness, cutouts) {
+    const planar = contour => contour.map(([x, z]) => [x, -z]);
+    panel(aircraft, name, planar(outline), y, thickness, carbon, MAT.carbonEdge, cutouts.map(planar));
+  }
+
+  const upperOutline = outlineFromHalf([[0, -122], [19, -122], [25, -117], [29, -109], [38, -105],
+    [50, -104], [74, -104], [90, -106], [97, -109], [103, -108], [110, -97], [109, -89],
+    [99, -81], [81, -72], [62, -64], [48, -55], [38, -46], [33, -38], [32, -32],
+    [35, -29], [38, -25], [38, -6], [35, -3], [32, 0], [32, 14], [35, 17], [38, 20],
+    [38, 40], [36, 44], [32, 47], [33, 53], [39, 60], [50, 66], [68, 73], [84, 81],
+    [98, 88], [106, 96], [105, 102], [99, 110], [93, 113], [84, 112], [70, 105],
+    [56, 97], [44, 92], [29, 91], [0, 91]]);
+  const strapSlots = [-17, 30].flatMap(z => [-34, 34].map(x => slot(x, z, 3.8, 24, 1.8)));
+  deck("lowerCarbonPlate", upperOutline, 8, 3, strapSlots);
+  deck("upperCarbonPlate", upperOutline, 35, 3, strapSlots);
+  mesh(aircraft, "enclosedBody", G2.rbox(60, 24, 151, 6, 3), shellInset, [0, 23, -8]);
+  for (const [z, length, radius] of [[-49, 31, 5.5], [6, 33, 1], [56, 27, 5.5]]) {
+    const cutouts = z === 6 ? [] : [-13, 13].map(x => G2.shape.circle(x, -z, 2.7, 20));
+    const outline = slot(0, z, 46, length, radius).map(([x, v]) => [x, -v]);
+    panel(aircraft, "batteryPad", outline, 38, 3.5, MAT.foam, MAT.foam, cutouts);
+  }
+  mesh(aircraft, "sideAccessFrame", G2.rbox(2.6, 10, 22, 1.1, 3), shell, [-30, 21, -10]);
+  mesh(aircraft, "sideAccessRecess", G2.rbox(1.4, 5.3, 13, 0.65, 3), MAT.hole, [-31.4, 21, -13]);
+  mesh(aircraft, "sideAccessRim", G2.rbox(0.8, 0.65, 11, 0.15, 2), MAT.steelDark, [-32, 19, -13]);
+
+  const coverProfile = [[-1, 14], [-1, 30], [10, 35], [76, 35], [86, 32], [96, 24],
+    [107, 19], [108, 14], [103, 10], [82, 9], [67, 9], [52, 10], [24, 11], [6, 11]];
+  const coverWindow = [[34, 17], [29, 21], [30, 25], [39, 27], [58, 27], [66, 24], [64, 19], [57, 17]];
+  const coverSides = [[coverWindow], []].map(holes => {
+    const cover = G2.extrude(coverProfile, holes, 3.5, { uvs: 1 / 24 });
+    return G2.merge([cover.caps, cover.sides]);
+  });
+  const coverTop = G2.extrude([[73, 35], [84, 34], [96, 25], [107, 20], [107, 16],
+    [95, 19], [83, 27], [73, 30]], [], 24);
   const coverNose = G2.merge([coverTop.caps, coverTop.sides]);
   const bolt = screwM3(4, "button");
   const motorBell = G2.lathe([[16.5, 1], [17.4, 1], [18.1, 2.5], [18.1, 21],
@@ -6812,34 +6833,36 @@ function buildRudra10Aircraft() {
 
   for (const side of [-1, 1]) {
     for (const end of [-1, 1]) {
-      const rootX = side * 34, rootZ = end * 48;
-      const dx = side * motorOffset - rootX, dz = end * motorOffset - rootZ;
+      const rootX = side * 28, rootZ = end === -1 ? -81 : 68;
+      const dx = side * motorHalfSpan - rootX, dz = end * motorHalfDepth - rootZ;
       const length = Math.hypot(dx, dz);
       const arm = N("carbonArm").at(rootX, 0, rootZ).ry(-Math.atan2(dz, dx));
       aircraft.add(arm);
-      const armOutline = [[-12, -15], [40, -15], [78, -11], [length - 22, -10],
-        [length - 13, -17], [length + 8, -17], [length + 16, -10], [length + 16, 10],
-        [length + 8, 17], [length - 13, 17], [length - 22, 10], [78, 11], [40, 15], [-12, 15]];
+      const armOutline = [[-12, -19], [24, -20], [61, -18], [82, -15], [100, -11.5], [length - 25, -9],
+        [length - 15, -11], [length - 8, -14], [length + 4, -14], [length + 8, -16],
+        [length + 13, -15], [length + 16, -12], [length + 16, -8], [length + 13, -5],
+        [length + 12, -2], [length + 12, 2], [length + 13, 5], [length + 16, 8],
+        [length + 16, 12], [length + 13, 15], [length + 8, 16], [length + 4, 14],
+        [length - 8, 14], [length - 15, 11], [length - 25, 9], [100, 11.5], [82, 15],
+        [61, 18], [24, 20], [-12, 19]];
       panel(arm, "armLaminate", armOutline, 8, 7, carbon, MAT.carbonEdge);
-      mesh(arm, "motorFoot", G2.rbox(30, 8, 28, 5, 3), shell, [length, 4, 0]);
       mesh(arm, "shroudBeam", G2.rbox(67, 13, 24, 3, 3), shellInset, [49, 18, 0]);
-      for (const z of [-17, 14]) mesh(arm, "moldedShroud", coverSide, shell, [0, 0, z]);
-      mesh(arm, "moldedShroudCap", coverNose, shell, [0, 0, -11.5]);
-      panel(arm, "shroudTop", [[23, -15], [62, -15], [73, -11], [73, 11], [62, 15], [23, 15]],
-        34.5, 2.8, carbon, MAT.carbonEdge);
-      const bevel = G2.tube([[69, 33, 12], [78, 27.5, 11], [91, 21.2, 10], [102, 19, 10]], 1.4, 6);
-      mesh(arm, "shroudTaper", bevel, shellEdge);
-      const otherBevel = G2.clone(bevel);
-      G2.xf(otherBevel, [0, 0, 0], [0, 0, 0], [1, 1, -1]);
-      G2.fixWinding(otherBevel);
-      mesh(arm, "shroudTaper", otherBevel, shellEdge);
-      const leads = [-4, 0, 4].map(z => G2.tube([[102, 17, z], [length - 28, 16.7, z], [length - 14, 18, z]], 1.1, 6));
-      mesh(arm, "armLeadDetail", G2.merge(leads), MAT.strap);
-      for (const [x, z] of [[30, -9], [30, 9], [62, 0]]) {
-        mesh(arm, "plateScrew", bolt, MAT.screwBlack, [x, 37.3, z]);
+      for (const z of [-18, 14.5]) mesh(arm, "moldedShroud", coverSides[end === -1 ? 0 : 1], shell, [0, 0, z]);
+      mesh(arm, "moldedShroudCap", coverNose, shell, [0, 0, -12]);
+      if (end === 1) {
+        for (const z of [-18.2, 18.2]) {
+          for (const [x, w] of [[26, 20], [54, 25]]) {
+            mesh(arm, "rearShroudInset", G2.rbox(w, 8.5, 1.2, 0.55, 3), shellInset, [x, 23, z]);
+          }
+        }
       }
-
-      const motor = N("rudra10Motor").at(side * motorOffset, 15, end * motorOffset);
+      const taperTrim = G2.tube([[81, 33.6, -6], [91, 27, -6], [101, 22, -4], [102, 21.6, 4],
+        [91, 27, 6], [81, 33.6, 6]], 0.85, 6);
+      mesh(arm, "shroudTaper", taperTrim, shellEdge);
+      const leads = [-2.6, 0, 2.6].map(z => G2.tube(G2.catmull([[103, 17.5, z], [119, 16.7, z],
+        [length - 36, 18.7, z + 3], [length - 27, 19.8, z - 2], [length - 13, 16.8, z]], 4), 1, 6));
+      mesh(arm, "armLeadDetail", G2.merge(leads), MAT.strap);
+      const motor = N("rudra10Motor").at(side * motorHalfSpan, 15, end * motorHalfDepth);
       aircraft.add(motor);
       mesh(motor, "motorBase", motorBase, MAT.motorBase);
       mesh(motor, "motorBell", motorBell, shell);
@@ -6854,19 +6877,20 @@ function buildRudra10Aircraft() {
     }
   }
 
-  for (const z of [-66, 54]) {
-    for (const x of [-27, 27]) mesh(aircraft, "plateScrew", bolt, MAT.screwBlack, [x, 38, z]);
+  for (const [x, z] of [[26, -44], [25, -101], [87, -98], [98, -91], [26, -8], [26, 22],
+    [26, 52], [15, 85], [61, 82], [87, 97], [96, 103]]) {
+    for (const side of [-1, 1]) mesh(aircraft, "plateScrew", bolt, MAT.screwBlack, [side * x, 38, z]);
   }
 
   // The reference shows both woven straps looped over the empty battery pad.
   const strapStripe = M({ color: hex("#454850"), rough: 0.88 });
-  for (const z of [-29, 24]) {
-    const profile = [[0, 30], [-31, 32], [-40, 51], [-42, 73], [-32, 87], [0, 93],
-      [28, 85], [38, 65], [39, 43], [29, 32], [0, 30]];
+  for (const z of [-17, 30]) {
+    const profile = [[0, 32], [-31, 33], [-34, 38], [-39, 54], [-42, 73], [-32, 87], [0, 93],
+      [28, 85], [38, 65], [39, 48], [34, 38], [29, 33], [0, 32]];
     const path = G2.catmull(profile.map(([x, y]) => [x, y, z]), 5);
     mesh(aircraft, "wovenBatteryStrap", G2.tube(path, 0, 0, { flat: [21, 2.3], caps: false }), MAT.strap);
     const stripes = [-8, -5.5, -3, 0, 3, 5.5, 8].map(offset => {
-      const thread = profile.slice(1, 9).map(([x, y]) => [x * 1.032, 59 + (y - 59) * 1.047, z + offset]);
+      const thread = profile.slice(3, 10).map(([x, y]) => [x * 1.032, 59 + (y - 59) * 1.047, z + offset]);
       return G2.tube(G2.catmull(thread, 5), 0.43, 5);
     });
     mesh(aircraft, "strapWeave", G2.merge(stripes), strapStripe);
