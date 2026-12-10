@@ -77,7 +77,7 @@ function buildShowroom(appearance) {
   const deck = paintTexture(floor);
   const deckMark = new Image();
   deckMark.onload = () => {
-    const width = 248;
+    const width = 124;
     const height = width * deckMark.naturalHeight / deckMark.naturalWidth;
     floorInk.drawImage(deckMark, floorCenter[0] - width / 2, floorCenter[1] - height / 2, width, height);
     deck.map.dirty = true;
