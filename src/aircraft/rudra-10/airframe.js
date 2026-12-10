@@ -225,11 +225,11 @@ function buildRudra10Aircraft() {
     for (const side of [-1, 1]) mesh(aircraft, "plateScrew", bolt, MAT.screwBlack, [side * x, 38, z]);
   }
 
-  // The reference shows both woven straps looped over the empty battery pad.
+  // The woven straps follow the fitted pack between the upper plate slots.
   const strapStripe = M({ color: hex("#454850"), rough: 0.88 });
   for (const z of strapStations) {
-    const profile = [[0, 32], [-28, 32.5], [-strapSlotX, 38], [-36, 54], [-39, 73], [-31, 87], [0, 93],
-      [28, 85], [36, 65], [36, 48], [strapSlotX, 38], [28, 33], [0, 32]];
+    const profile = [[0, 32], [-28, 32.5], [-strapSlotX, 38], [-32.7, 53], [-32.7, 76], [-27, 85], [0, 86.8],
+      [27, 85], [32.7, 75], [32.7, 51], [strapSlotX, 38], [28, 33], [0, 32]];
     const path = G2.catmull(profile.map(([x, y]) => [x, y, z]), 5);
     mesh(aircraft, "wovenBatteryStrap", G2.tube(path, 0, 0, { flat: [21, 2.3], caps: false }), MAT.strap);
     const stripes = [-8, -5.5, -3, 0, 3, 5.5, 8].map(offset => {
@@ -237,10 +237,10 @@ function buildRudra10Aircraft() {
       return G2.tube(G2.catmull(thread, 5), 0.43, 5);
     });
     mesh(aircraft, "strapWeave", G2.merge(stripes), strapStripe);
-    mesh(aircraft, "strapClosure", G2.tube(G2.catmull([[25, 88, z], [35, 80, z], [41, 66, z], [41, 53, z]], 5),
+    mesh(aircraft, "strapClosure", G2.tube(G2.catmull([[23, 87.5, z], [33.2, 80, z], [34.9, 68, z], [34.9, 53, z]], 5),
       0, 0, { flat: [22, 2.6] }), MAT.foam);
-    mesh(aircraft, "strapBuckle", G2.tube([[-29, 89, z - 11], [-23, 94, z - 11], [-18, 96, z - 8],
-      [-18, 96, z + 8], [-23, 94, z + 11], [-29, 89, z + 11]], 1.2, 8), MAT.steel);
+    mesh(aircraft, "strapBuckle", G2.tube([[-29, 86, z - 11], [-23, 89.2, z - 11], [-18, 89.8, z - 8],
+      [-18, 89.8, z + 8], [-23, 89.2, z + 11], [-29, 86, z + 11]], 1.2, 8), MAT.steel);
   }
 
   const nose = N("cameraAssembly").at(0, 24, -125);

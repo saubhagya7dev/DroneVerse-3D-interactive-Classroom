@@ -443,6 +443,8 @@ body.light #rudra10Title{color:var(--ink)}
 #rudra10FlowLegend{bottom:16px;left:66px;padding:9px 12px;font-weight:700}
 #rudra10FlowLegend i{display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;background:#3a8bff}
 #rudra10FlowLegend div:nth-child(2) i{background:#ff8a25}
+#rudra10FlowLegend div:nth-child(3) i{background:#e9c052}
+#rudra10FlowLegend div:nth-child(4) i{background:#55d1a5}
 #rudra10FlowLegend small{color:var(--ink2);font-weight:500}
 #rudra10Video{bottom:16px;right:66px;width:244px;aspect-ratio:16/9;overflow:hidden;pointer-events:none;background:transparent!important;border-color:var(--acc)!important;backdrop-filter:none;-webkit-backdrop-filter:none}
 #rudra10Video span{position:absolute;left:8px;top:7px;color:white;background:#16191cce;border-radius:4px;padding:2px 5px;font:700 10px ui-monospace,Consolas,monospace}
@@ -518,9 +520,10 @@ body.light #rudra10Rail .rbtn{background:var(--glass);color:var(--ink);border-co
   </section>
   <div id="rudra10Flight" class="ui glass" aria-label="Simulated flight controls" hidden></div>
   <div id="rudra10FlowLegend" class="ui glass" hidden>
-    <div><i></i>Controller to aircraft</div>
+    <div><i></i>Control and motor commands</div>
     <div><i></i>Camera to goggles</div>
-    <small>Simulated control and analog video</small>
+    <div><i></i>Power distribution</div>
+    <div><i></i>Navigation and feedback</div>
   </div>
   <div id="rudra10Video" class="ui glass" hidden><span>SIMULATED FPV</span></div>
 </div>
@@ -7041,11 +7044,11 @@ function buildRudra10Aircraft() {
     for (const side of [-1, 1]) mesh(aircraft, "plateScrew", bolt, MAT.screwBlack, [side * x, 38, z]);
   }
 
-  // The reference shows both woven straps looped over the empty battery pad.
+  // The woven straps follow the fitted pack between the upper plate slots.
   const strapStripe = M({ color: hex("#454850"), rough: 0.88 });
   for (const z of strapStations) {
-    const profile = [[0, 32], [-28, 32.5], [-strapSlotX, 38], [-36, 54], [-39, 73], [-31, 87], [0, 93],
-      [28, 85], [36, 65], [36, 48], [strapSlotX, 38], [28, 33], [0, 32]];
+    const profile = [[0, 32], [-28, 32.5], [-strapSlotX, 38], [-32.7, 53], [-32.7, 76], [-27, 85], [0, 86.8],
+      [27, 85], [32.7, 75], [32.7, 51], [strapSlotX, 38], [28, 33], [0, 32]];
     const path = G2.catmull(profile.map(([x, y]) => [x, y, z]), 5);
     mesh(aircraft, "wovenBatteryStrap", G2.tube(path, 0, 0, { flat: [21, 2.3], caps: false }), MAT.strap);
     const stripes = [-8, -5.5, -3, 0, 3, 5.5, 8].map(offset => {
@@ -7053,10 +7056,10 @@ function buildRudra10Aircraft() {
       return G2.tube(G2.catmull(thread, 5), 0.43, 5);
     });
     mesh(aircraft, "strapWeave", G2.merge(stripes), strapStripe);
-    mesh(aircraft, "strapClosure", G2.tube(G2.catmull([[25, 88, z], [35, 80, z], [41, 66, z], [41, 53, z]], 5),
+    mesh(aircraft, "strapClosure", G2.tube(G2.catmull([[23, 87.5, z], [33.2, 80, z], [34.9, 68, z], [34.9, 53, z]], 5),
       0, 0, { flat: [22, 2.6] }), MAT.foam);
-    mesh(aircraft, "strapBuckle", G2.tube([[-29, 89, z - 11], [-23, 94, z - 11], [-18, 96, z - 8],
-      [-18, 96, z + 8], [-23, 94, z + 11], [-29, 89, z + 11]], 1.2, 8), MAT.steel);
+    mesh(aircraft, "strapBuckle", G2.tube([[-29, 86, z - 11], [-23, 89.2, z - 11], [-18, 89.8, z - 8],
+      [-18, 89.8, z + 8], [-23, 89.2, z + 11], [-29, 86, z + 11]], 1.2, 8), MAT.steel);
   }
 
   const nose = N("cameraAssembly").at(0, 24, -125);
@@ -7201,17 +7204,105 @@ function buildRudra10AirUnit() {
   unit.ud = { controlPorts, videoPort };
   return unit;
 }
+// Board appearance follows the H7 QuadCore v1.1 and ESC 3030 v2 v1.3 drawings.
+const RUDRA10_BOARD_MOUNTS = [-15, 15].flatMap(x => [-15, 15].map(z => [x, z]));
+
+function rudra10CircuitBoard(name, width, depth, thickness) {
+  const assembly = N(name);
+  const outline = G2.shape.rrect(0, 0, width, depth, 2.7, 5);
+  const holes = RUDRA10_BOARD_MOUNTS.map(([x, z]) => G2.shape.circle(x, -z, 2.35, 24));
+  const board = G2.bevelPlate(outline, holes, thickness, 0.18);
+  const solderMask = M({ color: hex("#24272a"), rough: 0.76 });
+  const boardEdge = M({ color: hex("#504640"), rough: 0.83 });
+  const rubber = M({ color: hex("#9c3b4d"), rough: 0.87 });
+  assembly.add(N("solderMask", board.caps, solderMask), N("boardEdge", board.sides, boardEdge));
+  for (const [x, z] of RUDRA10_BOARD_MOUNTS) {
+    assembly.add(N("mountGrommet", G2.tubeCyl(3.25, 1.55, 3.05, 24), rubber).at(x, 0.25, z));
+  }
+  return assembly;
+}
+
+function buildRudra10H7() {
+  const fc = rudra10CircuitBoard("rudra10FlightController", 41, 41, 1.65);
+  const chip = M({ color: hex("#181a1e"), rough: 0.72 });
+  const ceramic = M({ color: hex("#87785d"), rough: 0.75 });
+  for (const [x, z, w, d] of [[5, 5, 10.8, 10.8], [-7, -5, 5, 5], [-8, 7, 4, 4], [5, -8, 5, 4], [11, -4, 3, 3]]) {
+    fc.add(N("integratedCircuit", G2.rbox(w, 1.05, d, 0.24, 3), chip).at(x, 1.36, z));
+  }
+  const passives = [];
+  for (const [x, z, count, dx, dz] of [[-10, 13, 6, 1.6, 0], [0, -10, 7, 1.6, 0], [-12, -3, 5, 0, 1.7],
+    [11, -1, 6, 0, 1.65], [-5, 1, 4, 1.6, 0], [0, 13, 5, 1.45, 0]]) {
+    for (let i = 0; i < count; i++) {
+      passives.push(G2.xf(G2.box(0.9, 0.46, 1.3), [x + dx * i, 1.06, z + dz * i]));
+    }
+  }
+  fc.add(N("surfaceMountPassives", G2.merge(passives), ceramic));
+  for (const [x, z, w, angle] of [[-6.6, -17.2, 9, 0], [5.6, -17.2, 11.5, 0], [-6.5, 17.1, 10.6, 0],
+    [6.9, 17.1, 10, 0], [-17.4, -7, 5.5, Math.PI / 2], [-17.4, 1, 7, Math.PI / 2], [-17.4, 8.2, 4.4, Math.PI / 2]]) {
+    const socket = N("lockingConnector").at(x, 2.35, z).ry(angle);
+    socket.add(N("connectorHousing", G2.rbox(w, 3, 4, 0.4, 3), MAT.connWhite),
+      N("connectorMouth", G2.rbox(w - 1.2, 1.05, 0.5, 0.18, 3), MAT.hole).at(0, 0.2, Math.sign(z) * 1.8));
+    fc.add(socket);
+  }
+  fc.add(N("usbCShell", G2.rbox(7.5, 2.8, 9, 0.8, 4), MAT.steel).at(17.2, 2.2, -2.3),
+    N("usbCOpening", G2.rbox(0.4, 1.35, 7.2, 0.18, 3), MAT.hole).at(21.02, 2.2, -2.3),
+    N("bootButton", G2.rbox(3.6, 1.45, 3.3, 0.35, 3), MAT.steel).at(16.2, 1.58, 6.2),
+    N("bootActuator", G2.cyl(0.83, 0.45, 18), chip).at(16.2, 2.46, 6.2),
+    N("microSDHolder", G2.rbox(10.8, 1.65, 13, 0.6, 3), MAT.steel).at(-13.2, -1.65, 0),
+    N("microSDOpening", G2.box(0.35, 0.66, 9.9), MAT.hole).at(-18.63, -1.65, 0),
+    N("lowerConnector", G2.rbox(8, 2.8, 4, 0.4, 3), MAT.connWhite).at(4, -2.2, 16),
+    decal(10, 3, label(256, 80, [{ t: "H7 QUADCORE", s: 38, w: 700, c: "#dedbd3" }])).at(-5, 0.87, 10));
+  return fc;
+}
+
+function buildRudra10ESC() {
+  const esc = rudra10CircuitBoard("rudra10ESC", 44, 43, 2.15);
+  const aluminium = M({ color: hex("#383b3e"), metal: 0.62, rough: 0.57 });
+  const contact = M({ color: hex("#ba9252"), metal: 0.62, rough: 0.52 });
+  esc.add(N("heatSinkBase", G2.rbox(23.4, 2.15, 36.4, 0.55, 4), aluminium).at(0, 2.3, 0));
+  const fins = [];
+  for (let i = -6; i <= 6; i++) {
+    fins.push(G2.xf(G2.rbox(1.15, 2.65, 37, 0.36, 3), [i * 1.8, 4.33, 0]));
+  }
+  esc.add(N("heatSinkFins", G2.merge(fins), aluminium));
+  for (const side of [-1, 1]) for (const z of [-10.5, -7, -3.5, 3.5, 7, 10.5]) {
+    esc.add(N("edgeContact", G2.rbox(3.6, 0.38, 2.2, 0.32, 3), contact).at(side * 20.1, 1.12, z));
+  }
+  for (const x of [-6.5, 6.5]) {
+    esc.add(N("powerContact", G2.rbox(6.1, 0.5, 3.1, 0.45, 3), contact).at(x, 1.25, 19.7));
+  }
+  esc.add(N("harnessHousing", G2.rbox(11.2, 2.8, 4, 0.55, 3), MAT.connWhite).at(0, 2.5, -19.3),
+    N("harnessRecess", G2.rbox(9, 1.1, 0.85, 0.22, 3), MAT.hole).at(0, 2.5, -21.25));
+  for (const x of [-11, -4, 4, 11]) {
+    esc.add(N("powerStage", G2.rbox(5.6, 0.85, 7.9, 0.35, 3), MAT.plasticDark).at(x, -1.53, -6.2),
+      N("powerStage", G2.rbox(5.6, 0.85, 7.9, 0.35, 3), MAT.plasticDark).at(x, -1.53, 6.2));
+  }
+  return esc;
+}
+
+function buildRudra10Battery() {
+  const pack = N("rudra10Battery");
+  const wrap = M({ color: hex("#2b2e30"), rough: 0.85 });
+  const endCap = M({ color: hex("#1d2124"), rough: 0.92 });
+  pack.add(N("packSleeve", G2.rbox(62, 45, 118, 5.8, 6), wrap));
+  for (const side of [-1, 1]) {
+    pack.add(N("packEndWrap", G2.rbox(60.6, 43.7, 4.3, 4.2, 5), endCap).at(0, 0, side * 57));
+  }
+  pack.add(decal(37, 25, label(384, 256, [
+    { t: "Li-ion", s: 60, w: 800, c: "#f0ede2" },
+    { t: "6S4P   •   21700", s: 30, w: 650, c: "#efbd56" }
+  ])).at(0, 22.55, -5));
+  return pack;
+}
 function buildRudra10ClassroomScene(root, hover) {
   const drone = buildRudra10Aircraft().at(0, hover, 0);
   const wasMuted = muted;
-  let radio, goggles, servoBench, servo, fc, esc;
+  let radio, goggles, servoBench, servo;
   mute(true);
   try {
     radio = buildRadio().at(-400, 0, 365).ry(2.35);
     goggles = buildGoggles().at(430, 0, -146).ry(0.85);
     ({ root: servoBench, servo } = buildServo());
-    fc = buildFC().at(0, 26.6, -83);
-    esc = buildESC().at(0, 13.2, -83);
   } finally {
     mute(wasMuted);
   }
@@ -7222,11 +7313,12 @@ function buildRudra10ClassroomScene(root, hover) {
   shadow.ud.nopick = true;
   root.add(drone, radio, goggles, servoBench, shadow);
 
-  fc.name = "rudra10FlightController";
-  esc.name = "rudra10ESC";
+  const fc = buildRudra10H7().at(0, 26.6, -83);
+  const esc = buildRudra10ESC().at(0, 13.2, -83);
+  const battery = buildRudra10Battery().at(0, 63.5, -5);
   const vtx = buildRudra10AirUnit().at(0, 14, 61);
   fc.visible = esc.visible = vtx.visible = false;
-  drone.add(esc, fc, vtx);
+  drone.add(esc, fc, vtx, battery);
 
   // These links show the signal relationships in the exploded classroom
   // model. Their curves serve the display and follow the moving parts.
@@ -7270,7 +7362,8 @@ function buildRudra10ClassroomScene(root, hover) {
     }
   }
   separate(["upperCarbonPlate", "plateScrew", "batteryPad", "frontPadInsert", "rearPadAnchor", "rearPowerPanel"], [0, 90, 0]);
-  separate(["strapBuckle", "strapWeave", "strapClosure", "wovenBatteryStrap"], [0, 130, 0]);
+  separate(["rudra10Battery"], [0, 126, 0]);
+  separate(["strapBuckle", "strapWeave", "strapClosure", "wovenBatteryStrap"], [0, 176, 0]);
   separate(["lowerCarbonPlate", "lowerPlateFastener", "undersideCenterBlock"], [0, -77, 0]);
   separate(["carbonArm", "rudra10Motor"], node => [Math.sign(node.pos[0]) * 46, 0, Math.sign(node.pos[2]) * 42]);
   separate(["twoBladePropeller", "propNut", "shaftTip"], [0, 47, 0]);
@@ -7296,10 +7389,15 @@ function buildRudra10ClassroomScene(root, hover) {
   root.add(links, servoSignals);
   const control = M({ color: hex("#3a8bff"), unlit: true, emis: [0.02, 0.13, 0.7] });
   const video = M({ color: hex("#ff8a25"), unlit: true, emis: [0.52, 0.12, 0] });
+  const power = M({ color: hex("#e9c052"), unlit: true, emis: [0.36, 0.24, 0.02] });
+  const data = M({ color: hex("#55d1a5"), unlit: true, emis: [0.02, 0.26, 0.15] });
+  const powerBank = nodes.get("rearPowerPanel")[0];
+  const gps = nodes.get("gpsCover")[0];
+  const camera = nodes.get("camGlass")[0];
   const pulseShape = G2.sphere(2.9, 10, 8);
   const controlSource = () => radio.ud.antenna.wp([0, 9, 0]);
-  function pulseRoute(group, from, to, rise, material, lead = null) {
-    return { group, from, to, rise, lead, dots: Array.from({ length: 12 }, () => {
+  function pulseRoute(group, from, to, rise, material, lead = null, count = 5) {
+    return { group, from, to, rise, lead, dots: Array.from({ length: count }, () => {
       const dot = N("rudra10Pulse", pulseShape, material);
       dot.cast = false;
       dot.ud.nopick = true;
@@ -7308,13 +7406,25 @@ function buildRudra10ClassroomScene(root, hover) {
     }) };
   }
 
+  // Animated paths show subsystem relationships in the classroom.
   const routes = [
-    ...nodes.get("whipTip").map((antenna, index) => [controlSource, () => antenna.wp(), 88 + index * 35, control]),
+    ...nodes.get("whipTip").map((antenna, index) => [controlSource, () => antenna.wp(), 88 + index * 35, control, null, 12]),
     ...controlLeads.map(lead => [null, null, 0, control, lead]),
-    [() => vtx.wp([0, 9, 0]), () => fc.wp([0, 4, 0]), 11, control],
-    [() => nodes.get("camGlass")[0].wp(), () => vtx.wp(), 35, video],
+    [() => vtx.wp([6, 9, 0]), () => fc.wp([8, 4, 10]), 11, control],
+    [() => fc.wp([-9, 0, -15]), () => esc.wp([-10, 3, -13]), 8, control],
+    [() => esc.wp([11, 3, -13]), () => fc.wp([10, 0, -15]), 8, data],
+    ...motors.map(({ node }) => [() => esc.wp([Math.sign(node.pos[0]) * 20, 2, 0]), () => node.wp([0, 8, 0]), 23, control]),
+    [() => gps.wp([0, 32, 0]), () => fc.wp([0, 4, -11]), 10, data],
+    [() => battery.wp([0, 3, 56]), () => powerBank.wp(), 16, power],
+    [() => powerBank.wp([-8, -4, 0]), () => esc.wp([0, 2, 20]), 14, power],
+    [() => powerBank.wp([8, -4, 0]), () => vtx.wp([13, 4, 0]), 6, power],
+    [() => esc.wp([-12, 3, 12]), () => fc.wp([-12, 2, 11]), 6, power],
+    [() => fc.wp([-14, 2, -10]), () => camera.wp(), 14, power],
+    [() => fc.wp([-6, 3, -12]), () => gps.wp([0, 30, 0]), 12, power],
+    [() => camera.wp(), () => fc.wp([-5, 4, -14]), 24, video],
+    [() => fc.wp([-16, 4, 5]), () => vtx.wp([-10, 8, 0]), 19, video],
     [null, null, 0, video, videoLead],
-    [() => nodes.get("roundedAntennaCap")[0].wp(), () => goggles.ud.receiver.wp([-14, 7.5, -2.85]), 88, video]
+    [() => nodes.get("roundedAntennaCap")[0].wp(), () => goggles.ud.receiver.wp([-14, 7.5, -2.85]), 88, video, null, 12]
   ].map(route => pulseRoute(links, ...route));
   routes.push(pulseRoute(servoSignals, () => fc.wp(), () => servo.wp([0, 22, 0]), 35,
     M({ color: hex("#ffdc58"), unlit: true })));
@@ -7342,9 +7452,9 @@ function buildRudra10ClassroomScene(root, hover) {
 
   function updateExplosion(amount, revealBoards) {
     for (const [node, delta] of offsets) node.off = v3.scale(delta, amount);
-    nodes.get("enclosedBody")[0].fade = 1 - 0.84 * amount;
+    nodes.get("enclosedBody")[0].fade = 1 - 0.84 * Math.max(amount, revealBoards ? 0.9 : 0);
     fc.visible = esc.visible = vtx.visible = revealBoards || amount > 0.045;
-    for (const { node } of antennaHarness.list) node.visible = revealBoards || amount > 0.12;
+    for (const { node } of antennaHarness.list) node.visible = amount > 0.12;
   }
 
   const videoScene = N("rudra10VideoCourse");
@@ -8213,9 +8323,10 @@ const RUDRA10_COMPONENTS = [
   { id: "prop", nodes: ["twoBladePropeller"], name: "Two-blade propellers", qty: "4", type: "Airframe", detail: "10-inch propellers. The classroom animation illustrates differential motor response." },
   { id: "motor", nodes: ["rudra10Motor"], name: "Brushless motors", qty: "4", type: "Airframe", detail: "The specifications table lists 2814-class motors at 880 kV. The component drawing labels them 2819." },
   { id: "strap", nodes: ["wovenBatteryStrap", "batteryPad"], name: "Battery pads and straps", qty: "3 pads · 2 straps", type: "Airframe", detail: "The photographs show three grip pads and four slots in the upper plate for the two straps." },
+  { id: "battery", nodes: ["rudra10Battery"], name: "Li-ion flight battery", qty: "1 · separate", type: "Electronics", detail: "The aircraft manual recommends a 6S4P pack with Samsung 40T 21700 cells. The classroom pack is sized to the deck pads and two straps." },
   { id: "power", nodes: ["rearPowerPanel"], name: "Power connector bank", qty: "3", type: "Electronics", detail: "A central XT90 and two smaller XT60 connectors sit across the rear plate." },
-  { id: "fc", nodes: ["rudra10FlightController"], name: "Flight controller · FC", qty: "1", type: "Electronics", detail: "Temporary 3D model from RUDRA 5. Update it when the RUDRA 10 board reference arrives. The RUDRA 10 aircraft manual lists an H7 QuadCore flight controller with an STM32H743 processor." },
-  { id: "esc", nodes: ["rudra10ESC"], name: "Electronic speed controller · ESC", qty: "1 assembly", type: "Electronics", detail: "Temporary 3D model from RUDRA 5. Update it when the RUDRA 10 board reference arrives. The RUDRA 10 aircraft manual describes a 30 × 30 AM32 system." },
+  { id: "fc", nodes: ["rudra10FlightController"], name: "Flight controller · FC", qty: "1", type: "Electronics", detail: "Orqa H7 QuadCore. STM32H743 Cortex-M7, ICM-42688 IMU, 30 × 30 mm mounting pattern, and 2S–6S support. The board has switchable dual camera inputs, OSD, GPS/compass and CAN interfaces, three full UARTs, eight logical motor outputs, two servo outputs, USB-C and a microSD slot." },
+  { id: "esc", nodes: ["rudra10ESC"], name: "Electronic speed controller · ESC", qty: "1 assembly", type: "Electronics", detail: "Orqa ESC 3030 v2. Four-channel 70 A AM32 unit with 2S–6S support, a 30 × 30 mm mounting pattern and DShot 600/1200. Its finned heat sink sits between the ESC board and the H7 above it." },
   { id: "vtx", nodes: ["rudra10VideoTransmitter"], name: "IRONghost Air Unit DS 5W", qty: "1", type: "Electronics", detail: "Combined control receiver and analog video transmitter beside the rear power ports. Exploded View shows two control antenna leads and a separate video antenna lead. Lead curves are schematic." },
   { id: "service", nodes: ["sideAccessFrame"], name: "Service access", qty: "1 area", type: "Electronics", detail: "The component drawing identifies USB-C, DFU, and Bind controls along the body." },
   { id: "gps", nodes: ["gpsCover"], name: "GPS cover and sensors", qty: "1", type: "Electronics", detail: "The GPS module includes a compass and the aircraft has an auxiliary barometer." },

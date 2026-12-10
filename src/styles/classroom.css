@@ -436,6 +436,8 @@ body.light #rudra10Title{color:var(--ink)}
 #rudra10FlowLegend{bottom:16px;left:66px;padding:9px 12px;font-weight:700}
 #rudra10FlowLegend i{display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;background:#3a8bff}
 #rudra10FlowLegend div:nth-child(2) i{background:#ff8a25}
+#rudra10FlowLegend div:nth-child(3) i{background:#e9c052}
+#rudra10FlowLegend div:nth-child(4) i{background:#55d1a5}
 #rudra10FlowLegend small{color:var(--ink2);font-weight:500}
 #rudra10Video{bottom:16px;right:66px;width:244px;aspect-ratio:16/9;overflow:hidden;pointer-events:none;background:transparent!important;border-color:var(--acc)!important;backdrop-filter:none;-webkit-backdrop-filter:none}
 #rudra10Video span{position:absolute;left:8px;top:7px;color:white;background:#16191cce;border-radius:4px;padding:2px 5px;font:700 10px ui-monospace,Consolas,monospace}
