@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="982" height="960" viewBox="0 0 982 960">
+  <defs>
+    <path id="ray" d="M4 5 C10 -2 20 -2 29 5 L277 226 C295 242 297 250 287 266 C275 288 250 292 233 279 L6 30 C-1 22 -2 12 4 5Z"/>
+  </defs>
+  <g fill="#1b2023">
+    <use href="#ray"/>
+    <use href="#ray" transform="translate(982 0) scale(-1 1)"/>
+    <use href="#ray" transform="translate(0 960) scale(1 -1)"/>
+    <use href="#ray" transform="translate(982 960) scale(-1 -1)"/>
+    <circle cx="491" cy="252" r="37"/>
+    <circle cx="257" cy="480" r="37"/>
+    <circle cx="725" cy="480" r="37"/>
+    <circle cx="491" cy="708" r="37"/>
+  </g>
+  <circle cx="491" cy="480" r="68" fill="#ffb801"/>
+</svg>

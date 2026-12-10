@@ -6908,19 +6908,14 @@ function buildShowroom(appearance) {
     trace(floorInk, [at(inner), at(262)], tick % 6 === 0 ? (light ? "#94621390" : "#fdc30065") : (light ? "#78684940" : "#aec6d222"), 1.5);
   }
   const deck = paintTexture(floor);
-  function drawDeckLogo() {
-    const width = 308;
-    const height = width * logo.naturalHeight / logo.naturalWidth;
-    floorInk.save();
-    floorInk.translate(...floorCenter);
-    floorInk.rotate(Math.PI);
-    floorInk.globalAlpha = light ? 0.66 : 0.72;
-    drawLogo(floorInk, -width / 2, -height / 2, width);
-    floorInk.restore();
+  const deckMark = new Image();
+  deckMark.onload = () => {
+    const width = 248;
+    const height = width * deckMark.naturalHeight / deckMark.naturalWidth;
+    floorInk.drawImage(deckMark, floorCenter[0] - width / 2, floorCenter[1] - height / 2, width, height);
     deck.map.dirty = true;
-  }
-  if (logo.naturalWidth) drawDeckLogo();
-  else logo.addEventListener("load", drawDeckLogo, { once: true });
+  };
+  deckMark.src = light ? "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5ODIiIGhlaWdodD0iOTYwIiB2aWV3Qm94PSIwIDAgOTgyIDk2MCI+CiAgPGRlZnM+CiAgICA8cGF0aCBpZD0icmF5IiBkPSJNNCA1IEMxMCAtMiAyMCAtMiAyOSA1IEwyNzcgMjI2IEMyOTUgMjQyIDI5NyAyNTAgMjg3IDI2NiBDMjc1IDI4OCAyNTAgMjkyIDIzMyAyNzkgTDYgMzAgQy0xIDIyIC0yIDEyIDQgNVoiLz4KICA8L2RlZnM+CiAgPGcgZmlsbD0iIzFiMjAyMyI+CiAgICA8dXNlIGhyZWY9IiNyYXkiLz4KICAgIDx1c2UgaHJlZj0iI3JheSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoOTgyIDApIHNjYWxlKC0xIDEpIi8+CiAgICA8dXNlIGhyZWY9IiNyYXkiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgOTYwKSBzY2FsZSgxIC0xKSIvPgogICAgPHVzZSBocmVmPSIjcmF5IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg5ODIgOTYwKSBzY2FsZSgtMSAtMSkiLz4KICAgIDxjaXJjbGUgY3g9IjQ5MSIgY3k9IjI1MiIgcj0iMzciLz4KICAgIDxjaXJjbGUgY3g9IjI1NyIgY3k9IjQ4MCIgcj0iMzciLz4KICAgIDxjaXJjbGUgY3g9IjcyNSIgY3k9IjQ4MCIgcj0iMzciLz4KICAgIDxjaXJjbGUgY3g9IjQ5MSIgY3k9IjcwOCIgcj0iMzciLz4KICA8L2c+CiAgPGNpcmNsZSBjeD0iNDkxIiBjeT0iNDgwIiByPSI2OCIgZmlsbD0iI2I4NzgwMCIvPgo8L3N2Zz4K" : "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5ODIiIGhlaWdodD0iOTYwIiB2aWV3Qm94PSIwIDAgOTgyIDk2MCI+CiAgPGRlZnM+CiAgICA8cGF0aCBpZD0icmF5IiBkPSJNNCA1IEMxMCAtMiAyMCAtMiAyOSA1IEwyNzcgMjI2IEMyOTUgMjQyIDI5NyAyNTAgMjg3IDI2NiBDMjc1IDI4OCAyNTAgMjkyIDIzMyAyNzkgTDYgMzAgQy0xIDIyIC0yIDEyIDQgNVoiLz4KICA8L2RlZnM+CiAgPGcgZmlsbD0iI2UyZTllZCI+CiAgICA8dXNlIGhyZWY9IiNyYXkiLz4KICAgIDx1c2UgaHJlZj0iI3JheSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoOTgyIDApIHNjYWxlKC0xIDEpIi8+CiAgICA8dXNlIGhyZWY9IiNyYXkiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgOTYwKSBzY2FsZSgxIC0xKSIvPgogICAgPHVzZSBocmVmPSIjcmF5IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg5ODIgOTYwKSBzY2FsZSgtMSAtMSkiLz4KICAgIDxjaXJjbGUgY3g9IjQ5MSIgY3k9IjI1MiIgcj0iMzciLz4KICAgIDxjaXJjbGUgY3g9IjI1NyIgY3k9IjQ4MCIgcj0iMzciLz4KICAgIDxjaXJjbGUgY3g9IjcyNSIgY3k9IjQ4MCIgcj0iMzciLz4KICAgIDxjaXJjbGUgY3g9IjQ5MSIgY3k9IjcwOCIgcj0iMzciLz4KICA8L2c+CiAgPGNpcmNsZSBjeD0iNDkxIiBjeT0iNDgwIiByPSI2OCIgZmlsbD0iI2ZmYjgwMSIvPgo8L3N2Zz4K";
   paintTabletopDrawings(floor, light, () => { deck.map.dirty = true; });
   exhibit("brandedDisplayDeck", G2.plane(1940, 1420), deck);
   exhibit("roomFoundation", G2.plane(4400, 3800), M({ color: hex(light ? "#c9bd9e" : "#13181c"), rough: 1, unlit: true }), [0, -12, 0]);

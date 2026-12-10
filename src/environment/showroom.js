@@ -75,19 +75,14 @@ function buildShowroom(appearance) {
     trace(floorInk, [at(inner), at(262)], tick % 6 === 0 ? (light ? "#94621390" : "#fdc30065") : (light ? "#78684940" : "#aec6d222"), 1.5);
   }
   const deck = paintTexture(floor);
-  function drawDeckLogo() {
-    const width = 308;
-    const height = width * logo.naturalHeight / logo.naturalWidth;
-    floorInk.save();
-    floorInk.translate(...floorCenter);
-    floorInk.rotate(Math.PI);
-    floorInk.globalAlpha = light ? 0.66 : 0.72;
-    drawLogo(floorInk, -width / 2, -height / 2, width);
-    floorInk.restore();
+  const deckMark = new Image();
+  deckMark.onload = () => {
+    const width = 248;
+    const height = width * deckMark.naturalHeight / deckMark.naturalWidth;
+    floorInk.drawImage(deckMark, floorCenter[0] - width / 2, floorCenter[1] - height / 2, width, height);
     deck.map.dirty = true;
-  }
-  if (logo.naturalWidth) drawDeckLogo();
-  else logo.addEventListener("load", drawDeckLogo, { once: true });
+  };
+  deckMark.src = light ? "{{TABLE_MARK_LIGHT}}" : "{{TABLE_MARK_DARK}}";
   paintTabletopDrawings(floor, light, () => { deck.map.dirty = true; });
   exhibit("brandedDisplayDeck", G2.plane(1940, 1420), deck);
   exhibit("roomFoundation", G2.plane(4400, 3800), M({ color: hex(light ? "#c9bd9e" : "#13181c"), rough: 1, unlit: true }), [0, -12, 0]);
