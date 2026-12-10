@@ -246,7 +246,7 @@ body.dark .mk span{background:rgba(18,20,22,.94);color:#f5f5f2;border:1px solid 
 .rgrp.open .rbtn b,.rgrp.act .rbtn b{color:var(--acc)}
 .rlist{background:rgba(17,19,21,.96);border:1px solid rgba(245,197,24,.18);border-radius:12px;box-shadow:var(--sh)}
 #gear{width:40px;height:40px;color:var(--acc);border-color:rgba(245,197,24,.30)}
-#settings{right:16px;top:66px;background:rgba(17,19,21,.97);border-color:rgba(245,197,24,.22);color:#f2f2ef}
+#settings{right:16px;top:98px;max-height:calc(100vh - 112px);background:rgba(17,19,21,.97);border-color:rgba(245,197,24,.22);color:#f2f2ef}
 .sh{color:#d1b64d}
 .tg.on{background:var(--acc)}
 .seg{background:rgba(255,255,255,.08)}
@@ -300,6 +300,13 @@ input[type=range]{accent-color:var(--acc)}
 
 /* The quick appearance switch and Settings share one appearance setting. */
 #viewControls{display:flex;align-items:center;gap:8px;right:16px;top:16px}
+#labelToggle{
+  position:absolute;top:calc(100% + 6px);right:0;min-width:50px;min-height:28px;
+  padding:3px 7px;border-radius:8px;font-size:11px;font-weight:650;color:var(--ink2)
+}
+#labelToggle[aria-pressed="true"]{color:var(--ink);border-color:var(--acc)}
+#labelToggle:hover{background:var(--glass2);color:var(--ink)}
+#labelToggle:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #title{max-width:calc(100vw - 172px)}
 .appearance-options{
   display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:999px;
@@ -514,7 +521,9 @@ body.light #rudra10Rail .rbtn{background:var(--glass);color:var(--ink);border-co
   <div id="masterMenu" class="glass"></div>
 </div>
 <div id="rail" class="ui"></div>
-<div id="viewControls" class="ui"><div id="viewAppearance" class="appearance-options" role="group" aria-label="Classroom appearance"></div><button id="gear" class="glass" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+<div id="viewControls" class="ui"><div id="viewAppearance" class="appearance-options" role="group" aria-label="Classroom appearance"></div><button id="gear" class="glass" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  <button id="labelToggle" class="glass" type="button" aria-pressed="true" title="Hide labels (L)">Labels</button>
+</div>
 <div id="settings" class="ui glass"></div>
 <div id="fbar" class="ui glass"></div>
 <div id="co" class="ui glass"><button class="x">×</button><div class="in"></div></div>
@@ -9184,6 +9193,7 @@ const RUDRA10_CABLE_LABELS = {
         $("#settings").classList.toggle("open");
         $("#gear").classList.toggle("open");
       };
+      $("#labelToggle").onclick = () => this.toggleLabels();
       this.buildAppearanceOptions($("#viewAppearance"));
       this.buildSettings();
       $("#co .x").onclick = () => this.callout(null);
@@ -9466,8 +9476,15 @@ const RUDRA10_CABLE_LABELS = {
       box2.append(rb);
       box2.append(el("div", "sh", "KEYS"), el("div", "", '<span style="color:var(--ink2);font-size:11.5px">Esc back \xB7 O open/close \xB7 S section \xB7 X x-ray \xB7 L labels \xB7 H home \xB7 double-click empty space = back</span>'));
     }
+    toggleLabels() {
+      this.a.settings.labels = !this.a.settings.labels;
+      this.sync();
+    }
     sync() {
       const a = this.a, st2 = a.st, s = a.settings;
+      const labels = $("#labelToggle");
+      labels.setAttribute("aria-pressed", String(s.labels));
+      labels.title = s.labels ? "Hide labels (L)" : "Show labels (L)";
       for (const button of document.querySelectorAll('#settings :is([data-setting="labels"],[data-setting="density"],[data-setting="designators"]) button')) {
         const key = button.closest("[data-setting]").dataset.setting;
         const active = button.dataset.value ? s[key] === button.dataset.value : s[key];
@@ -10030,7 +10047,7 @@ const RUDRA10_CABLE_LABELS = {
         m.classList.toggle("nolabel", hl);
         if (!hl) placed.push(r);
       }
-      const showMot = st2.sticks && !lab2 && !f;
+      const showMot = s.labels && st2.sticks && !lab2 && !f;
       for (const { i, m, k } of this.motorMk) {
         if (!showMot) {
           hide(m);
@@ -10699,7 +10716,7 @@ class Rudra10Classroom {
     const candidates = [];
     const width = innerWidth, height = innerHeight;
     const blocked = [this.panel, this.legend, this.video, this.flightHud, $("#aircraftSwitch"), $("#title"),
-      $("#viewControls"), $("#rudra10MasterTab"), $("#rudra10MasterMenu"), $("#rudra10Rail"), $("#settings.open")];
+      $("#viewControls"), $("#labelToggle"), $("#rudra10MasterTab"), $("#rudra10MasterMenu"), $("#rudra10Rail"), $("#settings.open")];
     const occupied = blocked.filter(Boolean).map(element => element.getBoundingClientRect())
       .filter(rect => rect.width && rect.height)
       .map(({ left, right, top, bottom }) => ({ left: left - 5, right: right + 5, top: top - 4, bottom: bottom + 4 }));
@@ -13314,10 +13331,7 @@ class Rudra10Classroom {
       if (e.key === "Escape") { rudra10UI.toggleMenu(false); rudra10UI.closePanel(); }
       if (e.key.toLowerCase() === "h") rudra10UI.reset();
       if (e.key.toLowerCase() === "x") rudra10UI.toggleXray();
-      if (e.key.toLowerCase() === "l") {
-        settings.labels = !settings.labels;
-        ui.sync();
-      }
+      if (e.key.toLowerCase() === "l") ui.toggleLabels();
       return;
     }
     if (e.key === "Escape") {
@@ -13326,10 +13340,7 @@ class Rudra10Classroom {
     }
     if (mode === "lab") return lab.key(e);
     if (e.key === "h" || e.key === "H") api.reset();
-    if (e.key === "l" || e.key === "L") {
-      settings.labels = !settings.labels;
-      ui.sync();
-    }
+    if (e.key.toLowerCase() === "l") ui.toggleLabels();
     if (e.key === "x" || e.key === "X") {
       settings.xray = !settings.xray;
       stateTargets();

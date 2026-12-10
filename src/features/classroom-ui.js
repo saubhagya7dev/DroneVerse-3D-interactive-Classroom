@@ -159,6 +159,7 @@
         $("#settings").classList.toggle("open");
         $("#gear").classList.toggle("open");
       };
+      $("#labelToggle").onclick = () => this.toggleLabels();
       this.buildAppearanceOptions($("#viewAppearance"));
       this.buildSettings();
       $("#co .x").onclick = () => this.callout(null);
@@ -441,8 +442,15 @@
       box2.append(rb);
       box2.append(el("div", "sh", "KEYS"), el("div", "", '<span style="color:var(--ink2);font-size:11.5px">Esc back \xB7 O open/close \xB7 S section \xB7 X x-ray \xB7 L labels \xB7 H home \xB7 double-click empty space = back</span>'));
     }
+    toggleLabels() {
+      this.a.settings.labels = !this.a.settings.labels;
+      this.sync();
+    }
     sync() {
       const a = this.a, st2 = a.st, s = a.settings;
+      const labels = $("#labelToggle");
+      labels.setAttribute("aria-pressed", String(s.labels));
+      labels.title = s.labels ? "Hide labels (L)" : "Show labels (L)";
       for (const button of document.querySelectorAll('#settings :is([data-setting="labels"],[data-setting="density"],[data-setting="designators"]) button')) {
         const key = button.closest("[data-setting]").dataset.setting;
         const active = button.dataset.value ? s[key] === button.dataset.value : s[key];
@@ -1005,7 +1013,7 @@
         m.classList.toggle("nolabel", hl);
         if (!hl) placed.push(r);
       }
-      const showMot = st2.sticks && !lab2 && !f;
+      const showMot = s.labels && st2.sticks && !lab2 && !f;
       for (const { i, m, k } of this.motorMk) {
         if (!showMot) {
           hide(m);

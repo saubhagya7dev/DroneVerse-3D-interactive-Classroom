@@ -577,7 +577,7 @@ class Rudra10Classroom {
     const candidates = [];
     const width = innerWidth, height = innerHeight;
     const blocked = [this.panel, this.legend, this.video, this.flightHud, $("#aircraftSwitch"), $("#title"),
-      $("#viewControls"), $("#rudra10MasterTab"), $("#rudra10MasterMenu"), $("#rudra10Rail"), $("#settings.open")];
+      $("#viewControls"), $("#labelToggle"), $("#rudra10MasterTab"), $("#rudra10MasterMenu"), $("#rudra10Rail"), $("#settings.open")];
     const occupied = blocked.filter(Boolean).map(element => element.getBoundingClientRect())
       .filter(rect => rect.width && rect.height)
       .map(({ left, right, top, bottom }) => ({ left: left - 5, right: right + 5, top: top - 4, bottom: bottom + 4 }));

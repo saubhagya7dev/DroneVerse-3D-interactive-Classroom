@@ -1502,10 +1502,7 @@
       if (e.key === "Escape") { rudra10UI.toggleMenu(false); rudra10UI.closePanel(); }
       if (e.key.toLowerCase() === "h") rudra10UI.reset();
       if (e.key.toLowerCase() === "x") rudra10UI.toggleXray();
-      if (e.key.toLowerCase() === "l") {
-        settings.labels = !settings.labels;
-        ui.sync();
-      }
+      if (e.key.toLowerCase() === "l") ui.toggleLabels();
       return;
     }
     if (e.key === "Escape") {
@@ -1514,10 +1511,7 @@
     }
     if (mode === "lab") return lab.key(e);
     if (e.key === "h" || e.key === "H") api.reset();
-    if (e.key === "l" || e.key === "L") {
-      settings.labels = !settings.labels;
-      ui.sync();
-    }
+    if (e.key.toLowerCase() === "l") ui.toggleLabels();
     if (e.key === "x" || e.key === "X") {
       settings.xray = !settings.xray;
       stateTargets();
