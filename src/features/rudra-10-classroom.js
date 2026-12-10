@@ -228,6 +228,8 @@ class Rudra10Classroom {
       drive.setAttribute("aria-pressed", String(active));
       drive.textContent = active ? "Disconnect simulated FC" : "Connect to simulated FC";
       this.rig.servoSignals.visible = active;
+      this.setOrbit(active ? { ...this.home, target: [-150, 157, -105], r: 1170 } :
+        { ...this.home, target: [-318, 50, -224], r: 400 });
       this.sync();
     };
     this.rig.servo.ud.out.rot[1] = 0;
@@ -258,7 +260,7 @@ class Rudra10Classroom {
     panel.append(el("p", "r10-source", `${state.index + 1} of ${RUDRA10_INSPECTIONS.length} · Score ${state.score}`));
     if (!quiz) panel.append(el("p", "", question.prompt));
     const answers = [question.target, ...["camera", "power", "video", "motor"].filter(id => id !== question.target)];
-    const order = answers.slice(-state.index).concat(answers.slice(0, -state.index));
+    const order = answers.slice(state.index).concat(answers.slice(0, state.index));
     for (const id of order) {
       const option = el("button", "qopt", this.part(id).name);
       option.dataset.part = id;

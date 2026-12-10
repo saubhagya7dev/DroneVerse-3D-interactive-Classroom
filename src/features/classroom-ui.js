@@ -139,7 +139,7 @@
         const btn = el("button", "rbtn glass", `${svg(gk)}<b>${name}</b>`);
         btn.onclick = () => {
           const o = g.classList.contains("open");
-          document.querySelectorAll(".rgrp").forEach((x) => x.classList.remove("open"));
+          document.querySelectorAll("#rail .rgrp").forEach((x) => x.classList.remove("open"));
           if (!o) g.classList.add("open");
         };
         const ls = el("div", "rlist glass");

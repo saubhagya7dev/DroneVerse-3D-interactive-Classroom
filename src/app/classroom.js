@@ -1384,7 +1384,7 @@
       updateOrbit(dt);
       R2.render(rudra10Scene, cam);
       rudra10UI.drawMarkers(R2);
-      if (!rudra10UI.video.hidden) drawCameraPreview(rudra10Rig.fpvCamera, rudra10UI.video, rudra10Scene);
+      if (!rudra10UI.video.hidden) drawCameraPreview(rudra10Rig.fpvCamera, rudra10UI.video, rudra10Rig.videoScene);
     } else if (!inLab()) {
       if (settings.autorot && !ptr.down && !st.focus) orb.t.theta += dt * 0.12;
       updateProps(dt, t);

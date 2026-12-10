@@ -120,6 +120,19 @@ function buildRudra10ClassroomScene(root, hover) {
     fc.visible = esc.visible = vtx.visible = revealBoards || amount > 0.045;
   }
 
-  return { root, drone, radio, goggles, servoBench, servo, motors, parts, links, servoSignals, updateExplosion, updateLinks,
-    fpvCamera: nodes.get("camera")[0] };
+  const videoScene = N("rudra10VideoCourse");
+  const ground = M({ color: hex("#39454d"), unlit: true });
+  const grid = M({ color: hex("#71808a"), unlit: true });
+  const gold = M({ color: hex("#eac049"), rough: 0.68 });
+  videoScene.add(N("courseGround", G2.plane(4200, 4800), ground).at(0, -10, -1800));
+  for (let x = -600; x <= 600; x += 120) videoScene.add(N("courseGrid", G2.plane(2, 2300), grid).at(x, -9, -1280));
+  for (let z = -240; z >= -2400; z -= 120) videoScene.add(N("courseGrid", G2.plane(1200, 2), grid).at(0, -9, z));
+  const rail = G2.box(22, 320, 28), crossbar = G2.box(270, 22, 28);
+  for (const [x, z] of [[0, -650], [-95, -1050], [120, -1500]]) {
+    videoScene.add(N("courseGate", rail, gold).at(x - 124, 150, z),
+      N("courseGate", rail, gold).at(x + 124, 150, z), N("courseGate", crossbar, gold).at(x, 310, z));
+  }
+
+  return { drone, radio, goggles, servoBench, servo, motors, parts, links, servoSignals, updateExplosion, updateLinks,
+    videoScene, fpvCamera: nodes.get("camera")[0] };
 }

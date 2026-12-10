@@ -444,7 +444,7 @@ body.light #rudra10Title{color:var(--ink)}
 #rudra10FlowLegend i{display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;background:#3a8bff}
 #rudra10FlowLegend div:nth-child(2) i{background:#ff8a25}
 #rudra10FlowLegend small{color:var(--ink2);font-weight:500}
-#rudra10Video{bottom:16px;right:66px;width:244px;aspect-ratio:16/9;overflow:hidden;pointer-events:none;background:transparent!important;border-color:var(--acc)!important}
+#rudra10Video{bottom:16px;right:66px;width:244px;aspect-ratio:16/9;overflow:hidden;pointer-events:none;background:transparent!important;border-color:var(--acc)!important;backdrop-filter:none;-webkit-backdrop-filter:none}
 #rudra10Video span{position:absolute;left:8px;top:7px;color:white;background:#16191cce;border-radius:4px;padding:2px 5px;font:700 10px ui-monospace,Consolas,monospace}
 .rudra10-lab :is(#rudra10Rail,#rudra10Markers),.rudra10-lab #mk .mk:not(.lab){display:none}
 .rudra10-lab #labbar{top:83px}
@@ -452,6 +452,7 @@ body.light #rudra10Title{color:var(--ink)}
 .r10-lab-description{display:none}
 .rudra10-lab .r10-lab-description{display:block;color:var(--ink2);font-size:11px}
 body.light #rudra10MasterMenu .mi{color:var(--ink)}
+body.light #rudra10Rail .rbtn{background:var(--glass);color:var(--ink);border-color:var(--line)}
 
 @media(max-width:700px){
   #rudra10Master{left:8px}
@@ -7266,8 +7267,21 @@ function buildRudra10ClassroomScene(root, hover) {
     fc.visible = esc.visible = vtx.visible = revealBoards || amount > 0.045;
   }
 
-  return { root, drone, radio, goggles, servoBench, servo, motors, parts, links, servoSignals, updateExplosion, updateLinks,
-    fpvCamera: nodes.get("camera")[0] };
+  const videoScene = N("rudra10VideoCourse");
+  const ground = M({ color: hex("#39454d"), unlit: true });
+  const grid = M({ color: hex("#71808a"), unlit: true });
+  const gold = M({ color: hex("#eac049"), rough: 0.68 });
+  videoScene.add(N("courseGround", G2.plane(4200, 4800), ground).at(0, -10, -1800));
+  for (let x = -600; x <= 600; x += 120) videoScene.add(N("courseGrid", G2.plane(2, 2300), grid).at(x, -9, -1280));
+  for (let z = -240; z >= -2400; z -= 120) videoScene.add(N("courseGrid", G2.plane(1200, 2), grid).at(0, -9, z));
+  const rail = G2.box(22, 320, 28), crossbar = G2.box(270, 22, 28);
+  for (const [x, z] of [[0, -650], [-95, -1050], [120, -1500]]) {
+    videoScene.add(N("courseGate", rail, gold).at(x - 124, 150, z),
+      N("courseGate", rail, gold).at(x + 124, 150, z), N("courseGate", crossbar, gold).at(x, 310, z));
+  }
+
+  return { drone, radio, goggles, servoBench, servo, motors, parts, links, servoSignals, updateExplosion, updateLinks,
+    videoScene, fpvCamera: nodes.get("camera")[0] };
 }
 const tabletopParts = [
   "Carbon-fibre frame",
@@ -8278,7 +8292,7 @@ const RUDRA10_INSPECTIONS = [
         const btn = el("button", "rbtn glass", `${svg(gk)}<b>${name}</b>`);
         btn.onclick = () => {
           const o = g.classList.contains("open");
-          document.querySelectorAll(".rgrp").forEach((x) => x.classList.remove("open"));
+          document.querySelectorAll("#rail .rgrp").forEach((x) => x.classList.remove("open"));
           if (!o) g.classList.add("open");
         };
         const ls = el("div", "rlist glass");
@@ -9451,6 +9465,8 @@ class Rudra10Classroom {
       drive.setAttribute("aria-pressed", String(active));
       drive.textContent = active ? "Disconnect simulated FC" : "Connect to simulated FC";
       this.rig.servoSignals.visible = active;
+      this.setOrbit(active ? { ...this.home, target: [-150, 157, -105], r: 1170 } :
+        { ...this.home, target: [-318, 50, -224], r: 400 });
       this.sync();
     };
     this.rig.servo.ud.out.rot[1] = 0;
@@ -9481,7 +9497,7 @@ class Rudra10Classroom {
     panel.append(el("p", "r10-source", `${state.index + 1} of ${RUDRA10_INSPECTIONS.length} · Score ${state.score}`));
     if (!quiz) panel.append(el("p", "", question.prompt));
     const answers = [question.target, ...["camera", "power", "video", "motor"].filter(id => id !== question.target)];
-    const order = answers.slice(-state.index).concat(answers.slice(0, -state.index));
+    const order = answers.slice(state.index).concat(answers.slice(0, state.index));
     for (const id of order) {
       const option = el("button", "qopt", this.part(id).name);
       option.dataset.part = id;
@@ -12006,7 +12022,7 @@ class Rudra10Classroom {
       updateOrbit(dt);
       R2.render(rudra10Scene, cam);
       rudra10UI.drawMarkers(R2);
-      if (!rudra10UI.video.hidden) drawCameraPreview(rudra10Rig.fpvCamera, rudra10UI.video, rudra10Scene);
+      if (!rudra10UI.video.hidden) drawCameraPreview(rudra10Rig.fpvCamera, rudra10UI.video, rudra10Rig.videoScene);
     } else if (!inLab()) {
       if (settings.autorot && !ptr.down && !st.focus) orb.t.theta += dt * 0.12;
       updateProps(dt, t);
