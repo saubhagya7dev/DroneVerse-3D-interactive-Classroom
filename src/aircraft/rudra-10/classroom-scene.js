@@ -1,12 +1,14 @@
 function buildRudra10ClassroomScene(root, hover) {
   const drone = buildRudra10Aircraft().at(0, hover, 0);
   const wasMuted = muted;
-  let radio, goggles, servoBench, servo;
+  let radio, goggles, servoBench, servo, fc, esc;
   mute(true);
   try {
     radio = buildRadio().at(-400, 0, 365).ry(2.35);
     goggles = buildGoggles().at(430, 0, -146).ry(0.85);
     ({ root: servoBench, servo } = buildServo());
+    fc = buildFC().at(0, 26.6, -83);
+    esc = buildESC().at(0, 13.2, -83);
   } finally {
     mute(wasMuted);
   }
@@ -17,23 +19,11 @@ function buildRudra10ClassroomScene(root, hover) {
   shadow.ud.nopick = true;
   root.add(drone, radio, goggles, servoBench, shadow);
 
-  function electronics(name, y, width, depth) {
-    const group = N(name).at(0, y, 0);
-    const pcb = N("illustrativeBoard", G2.rbox(width, 1.8, depth, 1.5, 3), MAT.pcbGreenEdge);
-    const chip = N("chip", G2.rbox(11, 2.5, 11, 0.8, 2), MAT.ic).at(0, 2, -1);
-    group.add(pcb, chip);
-    for (const x of [-12, 12]) {
-      group.add(N("connector", G2.rbox(8, 2.7, 4, 0.5, 2), MAT.connWhite).at(x, 2.2, depth / 2 - 4));
-      group.add(N("chip", G2.rbox(6, 1.7, 7, 0.65, 2), MAT.ic).at(x, 1.5, -7));
-    }
-    group.visible = false;
-    drone.add(group);
-    return group;
-  }
-
-  const fc = electronics("rudra10FlightController", 27, 37, 40);
-  const esc = electronics("rudra10ESC", 16, 37, 40);
-  const vtx = electronics("rudra10VideoTransmitter", 21, 33, 28).at(0, 21, 52);
+  fc.name = "rudra10FlightController";
+  esc.name = "rudra10ESC";
+  const vtx = buildRudra10AirUnit().at(0, 14, 61);
+  fc.visible = esc.visible = vtx.visible = false;
+  drone.add(esc, fc, vtx);
   const nodes = new Map();
   root.traverse(node => {
     const list = nodes.get(node.name) || [];
@@ -60,9 +50,9 @@ function buildRudra10ClassroomScene(root, hover) {
   separate(["gpsCover"], [0, 110, -24]);
   separate(["receiverAntenna"], node => [Math.sign(node.pos[0]) * 45, 97, -29]);
   separate(["rearVideoAntenna"], [0, 77, 57]);
-  separate(["rudra10FlightController"], [0, 47, 0]);
-  separate(["rudra10ESC"], [0, 5, 0]);
-  separate(["rudra10VideoTransmitter"], [0, 34, 30]);
+  separate(["rudra10FlightController"], [0, 64, 0]);
+  separate(["rudra10ESC"], [0, 21, 0]);
+  separate(["rudra10VideoTransmitter"], [0, 43, 15]);
 
   const motorNames = ["Rear right", "Front right", "Rear left", "Front left"];
   const motors = nodes.get("rudra10Motor").toSorted((a, b) => b.pos[0] - a.pos[0] || b.pos[2] - a.pos[2])
@@ -133,6 +123,7 @@ function buildRudra10ClassroomScene(root, hover) {
       N("courseGate", rail, gold).at(x + 124, 150, z), N("courseGate", crossbar, gold).at(x, 310, z));
   }
 
-  return { drone, radio, goggles, servoBench, servo, motors, parts, links, servoSignals, updateExplosion, updateLinks,
+  const explodedCenter = node => drone.wp(v3.add(node.pos, offsets.get(node) || [0, 0, 0]));
+  return { drone, radio, goggles, servoBench, servo, motors, parts, links, servoSignals, updateExplosion, updateLinks, explodedCenter,
     videoScene, fpvCamera: nodes.get("camera")[0] };
 }

@@ -187,8 +187,9 @@ class Rudra10Classroom {
     panel.append(el("p", "", part.detail));
     const node = part.objects[0];
     const equipment = part.type === "Equipment";
-    const target = id === "frame" ? this.rig.drone.wp([0, 40, 0]) : node.wp([0, equipment ? 35 : 10, 0]);
-    this.setOrbit({ ...this.home, target, r: equipment ? 390 : id === "frame" || boards ? 760 : 425 });
+    const target = id === "frame" ? this.rig.drone.wp([0, 40, 0]) :
+      boards ? this.rig.explodedCenter(node) : node.wp([0, equipment ? 35 : 10, 0]);
+    this.setOrbit({ ...this.home, target, r: equipment ? 390 : id === "frame" ? 760 : boards ? 485 : 425 });
     if (equipment) {
       const alternate = el("button", "btnw", id === "radio" ? "View rear" : "View eyepieces");
       alternate.onclick = () => this.setOrbit({ theta: node.rot[1] + (id === "radio" ? 0 : Math.PI), phi: 1.18, r: 330, target });
@@ -211,7 +212,7 @@ class Rudra10Classroom {
         panel.append(row);
       }
     }
-    panel.append(el("p", "r10-source", "Aircraft specifications from the Orqa MRM2-10 User Manual v1.4.1."));
+    panel.append(el("p", "r10-source", "References: Orqa MRM2-10 User Manual v1.4.1 and IRONghost Air Unit DS 5W User Manual v1.1."));
   }
 
   showServo() {
