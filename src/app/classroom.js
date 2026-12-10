@@ -1313,7 +1313,11 @@
     ui.sync();
   }
   var savedOrbit = null;
+  let rudra10BeforeLab;
   function openRudra10Lab() {
+    rudra10BeforeLab = { view: rudra10UI.view, orbit: { ...orb.t, target: orb.t.target.slice() } };
+    rudra10UI.view = "lab";
+    rudra10UI.sync();
     if (mode === "lab") setOrbit({ theta: 0.42, phi: 0.95, r: 190, target: [0, 4, 4] });
     else lab.enter(orb, setOrbit);
   }
@@ -1323,7 +1327,9 @@
       lab.exit();
       R2.shadowBox = { c: [0, 120, 0], r: 640 };
     }
-    rudra10UI.reset();
+    rudra10UI.view = rudra10BeforeLab.view;
+    rudra10UI.sync();
+    setOrbit(rudra10BeforeLab.orbit);
   }
   function syncHash() {
     const h2 = st.focus ? "part=" + st.focus.key : st.iso ? "sys=" + st.iso : "";

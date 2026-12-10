@@ -438,10 +438,10 @@ body.light #rudra10Title{color:var(--ink)}
 #rudra10FlowLegend div:nth-child(2) i{background:#ff8a25}
 #rudra10FlowLegend div:nth-child(3) i{background:#e9c052}
 #rudra10FlowLegend div:nth-child(4) i{background:#55d1a5}
-#rudra10FlowLegend small{color:var(--ink2);font-weight:500}
 #rudra10Video{bottom:16px;right:66px;width:244px;aspect-ratio:16/9;overflow:hidden;pointer-events:none;background:transparent!important;border-color:var(--acc)!important;backdrop-filter:none;-webkit-backdrop-filter:none}
+#rudra10Video.with-flight{bottom:144px}
 #rudra10Video span{position:absolute;left:8px;top:7px;color:white;background:#16191cce;border-radius:4px;padding:2px 5px;font:700 10px ui-monospace,Consolas,monospace}
-.rudra10-lab :is(#rudra10Rail,#rudra10Markers),.rudra10-lab #mk .mk:not(.lab){display:none}
+.rudra10-lab :is(#rudra10Rail,#rudra10Markers,#rudra10Panel),.rudra10-lab #mk .mk:not(.lab){display:none}
 .rudra10-lab #labbar{top:83px}
 .rudra10-lab :is(#labtask,#heat){top:129px}
 .r10-lab-description{display:none}
@@ -455,7 +455,9 @@ body.light #rudra10Rail .rbtn{background:var(--glass);color:var(--ink);border-co
   #rudra10Master.open #rudra10MasterMenu{width:185px}
   #rudra10Panel{right:55px;top:110px;width:min(330px,calc(100vw - 108px));max-height:calc(100vh - 126px)}
   #rudra10Flight{right:8px;bottom:8px}
-  #rudra10Video{right:8px;bottom:81px;width:min(210px,55vw)}
+  #rudra10Video{right:8px;bottom:111px;width:min(210px,55vw)}
+  #rudra10Video.with-flight{bottom:140px;width:min(182px,44vw)}
+  #rudra10FlowLegend.with-flight{left:8px;right:auto;bottom:140px;font-size:10px}
   #rudra10FlowLegend{left:auto;right:8px;bottom:8px}
   .rudra10-lab #labbar{top:108px;max-width:calc(100vw - 16px);overflow-x:auto}
   .rudra10-lab #labbar .tool{flex:none}
