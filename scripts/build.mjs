@@ -23,6 +23,7 @@ const classroomSections = [
   "aircraft/rudra-mr1-5/controller.js",
   "aircraft/rudra-mr1-5/goggles.js",
   "aircraft/rudra-10/airframe.js",
+  "aircraft/rudra-10/air-unit.js",
   "aircraft/rudra-10/classroom-scene.js",
   "environment/tabletop.js",
   "environment/showroom.js",
