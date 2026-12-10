@@ -3641,15 +3641,26 @@ layout(location=0) in vec3 aP; uniform mat4 uM, uVP; out vec3 vW; void main(){ v
         arm.add(nd);
       }
     }
-    const noseShell = [[3, 146], [35, 148], [42, 139], [44, 124], [39, 82],
-      [2, 82], [2, 124]];
-    const centerShell = [[2, 82], [39, 82], [39, -82], [2, -82], [0, -33], [0, 33]];
-    const tailShell = [[2, -82], [39, -82], [44, -124], [42, -139], [35, -147],
-      [4, -147], [2, -124]];
+    const shoulderZ = 68;
+    const taperEndZ = 100;
+    const waistCenterZ = 20;
+    const waistEndZ = 42;
+    const noseShell = [[3, 146], [35, 148], [42, 139], [44, taperEndZ], [39, shoulderZ],
+      [2, shoulderZ], [2, taperEndZ]];
+    const centerShell = [
+      [2, shoulderZ], [39, shoulderZ], [39.6, waistEndZ], [39.3, waistCenterZ],
+      [39.3, -waistCenterZ], [39.6, -waistEndZ], [39, -shoulderZ],
+      [2, -shoulderZ], [0.7, -waistEndZ], [0, -waistCenterZ], [0, waistCenterZ], [0.7, waistEndZ]
+    ];
+    const tailShell = [[2, -shoulderZ], [39, -shoulderZ], [44, -taperEndZ], [42, -139], [35, -147],
+      [4, -147], [2, -taperEndZ]];
     const shroudHalfThickness = 2.7;
     const shroudEndHalfWidth = 25;
     const shroudFlare = 26;
-    const shroudTaper = z => clamp((124 - Math.abs(z)) / 42, 0, 1);
+    const shroudTaper = z => clamp((taperEndZ - Math.abs(z)) / (taperEndZ - shoulderZ), 0, 1);
+    const waistInset = 2.4;
+    const waistTaper = z => clamp((waistEndZ - Math.abs(z)) / (waistEndZ - waistCenterZ), 0, 1);
+    const shroudOffset = z => shroudFlare * shroudTaper(z) - waistInset * waistTaper(z);
     const usbOpening = S.rrect(33, 20, 7, 18, 3, 7);
     const noseOpening = S.rrect(22, 105, 16, 17, 5, 7);
     ctx2.sideShrouds = [-1, 1].map(side => {
@@ -3662,16 +3673,13 @@ layout(location=0) in vec3 aP; uniform mat4 uM, uVP; out vec3 vW; void main(){ v
       // Flare the molded cover around the boards and taper it into the nose and tail.
       for (let i = 0; i < geometry.p.length; i += 3) {
         const z = geometry.p[i + 2];
-        const taper = shroudTaper(z);
-        geometry.p[i + 1] -= side * shroudFlare * taper;
-        if (taper > 0 && taper < 1) {
-          const [nx, ny, nz] = geometry.n.slice(i, i + 3);
-          const slope = side * Math.sign(z) * shroudFlare / 42;
-          const normal = v3.norm([nx, ny, nz - slope * ny]);
-          geometry.n[i] = normal[0];
-          geometry.n[i + 1] = normal[1];
-          geometry.n[i + 2] = normal[2];
-        }
+        geometry.p[i + 1] -= side * shroudOffset(z);
+        const slope = -side * (shroudOffset(z + 0.1) - shroudOffset(z - 0.1)) / 0.2;
+        const [nx, ny, nz] = geometry.n.slice(i, i + 3);
+        const normal = v3.norm([nx, ny, nz - slope * ny]);
+        geometry.n[i] = normal[0];
+        geometry.n[i + 1] = normal[1];
+        geometry.n[i + 2] = normal[2];
       }
       const shell = N("bodySideShroud");
       shell.pos[0] = side * shroudEndHalfWidth;
@@ -3684,15 +3692,16 @@ layout(location=0) in vec3 aP; uniform mat4 uM, uVP; out vec3 vW; void main(){ v
         const lip = G2.surface((u, v) => {
           const z = (2 * u - 1) * 143 * side * (top ? 1 : -1);
           const taper = shroudTaper(z);
-          const outerX = shroudEndHalfWidth + shroudFlare * taper + 1.4;
+          const outerX = shroudEndHalfWidth + shroudOffset(z) + 1.4;
           const innerX = Math.min(spineHalfWidth(spine, z), outerX) - 0.5;
           const innerY = top ? D.yTop + 0.25 : 2.75;
-          const endSlope = clamp((Math.abs(z) - 124) / 15, 0, 1);
+          const endSlope = clamp((Math.abs(z) - taperEndZ) / (139 - taperEndZ), 0, 1);
           const tipSlope = clamp((Math.abs(z) - 139) / (z > 0 ? 9 : 8), 0, 1);
           const outerY = top
-            ? 48 - 5 * taper - 2 * endSlope - 7 * tipSlope
-            : 4 + 2 * clamp((Math.abs(z) - 33) / 49, 0, 1) +
-              (z > 0 ? 1 : 2) * clamp((Math.abs(z) - 124) / 23, 0, 1);
+            ? 48 - 5 * taper - 2 * endSlope - 7 * tipSlope +
+              0.6 * clamp((shoulderZ - Math.abs(z)) / (shoulderZ - waistEndZ), 0, 1) - 0.3 * waistTaper(z)
+            : 4 + 2 * clamp((Math.abs(z) - waistCenterZ) / (shoulderZ - waistCenterZ), 0, 1) +
+              (z > 0 ? 1 : 2) * clamp((Math.abs(z) - taperEndZ) / (147 - taperEndZ), 0, 1);
           return [
             side * (innerX + (outerX - innerX) * v - shroudEndHalfWidth),
             innerY + (outerY - innerY) * (top ? v * v : v),
