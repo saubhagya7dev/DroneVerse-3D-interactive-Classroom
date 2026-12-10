@@ -1076,7 +1076,7 @@
       }
     }
     const cam2 = buildCamera();
-    cam2.pos = [0, 31, -126];
+    cam2.pos = [0, 31, -144];
     cam2.rot = [0.42, 0, 0];
     drone2.add(cam2);
     ctx2.cam = cam2;
