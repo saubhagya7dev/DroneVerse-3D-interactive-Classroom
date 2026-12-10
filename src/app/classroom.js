@@ -12,7 +12,6 @@
   const showroomThemes = { dark: buildShowroom("dark"), light: buildShowroom("light") };
   showroom.add(showroomThemes.dark, showroomThemes.light);
   world.add(showroom);
-  const rudra10Rooms = { dark: buildRudra10Showroom("dark"), light: buildRudra10Showroom("light") };
   var HOVER = 262;
   var { drone, ctx } = buildDrone();
   drone.pos = [0, HOVER, 0];
@@ -105,8 +104,7 @@
   var HOME = { theta: 2.37, phi: 1.22, r: 1100, target: [-95, HOVER - 35, 115] };
   var orb = { theta: 2.6, phi: 0.95, r: 1500, target: [0, 300, 0], t: { ...HOME, target: HOME.target.slice() } };
   const rudra5Orbit = orb;
-  const rudra10Home = { theta: 2.86, phi: 1.15, r: 2340, target: [0, 55, 45] };
-  const rudra10Orbit = { ...rudra10Home, target: rudra10Home.target.slice(), t: { ...rudra10Home } };
+  const rudra10Orbit = { ...HOME, target: HOME.target.slice(), t: { ...HOME, target: HOME.target.slice() } };
   let rudra10Active = false;
   function setOrbit(o, instant = false) {
     Object.assign(orb.t, o);
@@ -122,8 +120,7 @@
     orb.r = damp(orb.r, orb.t.r, k, dt);
     for (let i = 0; i < 3; i++) orb.target[i] = damp(orb.target[i], orb.t.target[i], k, dt);
     const sp = Math.sin(orb.phi);
-    const radius = rudra10Active ? Math.min(6000, orb.r * Math.max(1, 1.22 * innerHeight / innerWidth)) : orb.r;
-    cam.eye = [orb.target[0] + radius * sp * Math.sin(orb.theta), orb.target[1] + radius * Math.cos(orb.phi), orb.target[2] + radius * sp * Math.cos(orb.theta)];
+    cam.eye = [orb.target[0] + orb.r * sp * Math.sin(orb.theta), orb.target[1] + orb.r * Math.cos(orb.phi), orb.target[2] + orb.r * sp * Math.cos(orb.theta)];
     if (!inLab() && cam.eye[1] < 12) {
       cam.eye[1] = 12;
     }
@@ -844,7 +841,7 @@
     const fwd = v3.norm(v3.sub(cam.target, cam.eye));
     const right = v3.norm(v3.cross(fwd, [0, 1, 0]));
     const up = v3.cross(right, fwd);
-    const s = (rudra10Active ? v3.dist(cam.eye, cam.target) : orb.r) * 16e-4;
+    const s = orb.r * 16e-4;
     orb.t.target = v3.add(orb.t.target, v3.add(v3.scale(right, -dx * s), v3.scale(up, dy * s)));
   }
   canvas.addEventListener("pointerup", (e) => {
@@ -1342,7 +1339,7 @@
     governor(rawMs);
     if (rudra10Active) {
       updateOrbit(dt);
-      R2.render(rudra10Rooms[settings.appearance], cam);
+      R2.render(showroom, cam);
     } else if (mode === "class") {
       if (settings.autorot && !ptr.down && !st.focus) orb.t.theta += dt * 0.12;
       updateProps(dt, t);
@@ -1441,7 +1438,7 @@
   window.addEventListener("keydown", (e) => {
     if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
     if (rudra10Active) {
-      if (e.key.toLowerCase() === "h") setOrbit(rudra10Home);
+      if (e.key.toLowerCase() === "h") setOrbit(HOME);
       return;
     }
     if (e.key === "Escape") {
