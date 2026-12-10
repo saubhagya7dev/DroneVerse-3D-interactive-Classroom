@@ -232,85 +232,59 @@ function buildShowroom(appearance, aircraft = "rudra5") {
   }
 
   if (isRudra10) {
-    const aircraftPhoto = new Image();
-    const landscapeSource = "{{SHOWROOM_RUDRA10_LANDSCAPE}}";
-    const redraw = display("rudra10FlightMural", flightWall, landscapeSource, (ink, landscape) => {
+    const redraw = display("rudra10FlightMural", flightWall, "{{SHOWROOM_RUDRA10_CINEMATIC}}", (ink, scene) => {
       const x = 399, y = 90, width = 1139, height = 514;
-      const right = x + width, bottom = y + height;
-      const stageX = 887;
-      const stageTop = y + 2, stageBottom = bottom - 33;
-      const stageW = right - stageX, stageH = stageBottom - stageTop;
-      ink.save();
-      ink.beginPath();
-      ink.rect(x, y, width, height);
-      ink.clip();
+      const bottom = y + height;
+      const titleColor = light ? "#222b32" : "#f6ecd9";
+      const copyColor = light ? "#323b42" : "#ddd9ce";
+      const accent = light ? "#87500d" : "#f1b65a";
 
-      ink.fillStyle = light ? "#ece5d6" : "#121a24";
+      ink.fillStyle = light ? "#f6e8d5" : "#142034";
       ink.fillRect(x, y, width, height);
-      ink.save();
-      ink.filter = light ? "brightness(1.11) saturate(.88)" : "brightness(.67) saturate(.8)";
-      mural(ink, landscape, x - 90, y + 8, 625, 320);
-      ink.restore();
-
-      const copyWash = ink.createLinearGradient(x, 0, stageX + 16, 0);
-      copyWash.addColorStop(0, light ? "#f3ead8" : "#111922");
-      copyWash.addColorStop(0.63, light ? "#efe6d7ed" : "#111922e6");
-      copyWash.addColorStop(1, light ? "#e4dbca5e" : "#1018216e");
-      ink.fillStyle = copyWash;
-      ink.fillRect(x, y, stageX - x + 40, height);
-      const baselineWash = ink.createLinearGradient(0, y + 283, 0, bottom);
-      baselineWash.addColorStop(0, light ? "#eee6d700" : "#11192200");
-      baselineWash.addColorStop(1, light ? "#eee6d7" : "#111922");
-      ink.fillStyle = baselineWash;
-      ink.fillRect(x, y + 283, stageX - x + 40, height - 283);
-
-      const stage = ink.createLinearGradient(stageX, 0, right, 0);
-      stage.addColorStop(0, light ? "#2d2b28" : "#16171b");
-      stage.addColorStop(0.14, "#09090a");
-      stage.addColorStop(0.86, "#070709");
-      stage.addColorStop(1, light ? "#1b2024" : "#121720");
-      ink.fillStyle = stage;
-      ink.fillRect(stageX, stageTop, stageW, stageH);
-
-      if (aircraftPhoto.naturalWidth) {
-        // Fit within the stage without cropping the source's blades or antenna tips.
-        const scale = Math.min((stageW - 19) / aircraftPhoto.naturalWidth, (stageH - 13) / aircraftPhoto.naturalHeight);
-        const photoWidth = aircraftPhoto.naturalWidth * scale, photoHeight = aircraftPhoto.naturalHeight * scale;
+      if (scene.naturalWidth) {
         ink.save();
-        ink.filter = light ? "brightness(1.62) contrast(1.035) saturate(.87)" :
-          "brightness(1.43) contrast(1.07) saturate(.94)";
-        ink.drawImage(aircraftPhoto, stageX + (stageW - photoWidth) / 2, stageTop + (stageH - photoHeight) / 2,
-          photoWidth, photoHeight);
+        // The artwork was composed at the mural's aspect ratio, with narrow margins around the aircraft.
+        ink.filter = light ? "none" : "brightness(.81) saturate(.62) contrast(1.07)";
+        ink.drawImage(scene, x, y, width, height);
         ink.restore();
       }
-      trace(ink, [[stageX, stageTop + 19], [stageX, stageBottom - 19]], light ? "#a9854caa" : "#a47e556e", 1.2);
-
-      drawLogo(ink, 459, 137, 235);
-      micro(ink, "INDIAN DEFENCE", 463, 225, 22, accentInk);
-      title(ink, "RUDRA", 452, 325, 99);
-      title(ink, "10", 764, 325, 99, gold);
-      trace(ink, [[464, 355], [743, 355], [769, 370], [817, 370]], gold, 2);
-      micro(ink, "10-INCH FPV PLATFORM", 465, 397, 22);
-      const specs = [["465 mm", "MOTOR DIAGONAL"], ["10 in", "TWO-BLADE PROPS"], ["1200 TVL", "ANALOG CAMERA"]];
-      for (const [i, [value, caption]] of specs.entries()) {
-        const sx = 465 + i * 147;
-        ink.fillStyle = light ? "#eee6d3ed" : "#121c22ed";
-        ink.fillRect(sx, 463, 136, 76);
-        trace(ink, [[sx, 463], [sx + 136, 463]], gold, 1.3);
-        title(ink, value, sx + 11, 495, 25);
-        micro(ink, caption, sx + 11, 520, 12);
+      if (!light) {
+        ink.fillStyle = "#15365b36";
+        ink.fillRect(x, y, width, height);
       }
-      ink.fillStyle = light ? "#302b23" : "#0f1720";
-      ink.fillRect(x, bottom - 34, width, 34);
-      micro(ink, "MRM2-10", 464, bottom - 12, 14, "#ece2cb");
-      trace(ink, [[right - 136, bottom - 16], [right - 102, bottom - 16]], "#ee963b", 3);
-      trace(ink, [[right - 98, bottom - 16], [right - 64, bottom - 16]], "#efe8db", 3);
-      trace(ink, [[right - 60, bottom - 16], [right - 26, bottom - 16]], "#6a9b66", 3);
-      ink.restore();
+
+      const copyWash = ink.createLinearGradient(x, y, x + width * .42, y);
+      copyWash.addColorStop(0, light ? "#fff2dddb" : "#0a1426f5");
+      copyWash.addColorStop(.50, light ? "#f9e8d2c4" : "#111e32df");
+      copyWash.addColorStop(.72, light ? "#f9e8d235" : "#15213756");
+      copyWash.addColorStop(1, light ? "#f9e8d200" : "#15213700");
+      ink.fillStyle = copyWash;
+      ink.fillRect(x, y, width * .42, height);
+
+      const copyX = x + 53;
+      drawLogo(ink, copyX, 135, 187);
+      micro(ink, "INDIAN DEFENCE", copyX, 220, 20, accent);
+      title(ink, "RUDRA", copyX - 5, 308, 81, titleColor);
+      const numberX = copyX - 5 + ink.measureText("RUDRA").width + 15;
+      title(ink, "10", numberX, 308, 81, accent);
+      trace(ink, [[copyX, 335], [copyX + 96, 335]], accent, 3);
+      micro(ink, "10-INCH FPV PLATFORM", copyX, 370, 21, copyColor);
+
+      const specs = [
+        ["465 mm", "MOTOR DIAGONAL", 117],
+        ["10 in", "TWO-BLADE PROPS", 122],
+        ["1200 TVL", "ANALOG CAMERA", 112],
+      ];
+      trace(ink, [[copyX, 427], [copyX + 338, 427]], accent, 1.3);
+      let specX = copyX;
+      for (const [value, caption, column] of specs) {
+        title(ink, value, specX, 465, 27, titleColor);
+        micro(ink, caption, specX, 486, 12, copyColor);
+        specX += column;
+      }
+      micro(ink, "MRM2-10", copyX, bottom - 38, 15, accent);
       registrationCorners(ink, x, y, width, height);
     });
-    aircraftPhoto.onload = redraw;
-    aircraftPhoto.src = "{{SHOWROOM_RUDRA10_PHOTO}}";
     if (!logo.naturalWidth) logo.addEventListener("load", redraw, { once: true });
 
     display("rudra10EngineeringWall", engineeringWall, null, (ink) => {
