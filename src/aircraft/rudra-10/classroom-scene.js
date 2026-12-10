@@ -19,35 +19,78 @@ function buildRudra10ClassroomScene(root, hover) {
 
   const fc = buildRudra10H7().at(0, 26.6, -83);
   const esc = buildRudra10ESC().at(0, 13.2, -83);
-  const battery = buildRudra10Battery().at(0, 85, -5);
+  const pack = RUDRA10_BATTERY;
+  const battery = buildRudra10Battery().at(0, pack.deckY + pack.height / 2, pack.z);
   const vtx = buildRudra10AirUnit().at(0, 14, 61);
   fc.visible = esc.visible = vtx.visible = false;
   drone.add(esc, fc, vtx, battery);
 
-  // These links show the signal relationships in the exploded classroom
-  // model. Their curves serve the display and follow the moving parts.
-  const antennaHarness = new Harness(drone);
+  // Classroom cable bundles follow their components during flight and explosion.
+  const harness = new Harness(drone);
   const antennaBases = drone.children.filter(node => node.name === "receiverAntenna");
   const rearAntenna = drone.find("rearVideoAntenna");
   const linkMats = ["#4c92cb", "#55a885", "#d68540"].map(color => M({ color: hex(color), rough: 0.6 }));
   const controlLeads = antennaBases.map((antenna, index) => {
     const side = Math.sign(antenna.pos[0]);
     const port = vtx.ud.controlPorts[index];
-    return antennaHarness.add({
+    return harness.add({
       key: `rudra10ControlLink${index + 1}`, mat: linkMats[index], r: 0.64, cast: false,
       pts: [[antenna, [0, 0, 0]], [antenna, [-side * 9, -8, 6]], [side * 24, 21, -22],
         [side * 24, 20, 58], [port, [side * 7, 4, 0]], [port, [0, 0.85, 0]]]
     });
   });
-  const videoLead = antennaHarness.add({
+  const videoLead = harness.add({
     key: "rudra10VideoLink", mat: linkMats[2], r: 0.72, cast: false,
     pts: [[vtx.ud.videoPort, [0, 0.85, 0]], [vtx.ud.videoPort, [0, 6, 0]], [23, 20, 43],
       [24, 22, 78], [rearAntenna, [9, -9, 0]], [rearAntenna, [0, 0, 0]]]
   });
-  for (const { node } of antennaHarness.list) {
-    node.visible = false;
-    node.ud.nopick = true;
+  const powerBank = drone.find("rearPowerPanel");
+  const gps = drone.find("gpsCover");
+  const camera = drone.find("cameraAssembly");
+  const airUnitSocket = vtx.find("airUnitHarnessHousing");
+  const plug = N("batteryPowerPlug", G2.rbox(19, 8, 9.6, 1.1, 4), MAT.xt60).at(0, 9.6, 0);
+  powerBank.add(plug);
+  const leadMaterial = (color) => M({ color: hex(color), rough: 0.72 });
+  const controlJacket = leadMaterial("#597b9b");
+  const videoJacket = leadMaterial("#a36e40");
+  const powerJacket = leadMaterial("#99433a");
+  const sensorJacket = leadMaterial("#50816d");
+  const returnJacket = leadMaterial("#393d46");
+  function cable(name, mat, pts, opt = {}) {
+    return harness.add({ key: "rudra10" + name, mat, pts, r: 1, cast: false, ...opt });
   }
+
+  const batteryExitZ = pack.length / 2;
+  const batteryLeads = [-1, 1].map(side => cable(side < 0 ? "BatteryPower" : "BatteryReturn",
+    side < 0 ? powerJacket : returnJacket, [
+      [battery, [side * 4, -pack.height / 2 + 9, batteryExitZ]],
+      [battery, [side * 4, -pack.height / 2 + 10, batteryExitZ + 6]],
+      [plug, [side * 5, 20, -17]], [plug, [side * 5, 13, -5]], [plug, [side * 5, 4, -2]]
+    ], { r: 1.65, exterior: true }));
+
+  const fcEsc = cable("FcEsc", controlJacket, [
+    [fc, [5.6, 2.4, -19.2]], [fc, [5.6, 2.4, -23.8]],
+    [esc, [3, 8, -27]], [esc, [3, 2.5, -22]]
+  ], { flat: [7, 1.35] });
+  const cameraFc = cable("CameraFc", videoJacket, [
+    [camera, [0, 4, 5]], [camera, [-8, 4, 15]], [fc, [-12, 3.5, -28]],
+    [fc, [-6.6, 2.4, -19.2]]
+  ], { flat: [3.2, 1.3] });
+  const airUnitFc = cable("AirUnitFc", controlJacket, [
+    [airUnitSocket, [0, 0, 1.8]], [vtx, [28, 6, 23]], [vtx, [34, 7, 6]],
+    [34, 23, 9], [33, 27, -43], [fc, [17, 2.4, 24]], [fc, [6.9, 2.4, 19.2]]
+  ], { flat: [4.2, 1.45] });
+  const bankEsc = cable("PowerBankEsc", powerJacket, [
+    [powerBank, [-5, -2, -1]], [powerBank, [-15, -13, -9]],
+    [-26, 16, 33], [-28, 16, -35], [esc, [-10, 3, 28]], [esc, [-6.5, 1.5, 20]]
+  ], { flat: [3.8, 1.55] });
+  const bankAirUnit = cable("PowerBankAirUnit", powerJacket, [
+    [powerBank, [6, -2, 0]], [powerBank, [13, -7, 9]], [vtx, [19, 11, 23]],
+    [airUnitSocket, [3.5, 0, 2]]
+  ], { flat: [3.4, 1.45] });
+  const gpsFc = cable("GpsFc", sensorJacket, [
+    [gps, [-6, 37, 10]], [gps, [-14, 33, 15]], [fc, [-22, 5, -4]], [fc, [-19.4, 2.4, 1]]
+  ], { flat: [3.4, 1.3] });
   const nodes = new Map();
   root.traverse(node => {
     const list = nodes.get(node.name) || [];
@@ -85,6 +128,18 @@ function buildRudra10ClassroomScene(root, hover) {
       node, name: motorNames[index], sign: Math.sign(node.pos[0] * node.pos[2]), output: 0,
       spin: node.children.filter(child => ["ventedMotorCrown", "twoBladePropeller", "propNut", "shaftTip"].includes(child.name))
     }));
+  const motorLeads = motors.map(({ node }, i) => {
+    const side = Math.sign(node.pos[0]), end = Math.sign(node.pos[2]);
+    const arm = nodes.get("carbonArm").find(item => Math.sign(item.pos[0]) === side && Math.sign(item.pos[2]) === end);
+    return cable("EscMotor" + (i + 1), controlJacket, [
+      [esc, [side * 20, 2, end * 7]], [esc, [side * 25, 3, end * 10]],
+      [arm, [37, 17, 2]], [node, [-side * 21, 9, -end * 11]], [node, [-side * 9, 11, -end * 4]]
+    ], { flat: [4, 1.5] });
+  });
+  for (const { node, exterior } of harness.list) {
+    node.visible = !!exterior;
+    node.ud.nopick = true;
+  }
   const links = N("rudra10Signals");
   links.ud.nopick = true;
   links.visible = false;
@@ -95,14 +150,12 @@ function buildRudra10ClassroomScene(root, hover) {
   const video = M({ color: hex("#ff8a25"), unlit: true, emis: [0.52, 0.12, 0] });
   const power = M({ color: hex("#e9c052"), unlit: true, emis: [0.36, 0.24, 0.02] });
   const data = M({ color: hex("#55d1a5"), unlit: true, emis: [0.02, 0.26, 0.15] });
-  const powerBank = nodes.get("rearPowerPanel")[0];
-  const gps = nodes.get("gpsCover")[0];
-  const camera = nodes.get("camGlass")[0];
   const pulseShape = G2.sphere(2.9, 10, 8);
+  const wirePulseShape = G2.sphere(1.55, 9, 7);
   const controlSource = () => radio.ud.antenna.wp([0, 9, 0]);
-  function pulseRoute(group, from, to, rise, material, lead = null, count = 5) {
-    return { group, from, to, rise, lead, dots: Array.from({ length: count }, () => {
-      const dot = N("rudra10Pulse", pulseShape, material);
+  function pulseRoute(group, from, to, rise, material, lead = null, count = 5, direction = 1, phase = 0) {
+    return { group, from, to, rise, lead, direction, phase, dots: Array.from({ length: count }, () => {
+      const dot = N("rudra10Pulse", lead || rise === 0 ? wirePulseShape : pulseShape, material);
       dot.cast = false;
       dot.ud.nopick = true;
       group.add(dot);
@@ -110,41 +163,57 @@ function buildRudra10ClassroomScene(root, hover) {
     }) };
   }
 
-  // Animated paths show subsystem relationships in the classroom.
+  // Wired pulses reuse the rendered bundle curve. Shared bundles can carry
+  // separate simulated traffic in opposite directions.
+  const wireRoute = (lead, material, count = 4, direction = 1, phase = 0) =>
+    pulseRoute(links, null, null, 0, material, lead, count, direction, phase);
+  const videoCap = rearAntenna.find("roundedAntennaCap");
   const routes = [
-    ...nodes.get("whipTip").map((antenna, index) => [controlSource, () => antenna.wp(), 88 + index * 35, control, null, 12]),
-    ...controlLeads.map(lead => [null, null, 0, control, lead]),
-    [() => vtx.wp([6, 9, 0]), () => fc.wp([8, 4, 10]), 11, control],
-    [() => fc.wp([-9, 0, -15]), () => esc.wp([-10, 3, -13]), 8, control],
-    [() => esc.wp([11, 3, -13]), () => fc.wp([10, 0, -15]), 8, data],
-    ...motors.map(({ node }) => [() => esc.wp([Math.sign(node.pos[0]) * 20, 2, 0]), () => node.wp([0, 8, 0]), 23, control]),
-    [() => gps.wp([0, 32, 0]), () => fc.wp([0, 4, -11]), 10, data],
-    [() => battery.wp([0, 3, 64]), () => powerBank.wp(), 16, power],
-    [() => powerBank.wp([-8, -4, 0]), () => esc.wp([0, 2, 20]), 14, power],
-    [() => powerBank.wp([8, -4, 0]), () => vtx.wp([13, 4, 0]), 6, power],
-    [() => esc.wp([-12, 3, 12]), () => fc.wp([-12, 2, 11]), 6, power],
-    [() => fc.wp([-14, 2, -10]), () => camera.wp(), 14, power],
-    [() => fc.wp([-6, 3, -12]), () => gps.wp([0, 30, 0]), 12, power],
-    [() => camera.wp(), () => fc.wp([-5, 4, -14]), 24, video],
-    [() => fc.wp([-16, 4, 5]), () => vtx.wp([-10, 8, 0]), 19, video],
-    [null, null, 0, video, videoLead],
-    [() => nodes.get("roundedAntennaCap")[0].wp(), () => goggles.ud.receiver.wp([-14, 7.5, -2.85]), 88, video, null, 12]
-  ].map(route => pulseRoute(links, ...route));
+    ...antennaBases.flatMap((antenna, index) => {
+      const tip = antenna.find("whipTip");
+      const saddle = antenna.find("antennaSaddle");
+      return [
+        pulseRoute(links, controlSource, () => tip.wp(), 88 + index * 35, control, null, 12),
+        pulseRoute(links, () => tip.wp(), () => saddle.wp(), 0, control, null, 3),
+        pulseRoute(links, () => saddle.wp(), () => antenna.wp(), 0, control, null, 4)
+      ];
+    }),
+    ...controlLeads.map(lead => wireRoute(lead, control)),
+    wireRoute(airUnitFc, control, 5),
+    wireRoute(airUnitFc, video, 5, -1, 0.13),
+    wireRoute(fcEsc, control, 2),
+    wireRoute(fcEsc, data, 2, -1, 0.13),
+    wireRoute(fcEsc, power, 2, -1, 0.28),
+    ...motorLeads.map(lead => wireRoute(lead, control, 5)),
+    wireRoute(gpsFc, data, 2),
+    wireRoute(gpsFc, power, 2, -1, 0.13),
+    wireRoute(batteryLeads[0], power, 3),
+    wireRoute(bankEsc, power, 5),
+    wireRoute(bankAirUnit, power, 2),
+    wireRoute(cameraFc, video, 3),
+    wireRoute(cameraFc, power, 2, -1, 0.17),
+    wireRoute(videoLead, video),
+    pulseRoute(links, () => rearAntenna.wp(), () => videoCap.wp(), 0, video, null, 5),
+    pulseRoute(links, () => videoCap.wp(),
+      () => goggles.ud.receiver.wp([-14, 7.5, -2.85]), 88, video, null, 12)
+  ];
   routes.push(pulseRoute(servoSignals, () => fc.wp(), () => servo.wp([0, 22, 0]), 35,
     M({ color: hex("#ffdc58"), unlit: true })));
 
   function updateLinks(time) {
-    if (!links.visible && !servoSignals.visible && !antennaHarness.list[0].node.visible) return;
     root.update(null);
-    antennaHarness.update();
-    for (const { group, from, to, rise, lead, dots } of routes) {
+    harness.update();
+    const paths = new Map();
+    for (const { group, from, to, rise, lead, direction, phase, dots } of routes) {
       if (!group.visible) continue;
-      const path = lead ? G2.catmull(antennaHarness.resolve(lead), 4) : null;
+      if (lead && !paths.has(lead)) paths.set(lead, G2.catmull(lead.cur, lead.seg || 5));
+      const path = paths.get(lead);
       const start = path ? null : from(), end = path ? null : to();
       for (const [i, dot] of dots.entries()) {
-        const t = (time * 0.55 + i / dots.length) % 1;
+        const progress = (time * (lead ? 0.7 : 0.44) + phase + i / dots.length) % 1;
+        const t = direction < 0 ? 1 - progress : progress;
         if (path) {
-          const step = t * (path.length - 1), index = Math.floor(step);
+          const step = t * (path.length - 1), index = Math.min(path.length - 2, Math.floor(step));
           dot.pos = drone.wp(v3.lerp(path[index], path[index + 1], step - index));
         } else {
           dot.pos = v3.lerp(start, end, t);
@@ -158,7 +227,8 @@ function buildRudra10ClassroomScene(root, hover) {
     for (const [node, delta] of offsets) node.off = v3.scale(delta, amount);
     nodes.get("enclosedBody")[0].fade = 1 - 0.84 * Math.max(amount, revealBoards ? 0.9 : 0);
     fc.visible = esc.visible = vtx.visible = revealBoards || amount > 0.045;
-    for (const { node } of antennaHarness.list) node.visible = amount > 0.12;
+    nodes.get("upperCarbonPlate")[0].fade = links.visible ? 0.36 + 0.64 * amount : 1;
+    for (const { node, exterior } of harness.list) node.visible = !!exterior || revealBoards || amount > 0.12;
   }
 
   const videoScene = N("rudra10VideoCourse");

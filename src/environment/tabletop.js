@@ -175,12 +175,13 @@ function drawRudra10Plan(ink, x, y, scale, light) {
     }
     ink.restore();
   }
-  for (const station of RUDRA10_STRAP_STATIONS) {
+  for (const station of RUDRA10_BATTERY.strapStations) {
     for (const side of [-1, 1]) rectangle(side * RUDRA10_STRAP_SLOT_X - 1.45, station - 11.5, 2.9, 23, 1.4, line);
-    rectangle(-40, station - 10.5, 80, 21, 3, accent);
+    rectangle(-34, station - 10.5, 68, 21, 3, accent);
   }
   ink.setLineDash([5, 4]);
-  rectangle(-37, -71, 74, 132, 5, detail);
+  const { width, length, z } = RUDRA10_BATTERY;
+  rectangle(-width / 2, z - length / 2, width, length, 4, detail);
   ink.setLineDash([]);
   rectangle(-14, -137, 28, 28, 6, line);
   rectangle(-24, 64, 48, 14, 3, accent);
