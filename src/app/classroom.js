@@ -14,6 +14,7 @@
   world.add(showroom);
   const rudra10Scene = N("rudra10Scene");
   let rudra10Rig;
+  let rudra10UI;
   var HOVER = 262;
   var { drone, ctx } = buildDrone();
   drone.pos = [0, HOVER, 0];
@@ -131,7 +132,7 @@
     cam.target = orb.target;
   }
   var mode = "class";
-  const inLab = () => !rudra10Active && mode === "lab";
+  const inLab = () => rudra10Active ? rudra10UI.view === "lab" : mode === "lab";
   var st = { focus: null, open: false, iso: null, section: false, flip: false, explode: 0, armed: false, propsOut: true, sticks: false, rf: false, pip: false, quiz: null, servoLink: false };
   var settings = { labels: true, density: "key", coverClear: false, xray: false, wires: true, dims: false, shadows: true, quality: new URLSearchParams(location.search).get("q") || "fast", appearance: "dark", float: true, autorot: false, ghost: false, units: "mm", theme: "stealth", spread: 1.3, designators: false, ctrl: "rf", video: "analog" };
   {
@@ -764,10 +765,15 @@
     if (rudra10Active === nextIsRudra10) return;
 
     if (nextIsRudra10) {
-      if (!rudra10Rig) rudra10Rig = buildRudra10ClassroomScene(rudra10Scene, HOVER);
+      if (!rudra10Rig) {
+        rudra10Rig = buildRudra10ClassroomScene(rudra10Scene, HOVER);
+        rudra10UI = new Rudra10Classroom(rudra10Rig, { setOrbit, home: rudra10Home,
+          openLab: openRudra10Lab, closeLab: closeRudra10Lab });
+      }
       world.remove(showroom);
       rudra10Scene.add(showroom);
     } else {
+      if (inLab()) closeRudra10Lab();
       rudra10Scene.remove(showroom);
       world.add(showroom);
     }
@@ -777,6 +783,7 @@
     pickDirty = true;
     canvas.classList.remove("hov");
     document.body.classList.toggle("rudra10-active", rudra10Active);
+    $3("#rudra10Tools").hidden = !rudra10Active;
     for (const button of aircraftButtons) {
       button.setAttribute("aria-pressed", String(button.dataset.aircraft === aircraft));
     }
@@ -865,7 +872,15 @@
       ptr.down = false;
       return;
     }
-    if (!rudra10Active && ptr.down && !ptr.moved && e.button === 0) click(e.clientX, e.clientY);
+    if (ptr.down && !ptr.moved && e.button === 0) {
+      if (rudra10Active) {
+        R2.render(rudra10Scene, cam);
+        R2.renderPick(0.5);
+        const id = R2.pickAt(e.clientX, e.clientY);
+        const part = rudra10Rig.parts[id - 1];
+        if (part) rudra10UI.select(part);
+      } else click(e.clientX, e.clientY);
+    }
     ptr.down = false;
   });
   canvas.addEventListener("dblclick", (e) => {
@@ -1180,7 +1195,8 @@
       syncHash();
     },
     setMode(m) {
-      setMode(m);
+      if (rudra10Active && inLab() && m === "class") closeRudra10Lab();
+      else setMode(m);
     },
     startQuiz,
     answerQuiz,
@@ -1297,6 +1313,18 @@
     ui.sync();
   }
   var savedOrbit = null;
+  function openRudra10Lab() {
+    if (mode === "lab") setOrbit({ theta: 0.42, phi: 0.95, r: 190, target: [0, 4, 4] });
+    else lab.enter(orb, setOrbit);
+  }
+  function closeRudra10Lab() {
+    ui.closeGuide();
+    if (mode !== "lab") {
+      lab.exit();
+      R2.shadowBox = { c: [0, 120, 0], r: 640 };
+    }
+    rudra10UI.reset();
+  }
   function syncHash() {
     const h2 = st.focus ? "part=" + st.focus.key : st.iso ? "sys=" + st.iso : "";
     history.replaceState(null, "", h2 ? "#" + h2 : location.pathname);
@@ -1351,11 +1379,13 @@
     last = now;
     const t = (now - t0) / 1e3;
     governor(rawMs);
-    if (rudra10Active) {
-      rudra10Rig.drone.pos[1] = hoverHeight(t);
+    if (rudra10Active && !inLab()) {
+      rudra10UI.update(dt, t, hoverHeight(t));
       updateOrbit(dt);
       R2.render(rudra10Scene, cam);
-    } else if (mode === "class") {
+      rudra10UI.drawMarkers(R2);
+      if (!rudra10UI.video.hidden) drawCameraPreview(rudra10Rig.fpvCamera, rudra10UI.video, rudra10Scene);
+    } else if (!inLab()) {
       if (settings.autorot && !ptr.down && !st.focus) orb.t.theta += dt * 0.12;
       updateProps(dt, t);
       const targetAng = (servoPW - 1500) / 1e3 * Math.PI;
@@ -1397,7 +1427,7 @@
       lab.update(dt, t, orb);
       updateOrbit(dt);
       lab.render(cam);
-      ui.frame(dt, t);
+      if (!rudra10Active) ui.frame(dt, t);
     }
     if (!window.__classroomReady) {
       window.__classroomReady = true;
@@ -1409,23 +1439,26 @@
     }
     requestAnimationFrame(loop);
   }
-  function renderPip(t) {
-    const el3 = $3("#pip");
-    const r = el3.getBoundingClientRect();
+  function drawCameraPreview(cameraNode, display, root) {
+    const r = display.getBoundingClientRect();
+    if (!r.width || !r.height) return;
     const pr = R2.pixelRatio;
     const ch = canvas.height;
     const vp = [Math.round(r.left * pr), Math.round(ch - r.bottom * pr), Math.round(r.width * pr), Math.round(r.height * pr)];
-    const cn = camNode();
-    const cameraVisible = cn.visible;
-    const cw = cn.world;
+    const cw = cameraNode.world;
     const eye = m4.point(cw, [0, 0, -16]);
     const fwd = v3.norm(m4.dir(cw, [0, 0, -1]));
     const up = v3.norm(m4.dir(cw, [0, 1, 0]));
     const fcam = { fov: 78 * Math.PI / 180, near: 1.5, far: 16e3, eye, target: v3.add(eye, v3.scale(fwd, 100)), up };
+    R2.render(root, fcam, { noShadow: true, viewport: vp, clear: [0.86, 0.88, 0.9, 1] });
+  }
+  function renderPip() {
+    const cn = camNode();
+    const cameraVisible = cn.visible;
     pipEnv.visible = true;
     showroom.visible = false;
     cn.visible = false;
-    R2.render(scene, fcam, { noUpdate: false, noShadow: true, viewport: vp, clear: [0.86, 0.88, 0.9, 1] });
+    drawCameraPreview(cn, $3("#pip"), scene);
     pipEnv.visible = false;
     showroom.visible = true;
     cn.visible = cameraVisible;
@@ -1453,7 +1486,9 @@
   window.addEventListener("keydown", (e) => {
     if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
     if (rudra10Active) {
-      if (e.key.toLowerCase() === "h") setOrbit(rudra10Home);
+      if (inLab()) return lab.key(e);
+      if (e.key === "Escape") { rudra10UI.toggleMenu(false); rudra10UI.closePanel(); }
+      if (e.key.toLowerCase() === "h") rudra10UI.reset();
       return;
     }
     if (e.key === "Escape") {

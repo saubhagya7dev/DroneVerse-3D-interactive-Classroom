@@ -408,8 +408,64 @@ body.dark #aircraftSwitch{background:rgba(12,17,24,.9);border-color:#bec8d278}
 #rudra10Title{display:none}
 .rudra10-active #rudra10Title{display:block}
 body.light #rudra10Title{color:var(--ink)}
-.rudra10-active :is(#cfgPill,#crumb,#master,#rail,#mk,#fbar,#co,#hint,#toast,#sticks,#pip,#flowLegend,#panel,#svp,#dlgbg,#dlg,#labbar,#labtask,#heat),
+.rudra10-active :is(#cfgPill,#crumb,#master,#rail,#fbar,#co,#hint,#sticks,#pip,#flowLegend,#panel,#svp),
+.rudra10-active:not(.rudra10-lab) :is(#mk,#toast,#labbar,#labtask,#heat,#dlgbg,#dlg),
 .rudra10-active #settings > :not(.appearance-row){display:none!important}
+
+#rudra10Tools [hidden]{display:none!important}
+#rudra10Master{left:16px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:10px;z-index:9}
+#rudra10MasterTab{width:42px;padding:15px 0;display:flex;align-items:center;flex-direction:column;gap:8px}
+#rudra10MasterTab svg{width:16px;height:16px}
+#rudra10MasterTab b{writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:2.5px;font-size:10.5px}
+#rudra10MasterMenu{display:none;max-height:66vh;overflow:auto;padding:8px}
+#rudra10Master.open #rudra10MasterMenu{display:block;width:219px}
+#rudra10Rail{right:16px;top:50%;transform:translateY(-50%);display:grid;gap:8px;justify-items:end;z-index:7}
+#rudra10Rail .rlist{max-height:50vh;overflow:auto}
+#rudra10Markers{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#rudra10Markers .mk{padding:0}
+#rudra10Panel{right:66px;top:84px;width:min(355px,calc(100vw - 82px));max-height:calc(100vh - 110px);display:flex;flex-direction:column;z-index:8}
+#rudra10Panel header{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line);font-size:13px}
+#rudra10Panel header button{font-size:18px;padding:0 5px}
+#rudra10PanelBody{overflow:auto;padding:8px 12px 12px}
+#rudra10PanelBody p{margin:4px 0 10px;color:var(--ink2)}
+#rudra10PanelBody .btnw{margin:4px 0;padding:6px 10px}
+.r10-part{width:100%;text-align:left;align-items:baseline}
+.r10-source{font-size:11px}
+.r10-servo-label{display:block;margin:6px 0}
+.r10-servo-label output{float:right}
+.r10-servo-label input{width:100%;margin:6px 0}
+#rudra10Flight{right:66px;bottom:16px;padding:10px;display:flex;gap:9px;align-items:flex-end}
+#rudra10Flight .stk b{left:calc(50% - 15px);top:calc(50% - 15px)}
+.mixReadouts{min-width:106px;font:600 10px/1.45 ui-monospace,Consolas,monospace;color:var(--ink2)}
+.mixReadouts output{float:right;margin-left:6px}
+.mixReadouts .bar{height:4px;margin:2px 0 4px;background:var(--line);border-radius:3px;overflow:hidden}
+.mixReadouts .bar i{display:block;height:100%;width:0;background:var(--acc)}
+#rudra10FlowLegend{bottom:16px;left:66px;padding:9px 12px;font-weight:700}
+#rudra10FlowLegend i{display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;background:#3a8bff}
+#rudra10FlowLegend div:nth-child(2) i{background:#ff8a25}
+#rudra10FlowLegend small{color:var(--ink2);font-weight:500}
+#rudra10Video{bottom:16px;right:66px;width:244px;aspect-ratio:16/9;overflow:hidden;pointer-events:none;background:transparent!important;border-color:var(--acc)!important}
+#rudra10Video span{position:absolute;left:8px;top:7px;color:white;background:#16191cce;border-radius:4px;padding:2px 5px;font:700 10px ui-monospace,Consolas,monospace}
+.rudra10-lab :is(#rudra10Rail,#rudra10Markers),.rudra10-lab #mk .mk:not(.lab){display:none}
+.rudra10-lab #labbar{top:83px}
+.rudra10-lab :is(#labtask,#heat){top:129px}
+.r10-lab-description{display:none}
+.rudra10-lab .r10-lab-description{display:block;color:var(--ink2);font-size:11px}
+body.light #rudra10MasterMenu .mi{color:var(--ink)}
+
+@media(max-width:700px){
+  #rudra10Master{left:8px}
+  #rudra10Rail{right:8px}
+  #rudra10Master.open #rudra10MasterMenu{width:185px}
+  #rudra10Panel{right:55px;top:110px;width:min(330px,calc(100vw - 108px));max-height:calc(100vh - 126px)}
+  #rudra10Flight{right:8px;bottom:8px}
+  #rudra10Video{right:8px;bottom:81px;width:min(210px,55vw)}
+  #rudra10FlowLegend{left:auto;right:8px;bottom:8px}
+  .rudra10-lab #labbar{top:108px;max-width:calc(100vw - 16px);overflow-x:auto}
+  .rudra10-lab #labbar .tool{flex:none}
+  .rudra10-lab :is(#labtask,#heat){top:158px}
+  .rudra10-lab #labtask{width:min(260px,calc(100vw - 76px));max-height:38vh}
+}
 </style>
 </head>
 <body class="dark">
@@ -448,6 +504,25 @@ body.light #rudra10Title{color:var(--ink)}
 <div id="labbar" class="ui glass"></div>
 <div id="labtask" class="ui glass"></div>
 <div id="heat" class="ui glass"></div>
+<div id="rudra10Tools" hidden>
+  <div id="rudra10Master" class="ui">
+    <button id="rudra10MasterTab" class="glass" type="button" aria-controls="rudra10MasterMenu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg><b>MASTER</b></button>
+    <div id="rudra10MasterMenu" class="glass"></div>
+  </div>
+  <div id="rudra10Rail" class="ui"></div>
+  <div id="rudra10Markers"></div>
+  <section id="rudra10Panel" class="ui glass" aria-labelledby="rudra10PanelTitle" hidden>
+    <header><strong id="rudra10PanelTitle"></strong><button id="rudra10PanelClose" type="button" aria-label="Close panel">×</button></header>
+    <div id="rudra10PanelBody"></div>
+  </section>
+  <div id="rudra10Flight" class="ui glass" aria-label="Simulated flight controls" hidden></div>
+  <div id="rudra10FlowLegend" class="ui glass" hidden>
+    <div><i></i>Controller to aircraft</div>
+    <div><i></i>Camera to goggles</div>
+    <small>Simulated control and analog video</small>
+  </div>
+  <div id="rudra10Video" class="ui glass" hidden><span>SIMULATED FPV</span></div>
+</div>
 <div id="loader"><div><span>Building the classroom…</span><i></i></div></div>
 <script>
 // Startup diagnostics: never leave the classroom behind an endless loader.
@@ -7071,9 +7146,16 @@ function buildRudra10Aircraft() {
 }
 function buildRudra10ClassroomScene(root, hover) {
   const drone = buildRudra10Aircraft().at(0, hover, 0);
-  const radio = buildRadio().at(-400, 0, 365).ry(2.35);
-  const goggles = buildGoggles().at(405, 0, 280).ry(-2.2);
-  const { root: servoBench, servo } = buildServo();
+  const wasMuted = muted;
+  let radio, goggles, servoBench, servo;
+  mute(true);
+  try {
+    radio = buildRadio().at(-400, 0, 365).ry(2.35);
+    goggles = buildGoggles().at(430, 0, -146).ry(0.85);
+    ({ root: servoBench, servo } = buildServo());
+  } finally {
+    mute(wasMuted);
+  }
   servoBench.at(-318, 0, -224).ry(-0.85);
   servoBench.visible = false;
   const shadow = N("rudra10Shadow", G2.plane(500, 490), MAT.shadowBlob).at(0, 0.55, 0);
@@ -7097,6 +7179,7 @@ function buildRudra10ClassroomScene(root, hover) {
 
   const fc = electronics("rudra10FlightController", 27, 37, 40);
   const esc = electronics("rudra10ESC", 16, 37, 40);
+  const vtx = electronics("rudra10VideoTransmitter", 21, 33, 28).at(0, 21, 52);
   const nodes = new Map();
   root.traverse(node => {
     const list = nodes.get(node.name) || [];
@@ -7125,6 +7208,7 @@ function buildRudra10ClassroomScene(root, hover) {
   separate(["rearVideoAntenna"], [0, 77, 57]);
   separate(["rudra10FlightController"], [0, 47, 0]);
   separate(["rudra10ESC"], [0, 5, 0]);
+  separate(["rudra10VideoTransmitter"], [0, 34, 30]);
 
   const motorNames = ["Rear right", "Front right", "Rear left", "Front left"];
   const motors = nodes.get("rudra10Motor").toSorted((a, b) => b.pos[0] - a.pos[0] || b.pos[2] - a.pos[2])
@@ -7135,27 +7219,38 @@ function buildRudra10ClassroomScene(root, hover) {
   const links = N("rudra10Signals");
   links.ud.nopick = true;
   links.visible = false;
-  root.add(links);
+  const servoSignals = N("rudra10ServoSignals");
+  servoSignals.visible = false;
+  root.add(links, servoSignals);
   const control = M({ color: hex("#3a8bff"), unlit: true, emis: [0.02, 0.13, 0.7] });
   const video = M({ color: hex("#ff8a25"), unlit: true, emis: [0.52, 0.12, 0] });
   const pulseShape = G2.sphere(2.9, 10, 8);
   const controlSource = () => radio.ud.antenna.wp([0, 9, 0]);
+  function pulseRoute(group, from, to, rise, material) {
+    return { group, from, to, rise, dots: Array.from({ length: 12 }, () => {
+      const dot = N("rudra10Pulse", pulseShape, material);
+      dot.cast = false;
+      dot.ud.nopick = true;
+      group.add(dot);
+      return dot;
+    }) };
+  }
+
   const routes = [
     ...nodes.get("whipTip").map((antenna, index) => [controlSource, () => antenna.wp(), 88 + index * 35, control]),
-    [() => nodes.get("camGlass")[0].wp(), () => nodes.get("roundedAntennaCap")[0].wp(), 44, video],
+    ...nodes.get("mountMarker").map(mount => [() => mount.wp(), () => fc.wp(), 12, control]),
+    [() => nodes.get("camGlass")[0].wp(), () => vtx.wp(), 35, video],
+    [() => vtx.wp(), () => nodes.get("roundedAntennaCap")[0].wp(), 22, video],
     [() => nodes.get("roundedAntennaCap")[0].wp(), () => goggles.ud.receiver.wp([-14, 7.5, -2.85]), 88, video]
-  ].map(([from, to, rise, material]) => ({ from, to, rise, dots: Array.from({ length: 12 }, () => {
-    const dot = N("rudra10Pulse", pulseShape, material);
-    dot.cast = false;
-    dot.ud.nopick = true;
-    links.add(dot);
-    return dot;
-  }) }));
+  ].map(route => pulseRoute(links, ...route));
+  routes.push(pulseRoute(servoSignals, () => fc.wp(), () => servo.wp([0, 22, 0]), 35,
+    M({ color: hex("#ffdc58"), unlit: true })));
 
   function updateLinks(time) {
-    if (!links.visible) return;
+    if (!links.visible && !servoSignals.visible) return;
     root.update(null);
-    for (const { from, to, rise, dots } of routes) {
+    for (const { group, from, to, rise, dots } of routes) {
+      if (!group.visible) continue;
       const start = from(), end = to();
       for (const [i, dot] of dots.entries()) {
         const t = (time * 0.55 + i / dots.length) % 1;
@@ -7168,10 +7263,10 @@ function buildRudra10ClassroomScene(root, hover) {
   function updateExplosion(amount, revealBoards) {
     for (const [node, delta] of offsets) node.off = v3.scale(delta, amount);
     nodes.get("enclosedBody")[0].fade = 1 - 0.84 * amount;
-    fc.visible = esc.visible = revealBoards || amount > 0.045;
+    fc.visible = esc.visible = vtx.visible = revealBoards || amount > 0.045;
   }
 
-  return { root, drone, radio, goggles, servoBench, servo, motors, parts, links, updateExplosion, updateLinks,
+  return { root, drone, radio, goggles, servoBench, servo, motors, parts, links, servoSignals, updateExplosion, updateLinks,
     fpvCamera: nodes.get("camera")[0] };
 }
 const tabletopParts = [
@@ -8026,6 +8121,8 @@ const RUDRA10_COMPONENTS = [
   { id: "power", nodes: ["rearPowerPanel"], name: "Power connector bank", qty: "3", type: "Electronics", detail: "A central XT90 and two smaller XT60 connectors sit across the rear plate." },
   { id: "fc", nodes: ["rudra10FlightController"], name: "H7 QuadCore flight controller", qty: "1", type: "Electronics", detail: "The manual specifies an STM32H743 processor. Exploded View shows an illustrative board layer." },
   { id: "esc", nodes: ["rudra10ESC"], name: "AM32 electronic speed controller", qty: "1 assembly", type: "Electronics", detail: "The 30 × 30 system controls the motors. Exploded View shows its position schematically." },
+  { id: "vtx", nodes: ["rudra10VideoTransmitter"], name: "Analog video transmitter", qty: "1", type: "Electronics", detail: "The manual lists an onboard 5.8 GHz analog video transmitter. Its board in Exploded View is illustrative." },
+  { id: "service", nodes: ["sideAccessFrame"], name: "Service access", qty: "1 area", type: "Electronics", detail: "The component drawing identifies USB-C, DFU, and Bind controls along the body." },
   { id: "gps", nodes: ["gpsCover"], name: "GPS cover and sensors", qty: "1", type: "Electronics", detail: "The GPS module includes a compass and the aircraft has an auxiliary barometer." },
   { id: "camera", nodes: ["cameraAssembly"], name: "Orqa Justice FPV camera", qty: "1", type: "Electronics", detail: "Front-mounted 1200 TVL analog camera. The simulated video preview uses its viewpoint." },
   { id: "rx", nodes: ["receiverAntenna"], name: "Control receiver antennas", qty: "2", type: "Electronics", detail: "The two color-coded mounts serve the aircraft’s dual control link." },
@@ -8105,6 +8202,51 @@ const RUDRA10_INSPECTIONS = [
     fasteners: "Use the correct supplied mounting hardware. FC isolation gummies reduce propeller-induced sensor noise and help protect the IMU from shock. The supplied manuals do not publish all frame screw lengths or plate thicknesses.",
     servo: "Payload options depend on the installed accessory. The FC manual documents a 7-pin payload connector with GHST passthrough, UART and GPIOs; no servo model is specified for RUDRA MR1- 5."
   };
+  function makeClassroomStick(side, controls) {
+    const wrapper = el("div"), pad = el("div", "stk"), knob = el("b");
+    const left = side === "L";
+    const label = left ? "Throttle · Yaw" : "Pitch · Roll";
+    pad.tabIndex = 0;
+    pad.setAttribute("aria-label", `${label}. Use arrow keys or drag.`);
+    pad.append(knob);
+    wrapper.append(pad, el("div", "stkl", label.toUpperCase()));
+    const set = event => {
+      const r = pad.getBoundingClientRect();
+      const x = clamp((event.clientX - r.left) / r.width * 2 - 1, -1, 1);
+      const y = clamp((event.clientY - r.top) / r.height * 2 - 1, -1, 1);
+      if (left) {
+        controls.yaw = x;
+        controls.thr = (1 - y) / 2;
+      } else {
+        controls.roll = x;
+        controls.pitch = -y;
+      }
+    };
+    pad.onpointerdown = event => { pad.setPointerCapture(event.pointerId); set(event); };
+    pad.onpointermove = event => { if (pad.hasPointerCapture(event.pointerId)) set(event); };
+    const center = () => {
+      if (left) controls.yaw = 0;
+      else controls.roll = controls.pitch = 0;
+    };
+    pad.onpointerup = pad.onpointercancel = pad.onblur = center;
+    pad.onkeydown = event => {
+      const axis = { ArrowLeft: ["yaw", "roll", -1], ArrowRight: ["yaw", "roll", 1],
+        ArrowUp: ["thr", "pitch", 1], ArrowDown: ["thr", "pitch", -1] }[event.key];
+      if (!axis) return;
+      const key = axis[left ? 0 : 1];
+      controls[key] = clamp(controls[key] + axis[2] * 0.14, key === "thr" ? 0 : -1, 1);
+      event.preventDefault();
+    };
+    pad.onkeyup = event => { if (event.key.startsWith("Arrow")) center(); };
+    wrapper._knob = knob;
+    wrapper._pad = pad;
+    return wrapper;
+  }
+
+  function drawClassroomStick(wrapper, x, y) {
+    wrapper._knob.style.transform = `translate(${x * 22}px,${y * 22}px)`;
+  }
+
   var UI = class {
     constructor(api2) {
       this.a = api2;
@@ -8439,14 +8581,14 @@ const RUDRA10_INSPECTIONS = [
         button.classList.toggle("on", active);
         button.setAttribute("aria-pressed", String(active));
       });
-      document.querySelectorAll(".mi").forEach((b) => {
+      document.querySelectorAll("#masterMenu .mi").forEach((b) => {
         const k = b.dataset.k;
         b.classList.toggle("on", k === "lab" && a.mode === "lab" || k === "sticks" && st2.sticks || k === "rf" && st2.rf || k === "explode" && st2.explode > 0.5 || k === "servoLink" && st2.servoLink || k === "class" && a.mode === "class" && !st2.sticks && !st2.rf && st2.explode < 0.5);
       });
-      document.querySelectorAll(".ri").forEach((b) => b.classList.toggle("on", b.dataset.sys ? st2.iso === b.dataset.sys : false));
+      document.querySelectorAll("#rail .ri").forEach((b) => b.classList.toggle("on", b.dataset.sys ? st2.iso === b.dataset.sys : false));
       const fb = document.querySelector('.ri[data-sys="fibre"]');
       if (fb) fb.style.display = s.ctrl === "of" ? "" : "none";
-      document.querySelectorAll(".rgrp").forEach((g) => {
+      document.querySelectorAll("#rail .rgrp").forEach((g) => {
         const list = g.dataset.g === "hw" ? HW : EL;
         g.classList.toggle("act", !!list.find(([k]) => k === st2.iso));
       });
@@ -8669,46 +8811,8 @@ const RUDRA10_INSPECTIONS = [
     buildSticks() {
       const box2 = $("#sticks");
       const a = this.a;
-      const mk = (side) => {
-        const w = el("div");
-        const pad = el("div", "stk");
-        const knob = el("b");
-        pad.append(knob);
-        w.append(pad, el("div", "stkl", side === "L" ? "THROTTLE \xB7 YAW" : "PITCH \xB7 ROLL"));
-        let drag = false;
-        const set = (e) => {
-          const r = pad.getBoundingClientRect();
-          const x = clamp((e.clientX - r.left) / r.width * 2 - 1, -1, 1), y = clamp((e.clientY - r.top) / r.height * 2 - 1, -1, 1);
-          if (side === "L") {
-            a.sticks.yaw = x;
-            a.sticks.thr = (1 - y) / 2;
-          } else {
-            a.sticks.roll = x;
-            a.sticks.pitch = -y;
-          }
-        };
-        pad.onpointerdown = (e) => {
-          drag = true;
-          pad.setPointerCapture(e.pointerId);
-          set(e);
-        };
-        pad.onpointermove = (e) => {
-          if (drag) set(e);
-        };
-        pad.onpointerup = () => {
-          drag = false;
-          if (side === "L") a.sticks.yaw = 0;
-          else {
-            a.sticks.roll = 0;
-            a.sticks.pitch = 0;
-          }
-        };
-        w._knob = knob;
-        w._pad = pad;
-        return w;
-      };
-      this.stL = mk("L");
-      this.stR = mk("R");
+      this.stL = makeClassroomStick("L", a.sticks);
+      this.stR = makeClassroomStick("R", a.sticks);
       this.mixEl = el("div", "");
       this.mixEl.id = "mix";
       box2.append(this.stL, this.stR, this.mixEl);
@@ -9117,6 +9221,368 @@ const RUDRA10_INSPECTIONS = [
     return false;
   }
 
+class Rudra10Classroom {
+  constructor(rig, { setOrbit, home, openLab, closeLab }) {
+    Object.assign(this, { rig, setOrbit, home, openLab, closeLab });
+    this.view = "class";
+    this.focused = null;
+    this.explosion = 0;
+    this.controls = { thr: 0, yaw: 0, pitch: 0, roll: 0 };
+    this.buttons = new Map();
+    this.markers = new Map();
+    this.build();
+  }
+
+  build() {
+    const master = $("#rudra10Master"), trigger = $("#rudra10MasterTab"), menu = $("#rudra10MasterMenu");
+    this.toggleMenu = (open) => {
+      master.classList.toggle("open", open);
+      trigger.setAttribute("aria-expanded", String(open));
+      menu.inert = !open;
+    };
+    trigger.onclick = () => this.toggleMenu(!master.classList.contains("open"));
+    this.toggleMenu(false);
+    const actions = [
+      ["class", "Classroom", () => this.reset()],
+      ["radio", RUDRA_CONTROLLER.name, () => this.focus("radio")],
+      ["goggles", PILOT_GOGGLES.name, () => this.focus("goggles")],
+      ["lab", "Soldering lab", () => { this.setView("lab"); this.openLab(); }],
+      ["inspect", "Aircraft diagnostics", () => this.startPractice(false)],
+      ["servo", "Servo bench", () => this.showServo()],
+      ["servoLink", "Connect to simulated FC", () => {
+        if (this.view !== "servo") this.showServo();
+        this.servoDrive.click();
+      }],
+      ["sticks", "Flight dynamics", () => this.toggleView("sticks")],
+      ["rf", "Control & video link", () => this.toggleView("rf")],
+      ["explode", "Exploded view", () => this.toggleView("explode")],
+      ["bom", "Parts list", () => this.partsList()],
+      ["quiz", "Quiz", () => this.startPractice(true)]
+    ];
+    menu.append(el("div", "mhead", "MASTER LINKS · RUDRA 10"));
+    for (const [key, label, action] of actions) {
+      const icon = { radio: "sticks", inspect: "hw", servoLink: "rf" }[key] || key;
+      const button = el("button", "mi", `${svg(icon)}<span>${label}</span>`);
+      button.type = "button";
+      button.dataset.k = key;
+      button.onclick = () => {
+        this.toggleMenu(false);
+        if (this.view === "lab") {
+          if (key === "lab") return;
+          this.closeLab();
+        }
+        action();
+      };
+      this.buttons.set(key, button);
+      menu.append(button);
+    }
+
+    const rail = $("#rudra10Rail");
+    for (const [type, icon] of [["Airframe", "hw"], ["Electronics", "el"]]) {
+      const group = el("div", "rgrp");
+      const button = el("button", "rbtn", `${svg(icon)}<b>${type.toUpperCase()}</b>`);
+      const list = el("div", "rlist");
+      list.inert = true;
+      button.setAttribute("aria-expanded", "false");
+      button.onclick = () => {
+        const open = group.classList.toggle("open");
+        list.inert = !open;
+        button.setAttribute("aria-expanded", String(open));
+      };
+      for (const part of this.rig.parts.filter(part => part.type === type)) {
+        const row = el("button", "ri", part.name);
+        row.onclick = () => { button.click(); this.select(part); };
+        list.append(row);
+      }
+      group.append(button, list);
+      rail.append(group);
+    }
+
+    this.panel = $("#rudra10Panel");
+    this.panelTitle = $("#rudra10PanelTitle");
+    this.panelBody = $("#rudra10PanelBody");
+    $("#rudra10PanelClose").onclick = () => this.closePanel();
+    this.legend = $("#rudra10FlowLegend");
+    this.video = $("#rudra10Video");
+    this.flightHud = $("#rudra10Flight");
+    this.leftStick = makeClassroomStick("L", this.controls);
+    this.rightStick = makeClassroomStick("R", this.controls);
+    const readouts = el("div", "mixReadouts");
+    this.motorMeters = this.rig.motors.map(({ name }, index) => {
+      const entry = el("div", "", `<span>M${index + 1} ${name}</span><output>0%</output><div class="bar"><i></i></div>`);
+      readouts.append(entry);
+      return { text: entry.querySelector("output"), bar: entry.querySelector("i") };
+    });
+    this.flightHud.append(this.leftStick, this.rightStick, readouts);
+    for (const id of ["frame", "prop", "power", "gps", "camera", "radio", "goggles", "fc", "esc", "vtx"]) {
+      const part = this.part(id);
+      const marker = el("button", "mk", `<i></i><span>${part.name}</span>`);
+      marker.type = "button";
+      marker.onclick = () => this.select(part);
+      this.markers.set(part, marker);
+      $("#rudra10Markers").append(marker);
+    }
+    this.sync();
+  }
+
+  part(id) {
+    return this.rig.parts.find(part => part.id === id);
+  }
+
+  sync() {
+    for (const [key, button] of this.buttons) {
+      const active = this.view === key || this.focused?.id === key;
+      button.classList.toggle("on", key === "servoLink" ? this.rig.servoSignals.visible : active);
+    }
+    this.legend.hidden = this.video.hidden = this.view !== "rf";
+    this.flightHud.hidden = this.view !== "sticks";
+    this.rig.links.visible = this.view === "rf";
+    this.rig.servoBench.visible = this.view === "servo";
+    document.body.classList.toggle("rudra10-lab", this.view === "lab");
+  }
+
+  setView(view) {
+    this.view = view;
+    this.rig.servoSignals.visible = false;
+    this.practice = null;
+    this.clearFocus();
+    this.panel.hidden = true;
+    Object.assign(this.controls, { thr: 0, yaw: 0, pitch: 0, roll: 0 });
+    this.sync();
+  }
+
+  reset() {
+    this.setView("class");
+    this.setOrbit(this.home);
+  }
+
+  toggleView(view) {
+    if (this.view === view) { this.reset(); return; }
+    this.setView(view);
+    const views = {
+      sticks: { ...this.home, r: 1120, target: [0, 349, 0] },
+      explode: { ...this.home, r: 1330, target: [0, 360, 0] },
+      rf: { ...this.home, r: 1740, target: [0, 250, 95] }
+    };
+    this.setOrbit(views[view]);
+  }
+
+  openPanel(title) {
+    this.panelTitle.textContent = title;
+    this.panelBody.replaceChildren();
+    this.panel.hidden = false;
+    return this.panelBody;
+  }
+
+  closePanel() {
+    if (this.view === "quiz" || this.view === "inspect" || this.view === "servo") {
+      this.reset();
+    } else {
+      this.panel.hidden = true;
+      this.clearFocus();
+      this.sync();
+    }
+  }
+
+  clearFocus() {
+    for (const part of this.rig.parts) for (const node of part.objects) node.hl = null;
+    this.focused = null;
+  }
+
+  highlight(part) {
+    this.clearFocus();
+    this.focused = part;
+    for (const node of part.objects) node.hl = [0.13, 0.09, 0.025];
+  }
+
+  select(part) {
+    if (this.practice && this.view === "inspect") this.answer(part.id);
+    else if (this.view !== "quiz") this.focus(part.id);
+  }
+
+  focus(id) {
+    const part = this.part(id);
+    const boards = this.isBoard(id);
+    if (boards) this.setView("explode");
+    else if (this.view !== "explode") this.setView("class");
+    this.highlight(part);
+    const panel = this.openPanel(part.name);
+    panel.append(el("p", "", part.detail));
+    const node = part.objects[0];
+    const equipment = part.type === "Equipment";
+    const target = id === "frame" ? this.rig.drone.wp([0, 40, 0]) : node.wp([0, equipment ? 35 : 10, 0]);
+    this.setOrbit({ ...this.home, target, r: equipment ? 390 : id === "frame" || boards ? 760 : 425 });
+    if (equipment) {
+      const alternate = el("button", "btnw", id === "radio" ? "View rear" : "View eyepieces");
+      alternate.onclick = () => this.setOrbit({ theta: node.rot[1] + (id === "radio" ? 0 : Math.PI), phi: 1.18, r: 330, target });
+      panel.append(alternate);
+      const specs = id === "radio" ? [["Size", RUDRA_CONTROLLER.shell], ["Power", RUDRA_CONTROLLER.power],
+        ["Module", RUDRA_CONTROLLER.radio]] : PILOT_GOGGLES.specs;
+      for (const [label, value] of specs) panel.append(el("div", "hw", `<b>${label}</b><span>${value}</span>`));
+    }
+    this.sync();
+  }
+
+  partsList() {
+    const panel = this.openPanel("RUDRA 10 parts list");
+    for (const type of ["Airframe", "Electronics", "Equipment"]) {
+      panel.append(el("div", "bomh", type.toUpperCase()));
+      for (const part of this.rig.parts.filter(part => part.type === type)) {
+        const row = el("button", "bom r10-part", `<div><b>${part.name}</b><span>${part.detail}</span></div><em>${part.qty}</em>`);
+        row.dataset.part = part.id;
+        row.onclick = () => this.focus(part.id);
+        panel.append(row);
+      }
+    }
+    panel.append(el("p", "r10-source", "Aircraft specifications from the Orqa MRM2-10 User Manual v1.4.1."));
+  }
+
+  showServo() {
+    this.setView("servo");
+    this.setOrbit({ ...this.home, target: [-318, 50, -224], r: 400 });
+    const panel = this.openPanel("Servo bench");
+    panel.append(el("p", "", "Optional classroom servo. Use the slider to see the simulated PWM response."));
+    const label = el("label", "r10-servo-label", 'Simulated PWM <output>1500 µs</output><input type="range" min="1000" max="2000" value="1500" step="5">');
+    const input = label.querySelector("input"), output = label.querySelector("output");
+    const drive = this.servoDrive = el("button", "btnw", "Connect to simulated FC");
+    drive.setAttribute("aria-pressed", "false");
+    drive.onclick = () => {
+      const active = drive.getAttribute("aria-pressed") !== "true";
+      drive.setAttribute("aria-pressed", String(active));
+      drive.textContent = active ? "Disconnect simulated FC" : "Connect to simulated FC";
+      this.rig.servoSignals.visible = active;
+      this.sync();
+    };
+    this.rig.servo.ud.out.rot[1] = 0;
+    input.oninput = () => {
+      output.textContent = `${input.value} µs`;
+      const angle = (Number(input.value) - 1500) / 1000 * Math.PI;
+      const { out, g1, g2, g3 } = this.rig.servo.ud;
+      out.rot[1] = -angle;
+      g1.rot[1] = angle * 36;
+      g2.rot[1] = -angle * 11;
+      g3.rot[1] = angle * 3.3;
+    };
+    panel.append(label, drive);
+  }
+
+  startPractice(quiz) {
+    this.setView(quiz ? "quiz" : "inspect");
+    this.setOrbit(this.home);
+    this.practice = { index: 0, score: 0, answered: false };
+    this.showQuestion();
+  }
+
+  showQuestion() {
+    const state = this.practice, quiz = this.view === "quiz";
+    const question = RUDRA10_INSPECTIONS[state.index];
+    if (quiz) this.highlight(this.part(question.target));
+    const panel = this.openPanel(quiz ? "Identify the highlighted part" : "Aircraft diagnostics");
+    panel.append(el("p", "r10-source", `${state.index + 1} of ${RUDRA10_INSPECTIONS.length} · Score ${state.score}`));
+    if (!quiz) panel.append(el("p", "", question.prompt));
+    const answers = [question.target, ...["camera", "power", "video", "motor"].filter(id => id !== question.target)];
+    const order = answers.slice(-state.index).concat(answers.slice(0, -state.index));
+    for (const id of order) {
+      const option = el("button", "qopt", this.part(id).name);
+      option.dataset.part = id;
+      option.onclick = () => this.answer(id);
+      panel.append(option);
+    }
+  }
+
+  answer(id) {
+    const state = this.practice;
+    if (state.answered) return;
+    const question = RUDRA10_INSPECTIONS[state.index];
+    const correct = id === question.target;
+    state.answered = true;
+    if (correct) state.score++;
+    this.highlight(this.part(question.target));
+    for (const option of this.panelBody.querySelectorAll(".qopt")) {
+      option.disabled = true;
+      if (option.dataset.part === question.target) option.classList.add("ok");
+      else if (option.dataset.part === id) option.classList.add("no");
+    }
+    const feedback = el("p", "", `${correct ? "Correct." : "Review this part."} ${question.answer}`);
+    feedback.setAttribute("role", "status");
+    const final = state.index + 1 === RUDRA10_INSPECTIONS.length;
+    const next = el("button", "btnw", final ? "See results" : "Next question");
+    next.onclick = () => {
+      if (final) {
+        this.clearFocus();
+        const panel = this.openPanel("Results");
+        panel.append(el("p", "", `Score ${state.score} of ${RUDRA10_INSPECTIONS.length}`));
+        const retry = el("button", "btnw", "Try again");
+        retry.onclick = () => this.startPractice(this.view === "quiz");
+        panel.append(retry);
+      } else {
+        state.index++;
+        state.answered = false;
+        this.clearFocus();
+        this.showQuestion();
+      }
+    };
+    this.panelBody.append(feedback, next);
+  }
+
+  update(dt, t, hover) {
+    const { drone, radio, motors } = this.rig;
+    const flying = this.view === "sticks";
+    const { thr, roll, pitch, yaw } = this.controls;
+    this.explosion = damp(this.explosion, Number(this.view === "explode"), 7, dt);
+    this.rig.updateExplosion(this.explosion, this.isBoard(this.focused?.id));
+    drone.pos[1] = hover + (flying ? thr * 8 : 0);
+    drone.rot[0] = damp(drone.rot[0], flying ? -pitch * 0.26 : 0, 6, dt);
+    drone.rot[2] = damp(drone.rot[2], flying ? -roll * 0.26 : 0, 6, dt);
+    drone.rot[1] = flying ? drone.rot[1] + yaw * dt * 0.87 : damp(drone.rot[1], 0, 7, dt);
+    radio.ud.gl.ud.stick.rot = [flying ? -(thr * 2 - 1) * 0.35 : 0, 0, -yaw * 0.35];
+    radio.ud.gr.ud.stick.rot = [pitch * 0.35, 0, -roll * 0.35];
+    motors.forEach((motor, index) => {
+      const { node, sign, spin } = motor;
+      const rollMix = -Math.sign(node.pos[0]) * roll * 0.18;
+      const pitchMix = Math.sign(node.pos[2]) * pitch * 0.18;
+      motor.output = flying ? clamp(0.18 + 0.72 * thr + rollMix + pitchMix - sign * yaw * 0.16, 0, 1) : 0;
+      if (!flying) return;
+      const angularStep = sign * (8 + motor.output * 30) * dt;
+      for (const item of spin) item.rot[1] += angularStep;
+      const percent = Math.round(motor.output * 100) + "%";
+      const { text, bar } = this.motorMeters[index];
+      if (text.value !== percent) { text.value = percent; bar.style.width = percent; }
+    });
+    if (flying) {
+      drawClassroomStick(this.leftStick, yaw, 1 - 2 * thr);
+      drawClassroomStick(this.rightStick, roll, -pitch);
+    }
+    this.rig.updateLinks(t);
+  }
+
+  drawMarkers(renderer) {
+    const placed = [];
+    for (const [part, marker] of this.markers) {
+      const electronics = this.isBoard(part.id);
+      const show = electronics ? this.view === "explode" : this.view === "class" && !this.focused;
+      marker.hidden = !show;
+      if (!show) continue;
+      const node = part.objects[0];
+      const p = renderer.project(node.wp([0, part.type === "Equipment" ? 66 : 25, 0]), innerWidth, innerHeight);
+      if (!p || p.x < 48 || p.x > innerWidth - 110 || p.y < 110 || p.y > innerHeight - 38) {
+        marker.hidden = true;
+        continue;
+      }
+      const width = marker.offsetWidth;
+      const x = Math.min(p.x, innerWidth - width - 56);
+      marker.hidden = placed.some(([left, top, right]) => p.y < top + 21 && p.y > top - 21 && x < right && x + width > left);
+      if (!marker.hidden) {
+        marker.style.transform = `translate(${x}px,${p.y}px)`;
+        placed.push([x, p.y, x + width]);
+      }
+    }
+  }
+
+  isBoard(id) {
+    return id === "fc" || id === "esc" || id === "vtx";
+  }
+}
   // src/lab.js
   var $2 = (s) => document.querySelector(s);
   var el2 = (tag2, cls, html) => {
@@ -9384,6 +9850,7 @@ const RUDRA10_INSPECTIONS = [
       const tk = $2("#labtask");
       tk.innerHTML = "";
       tk.append(el2("h5", "", "Soldering task"));
+      tk.append(el2("div", "r10-lab-description", "Shared soldering practice board"));
       const sel = el2("select");
       TASKS.forEach((t, i) => {
         const o = el2("option", "", t.name);
@@ -10169,6 +10636,7 @@ const RUDRA10_INSPECTIONS = [
   world.add(showroom);
   const rudra10Scene = N("rudra10Scene");
   let rudra10Rig;
+  let rudra10UI;
   var HOVER = 262;
   var { drone, ctx } = buildDrone();
   drone.pos = [0, HOVER, 0];
@@ -10286,7 +10754,7 @@ const RUDRA10_INSPECTIONS = [
     cam.target = orb.target;
   }
   var mode = "class";
-  const inLab = () => !rudra10Active && mode === "lab";
+  const inLab = () => rudra10Active ? rudra10UI.view === "lab" : mode === "lab";
   var st = { focus: null, open: false, iso: null, section: false, flip: false, explode: 0, armed: false, propsOut: true, sticks: false, rf: false, pip: false, quiz: null, servoLink: false };
   var settings = { labels: true, density: "key", coverClear: false, xray: false, wires: true, dims: false, shadows: true, quality: new URLSearchParams(location.search).get("q") || "fast", appearance: "dark", float: true, autorot: false, ghost: false, units: "mm", theme: "stealth", spread: 1.3, designators: false, ctrl: "rf", video: "analog" };
   {
@@ -10919,10 +11387,15 @@ const RUDRA10_INSPECTIONS = [
     if (rudra10Active === nextIsRudra10) return;
 
     if (nextIsRudra10) {
-      if (!rudra10Rig) rudra10Rig = buildRudra10ClassroomScene(rudra10Scene, HOVER);
+      if (!rudra10Rig) {
+        rudra10Rig = buildRudra10ClassroomScene(rudra10Scene, HOVER);
+        rudra10UI = new Rudra10Classroom(rudra10Rig, { setOrbit, home: rudra10Home,
+          openLab: openRudra10Lab, closeLab: closeRudra10Lab });
+      }
       world.remove(showroom);
       rudra10Scene.add(showroom);
     } else {
+      if (inLab()) closeRudra10Lab();
       rudra10Scene.remove(showroom);
       world.add(showroom);
     }
@@ -10932,6 +11405,7 @@ const RUDRA10_INSPECTIONS = [
     pickDirty = true;
     canvas.classList.remove("hov");
     document.body.classList.toggle("rudra10-active", rudra10Active);
+    $3("#rudra10Tools").hidden = !rudra10Active;
     for (const button of aircraftButtons) {
       button.setAttribute("aria-pressed", String(button.dataset.aircraft === aircraft));
     }
@@ -11020,7 +11494,15 @@ const RUDRA10_INSPECTIONS = [
       ptr.down = false;
       return;
     }
-    if (!rudra10Active && ptr.down && !ptr.moved && e.button === 0) click(e.clientX, e.clientY);
+    if (ptr.down && !ptr.moved && e.button === 0) {
+      if (rudra10Active) {
+        R2.render(rudra10Scene, cam);
+        R2.renderPick(0.5);
+        const id = R2.pickAt(e.clientX, e.clientY);
+        const part = rudra10Rig.parts[id - 1];
+        if (part) rudra10UI.select(part);
+      } else click(e.clientX, e.clientY);
+    }
     ptr.down = false;
   });
   canvas.addEventListener("dblclick", (e) => {
@@ -11335,7 +11817,8 @@ const RUDRA10_INSPECTIONS = [
       syncHash();
     },
     setMode(m) {
-      setMode(m);
+      if (rudra10Active && inLab() && m === "class") closeRudra10Lab();
+      else setMode(m);
     },
     startQuiz,
     answerQuiz,
@@ -11452,6 +11935,18 @@ const RUDRA10_INSPECTIONS = [
     ui.sync();
   }
   var savedOrbit = null;
+  function openRudra10Lab() {
+    if (mode === "lab") setOrbit({ theta: 0.42, phi: 0.95, r: 190, target: [0, 4, 4] });
+    else lab.enter(orb, setOrbit);
+  }
+  function closeRudra10Lab() {
+    ui.closeGuide();
+    if (mode !== "lab") {
+      lab.exit();
+      R2.shadowBox = { c: [0, 120, 0], r: 640 };
+    }
+    rudra10UI.reset();
+  }
   function syncHash() {
     const h2 = st.focus ? "part=" + st.focus.key : st.iso ? "sys=" + st.iso : "";
     history.replaceState(null, "", h2 ? "#" + h2 : location.pathname);
@@ -11506,11 +12001,13 @@ const RUDRA10_INSPECTIONS = [
     last = now;
     const t = (now - t0) / 1e3;
     governor(rawMs);
-    if (rudra10Active) {
-      rudra10Rig.drone.pos[1] = hoverHeight(t);
+    if (rudra10Active && !inLab()) {
+      rudra10UI.update(dt, t, hoverHeight(t));
       updateOrbit(dt);
       R2.render(rudra10Scene, cam);
-    } else if (mode === "class") {
+      rudra10UI.drawMarkers(R2);
+      if (!rudra10UI.video.hidden) drawCameraPreview(rudra10Rig.fpvCamera, rudra10UI.video, rudra10Scene);
+    } else if (!inLab()) {
       if (settings.autorot && !ptr.down && !st.focus) orb.t.theta += dt * 0.12;
       updateProps(dt, t);
       const targetAng = (servoPW - 1500) / 1e3 * Math.PI;
@@ -11552,7 +12049,7 @@ const RUDRA10_INSPECTIONS = [
       lab.update(dt, t, orb);
       updateOrbit(dt);
       lab.render(cam);
-      ui.frame(dt, t);
+      if (!rudra10Active) ui.frame(dt, t);
     }
     if (!window.__classroomReady) {
       window.__classroomReady = true;
@@ -11564,23 +12061,26 @@ const RUDRA10_INSPECTIONS = [
     }
     requestAnimationFrame(loop);
   }
-  function renderPip(t) {
-    const el3 = $3("#pip");
-    const r = el3.getBoundingClientRect();
+  function drawCameraPreview(cameraNode, display, root) {
+    const r = display.getBoundingClientRect();
+    if (!r.width || !r.height) return;
     const pr = R2.pixelRatio;
     const ch = canvas.height;
     const vp = [Math.round(r.left * pr), Math.round(ch - r.bottom * pr), Math.round(r.width * pr), Math.round(r.height * pr)];
-    const cn = camNode();
-    const cameraVisible = cn.visible;
-    const cw = cn.world;
+    const cw = cameraNode.world;
     const eye = m4.point(cw, [0, 0, -16]);
     const fwd = v3.norm(m4.dir(cw, [0, 0, -1]));
     const up = v3.norm(m4.dir(cw, [0, 1, 0]));
     const fcam = { fov: 78 * Math.PI / 180, near: 1.5, far: 16e3, eye, target: v3.add(eye, v3.scale(fwd, 100)), up };
+    R2.render(root, fcam, { noShadow: true, viewport: vp, clear: [0.86, 0.88, 0.9, 1] });
+  }
+  function renderPip() {
+    const cn = camNode();
+    const cameraVisible = cn.visible;
     pipEnv.visible = true;
     showroom.visible = false;
     cn.visible = false;
-    R2.render(scene, fcam, { noUpdate: false, noShadow: true, viewport: vp, clear: [0.86, 0.88, 0.9, 1] });
+    drawCameraPreview(cn, $3("#pip"), scene);
     pipEnv.visible = false;
     showroom.visible = true;
     cn.visible = cameraVisible;
@@ -11608,7 +12108,9 @@ const RUDRA10_INSPECTIONS = [
   window.addEventListener("keydown", (e) => {
     if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
     if (rudra10Active) {
-      if (e.key.toLowerCase() === "h") setOrbit(rudra10Home);
+      if (inLab()) return lab.key(e);
+      if (e.key === "Escape") { rudra10UI.toggleMenu(false); rudra10UI.closePanel(); }
+      if (e.key.toLowerCase() === "h") rudra10UI.reset();
       return;
     }
     if (e.key === "Escape") {

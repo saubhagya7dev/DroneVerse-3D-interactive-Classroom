@@ -1,8 +1,15 @@
 function buildRudra10ClassroomScene(root, hover) {
   const drone = buildRudra10Aircraft().at(0, hover, 0);
-  const radio = buildRadio().at(-400, 0, 365).ry(2.35);
-  const goggles = buildGoggles().at(405, 0, 280).ry(-2.2);
-  const { root: servoBench, servo } = buildServo();
+  const wasMuted = muted;
+  let radio, goggles, servoBench, servo;
+  mute(true);
+  try {
+    radio = buildRadio().at(-400, 0, 365).ry(2.35);
+    goggles = buildGoggles().at(430, 0, -146).ry(0.85);
+    ({ root: servoBench, servo } = buildServo());
+  } finally {
+    mute(wasMuted);
+  }
   servoBench.at(-318, 0, -224).ry(-0.85);
   servoBench.visible = false;
   const shadow = N("rudra10Shadow", G2.plane(500, 490), MAT.shadowBlob).at(0, 0.55, 0);
@@ -26,6 +33,7 @@ function buildRudra10ClassroomScene(root, hover) {
 
   const fc = electronics("rudra10FlightController", 27, 37, 40);
   const esc = electronics("rudra10ESC", 16, 37, 40);
+  const vtx = electronics("rudra10VideoTransmitter", 21, 33, 28).at(0, 21, 52);
   const nodes = new Map();
   root.traverse(node => {
     const list = nodes.get(node.name) || [];
@@ -54,6 +62,7 @@ function buildRudra10ClassroomScene(root, hover) {
   separate(["rearVideoAntenna"], [0, 77, 57]);
   separate(["rudra10FlightController"], [0, 47, 0]);
   separate(["rudra10ESC"], [0, 5, 0]);
+  separate(["rudra10VideoTransmitter"], [0, 34, 30]);
 
   const motorNames = ["Rear right", "Front right", "Rear left", "Front left"];
   const motors = nodes.get("rudra10Motor").toSorted((a, b) => b.pos[0] - a.pos[0] || b.pos[2] - a.pos[2])
@@ -64,27 +73,38 @@ function buildRudra10ClassroomScene(root, hover) {
   const links = N("rudra10Signals");
   links.ud.nopick = true;
   links.visible = false;
-  root.add(links);
+  const servoSignals = N("rudra10ServoSignals");
+  servoSignals.visible = false;
+  root.add(links, servoSignals);
   const control = M({ color: hex("#3a8bff"), unlit: true, emis: [0.02, 0.13, 0.7] });
   const video = M({ color: hex("#ff8a25"), unlit: true, emis: [0.52, 0.12, 0] });
   const pulseShape = G2.sphere(2.9, 10, 8);
   const controlSource = () => radio.ud.antenna.wp([0, 9, 0]);
+  function pulseRoute(group, from, to, rise, material) {
+    return { group, from, to, rise, dots: Array.from({ length: 12 }, () => {
+      const dot = N("rudra10Pulse", pulseShape, material);
+      dot.cast = false;
+      dot.ud.nopick = true;
+      group.add(dot);
+      return dot;
+    }) };
+  }
+
   const routes = [
     ...nodes.get("whipTip").map((antenna, index) => [controlSource, () => antenna.wp(), 88 + index * 35, control]),
-    [() => nodes.get("camGlass")[0].wp(), () => nodes.get("roundedAntennaCap")[0].wp(), 44, video],
+    ...nodes.get("mountMarker").map(mount => [() => mount.wp(), () => fc.wp(), 12, control]),
+    [() => nodes.get("camGlass")[0].wp(), () => vtx.wp(), 35, video],
+    [() => vtx.wp(), () => nodes.get("roundedAntennaCap")[0].wp(), 22, video],
     [() => nodes.get("roundedAntennaCap")[0].wp(), () => goggles.ud.receiver.wp([-14, 7.5, -2.85]), 88, video]
-  ].map(([from, to, rise, material]) => ({ from, to, rise, dots: Array.from({ length: 12 }, () => {
-    const dot = N("rudra10Pulse", pulseShape, material);
-    dot.cast = false;
-    dot.ud.nopick = true;
-    links.add(dot);
-    return dot;
-  }) }));
+  ].map(route => pulseRoute(links, ...route));
+  routes.push(pulseRoute(servoSignals, () => fc.wp(), () => servo.wp([0, 22, 0]), 35,
+    M({ color: hex("#ffdc58"), unlit: true })));
 
   function updateLinks(time) {
-    if (!links.visible) return;
+    if (!links.visible && !servoSignals.visible) return;
     root.update(null);
-    for (const { from, to, rise, dots } of routes) {
+    for (const { group, from, to, rise, dots } of routes) {
+      if (!group.visible) continue;
       const start = from(), end = to();
       for (const [i, dot] of dots.entries()) {
         const t = (time * 0.55 + i / dots.length) % 1;
@@ -97,9 +117,9 @@ function buildRudra10ClassroomScene(root, hover) {
   function updateExplosion(amount, revealBoards) {
     for (const [node, delta] of offsets) node.off = v3.scale(delta, amount);
     nodes.get("enclosedBody")[0].fade = 1 - 0.84 * amount;
-    fc.visible = esc.visible = revealBoards || amount > 0.045;
+    fc.visible = esc.visible = vtx.visible = revealBoards || amount > 0.045;
   }
 
-  return { root, drone, radio, goggles, servoBench, servo, motors, parts, links, updateExplosion, updateLinks,
+  return { root, drone, radio, goggles, servoBench, servo, motors, parts, links, servoSignals, updateExplosion, updateLinks,
     fpvCamera: nodes.get("camera")[0] };
 }

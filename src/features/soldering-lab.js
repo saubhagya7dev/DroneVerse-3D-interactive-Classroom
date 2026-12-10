@@ -265,6 +265,7 @@
       const tk = $2("#labtask");
       tk.innerHTML = "";
       tk.append(el2("h5", "", "Soldering task"));
+      tk.append(el2("div", "r10-lab-description", "Shared soldering practice board"));
       const sel = el2("select");
       TASKS.forEach((t, i) => {
         const o = el2("option", "", t.name);

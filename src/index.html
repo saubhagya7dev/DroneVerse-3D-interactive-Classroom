@@ -43,6 +43,25 @@
 <div id="labbar" class="ui glass"></div>
 <div id="labtask" class="ui glass"></div>
 <div id="heat" class="ui glass"></div>
+<div id="rudra10Tools" hidden>
+  <div id="rudra10Master" class="ui">
+    <button id="rudra10MasterTab" class="glass" type="button" aria-controls="rudra10MasterMenu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg><b>MASTER</b></button>
+    <div id="rudra10MasterMenu" class="glass"></div>
+  </div>
+  <div id="rudra10Rail" class="ui"></div>
+  <div id="rudra10Markers"></div>
+  <section id="rudra10Panel" class="ui glass" aria-labelledby="rudra10PanelTitle" hidden>
+    <header><strong id="rudra10PanelTitle"></strong><button id="rudra10PanelClose" type="button" aria-label="Close panel">×</button></header>
+    <div id="rudra10PanelBody"></div>
+  </section>
+  <div id="rudra10Flight" class="ui glass" aria-label="Simulated flight controls" hidden></div>
+  <div id="rudra10FlowLegend" class="ui glass" hidden>
+    <div><i></i>Controller to aircraft</div>
+    <div><i></i>Camera to goggles</div>
+    <small>Simulated control and analog video</small>
+  </div>
+  <div id="rudra10Video" class="ui glass" hidden><span>SIMULATED FPV</span></div>
+</div>
 <div id="loader"><div><span>Building the classroom…</span><i></i></div></div>
 <script>
 {{STARTUP_DIAGNOSTICS}}(() => {

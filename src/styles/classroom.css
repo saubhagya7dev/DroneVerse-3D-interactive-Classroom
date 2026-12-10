@@ -401,5 +401,61 @@ body.dark #aircraftSwitch{background:rgba(12,17,24,.9);border-color:#bec8d278}
 #rudra10Title{display:none}
 .rudra10-active #rudra10Title{display:block}
 body.light #rudra10Title{color:var(--ink)}
-.rudra10-active :is(#cfgPill,#crumb,#master,#rail,#mk,#fbar,#co,#hint,#toast,#sticks,#pip,#flowLegend,#panel,#svp,#dlgbg,#dlg,#labbar,#labtask,#heat),
+.rudra10-active :is(#cfgPill,#crumb,#master,#rail,#fbar,#co,#hint,#sticks,#pip,#flowLegend,#panel,#svp),
+.rudra10-active:not(.rudra10-lab) :is(#mk,#toast,#labbar,#labtask,#heat,#dlgbg,#dlg),
 .rudra10-active #settings > :not(.appearance-row){display:none!important}
+
+#rudra10Tools [hidden]{display:none!important}
+#rudra10Master{left:16px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:10px;z-index:9}
+#rudra10MasterTab{width:42px;padding:15px 0;display:flex;align-items:center;flex-direction:column;gap:8px}
+#rudra10MasterTab svg{width:16px;height:16px}
+#rudra10MasterTab b{writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:2.5px;font-size:10.5px}
+#rudra10MasterMenu{display:none;max-height:66vh;overflow:auto;padding:8px}
+#rudra10Master.open #rudra10MasterMenu{display:block;width:219px}
+#rudra10Rail{right:16px;top:50%;transform:translateY(-50%);display:grid;gap:8px;justify-items:end;z-index:7}
+#rudra10Rail .rlist{max-height:50vh;overflow:auto}
+#rudra10Markers{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#rudra10Markers .mk{padding:0}
+#rudra10Panel{right:66px;top:84px;width:min(355px,calc(100vw - 82px));max-height:calc(100vh - 110px);display:flex;flex-direction:column;z-index:8}
+#rudra10Panel header{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line);font-size:13px}
+#rudra10Panel header button{font-size:18px;padding:0 5px}
+#rudra10PanelBody{overflow:auto;padding:8px 12px 12px}
+#rudra10PanelBody p{margin:4px 0 10px;color:var(--ink2)}
+#rudra10PanelBody .btnw{margin:4px 0;padding:6px 10px}
+.r10-part{width:100%;text-align:left;align-items:baseline}
+.r10-source{font-size:11px}
+.r10-servo-label{display:block;margin:6px 0}
+.r10-servo-label output{float:right}
+.r10-servo-label input{width:100%;margin:6px 0}
+#rudra10Flight{right:66px;bottom:16px;padding:10px;display:flex;gap:9px;align-items:flex-end}
+#rudra10Flight .stk b{left:calc(50% - 15px);top:calc(50% - 15px)}
+.mixReadouts{min-width:106px;font:600 10px/1.45 ui-monospace,Consolas,monospace;color:var(--ink2)}
+.mixReadouts output{float:right;margin-left:6px}
+.mixReadouts .bar{height:4px;margin:2px 0 4px;background:var(--line);border-radius:3px;overflow:hidden}
+.mixReadouts .bar i{display:block;height:100%;width:0;background:var(--acc)}
+#rudra10FlowLegend{bottom:16px;left:66px;padding:9px 12px;font-weight:700}
+#rudra10FlowLegend i{display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;background:#3a8bff}
+#rudra10FlowLegend div:nth-child(2) i{background:#ff8a25}
+#rudra10FlowLegend small{color:var(--ink2);font-weight:500}
+#rudra10Video{bottom:16px;right:66px;width:244px;aspect-ratio:16/9;overflow:hidden;pointer-events:none;background:transparent!important;border-color:var(--acc)!important}
+#rudra10Video span{position:absolute;left:8px;top:7px;color:white;background:#16191cce;border-radius:4px;padding:2px 5px;font:700 10px ui-monospace,Consolas,monospace}
+.rudra10-lab :is(#rudra10Rail,#rudra10Markers),.rudra10-lab #mk .mk:not(.lab){display:none}
+.rudra10-lab #labbar{top:83px}
+.rudra10-lab :is(#labtask,#heat){top:129px}
+.r10-lab-description{display:none}
+.rudra10-lab .r10-lab-description{display:block;color:var(--ink2);font-size:11px}
+body.light #rudra10MasterMenu .mi{color:var(--ink)}
+
+@media(max-width:700px){
+  #rudra10Master{left:8px}
+  #rudra10Rail{right:8px}
+  #rudra10Master.open #rudra10MasterMenu{width:185px}
+  #rudra10Panel{right:55px;top:110px;width:min(330px,calc(100vw - 108px));max-height:calc(100vh - 126px)}
+  #rudra10Flight{right:8px;bottom:8px}
+  #rudra10Video{right:8px;bottom:81px;width:min(210px,55vw)}
+  #rudra10FlowLegend{left:auto;right:8px;bottom:8px}
+  .rudra10-lab #labbar{top:108px;max-width:calc(100vw - 16px);overflow-x:auto}
+  .rudra10-lab #labbar .tool{flex:none}
+  .rudra10-lab :is(#labtask,#heat){top:158px}
+  .rudra10-lab #labtask{width:min(260px,calc(100vw - 76px));max-height:38vh}
+}

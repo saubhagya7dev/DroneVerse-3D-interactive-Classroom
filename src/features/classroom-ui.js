@@ -63,6 +63,51 @@
     fasteners: "Use the correct supplied mounting hardware. FC isolation gummies reduce propeller-induced sensor noise and help protect the IMU from shock. The supplied manuals do not publish all frame screw lengths or plate thicknesses.",
     servo: "Payload options depend on the installed accessory. The FC manual documents a 7-pin payload connector with GHST passthrough, UART and GPIOs; no servo model is specified for RUDRA MR1- 5."
   };
+  function makeClassroomStick(side, controls) {
+    const wrapper = el("div"), pad = el("div", "stk"), knob = el("b");
+    const left = side === "L";
+    const label = left ? "Throttle · Yaw" : "Pitch · Roll";
+    pad.tabIndex = 0;
+    pad.setAttribute("aria-label", `${label}. Use arrow keys or drag.`);
+    pad.append(knob);
+    wrapper.append(pad, el("div", "stkl", label.toUpperCase()));
+    const set = event => {
+      const r = pad.getBoundingClientRect();
+      const x = clamp((event.clientX - r.left) / r.width * 2 - 1, -1, 1);
+      const y = clamp((event.clientY - r.top) / r.height * 2 - 1, -1, 1);
+      if (left) {
+        controls.yaw = x;
+        controls.thr = (1 - y) / 2;
+      } else {
+        controls.roll = x;
+        controls.pitch = -y;
+      }
+    };
+    pad.onpointerdown = event => { pad.setPointerCapture(event.pointerId); set(event); };
+    pad.onpointermove = event => { if (pad.hasPointerCapture(event.pointerId)) set(event); };
+    const center = () => {
+      if (left) controls.yaw = 0;
+      else controls.roll = controls.pitch = 0;
+    };
+    pad.onpointerup = pad.onpointercancel = pad.onblur = center;
+    pad.onkeydown = event => {
+      const axis = { ArrowLeft: ["yaw", "roll", -1], ArrowRight: ["yaw", "roll", 1],
+        ArrowUp: ["thr", "pitch", 1], ArrowDown: ["thr", "pitch", -1] }[event.key];
+      if (!axis) return;
+      const key = axis[left ? 0 : 1];
+      controls[key] = clamp(controls[key] + axis[2] * 0.14, key === "thr" ? 0 : -1, 1);
+      event.preventDefault();
+    };
+    pad.onkeyup = event => { if (event.key.startsWith("Arrow")) center(); };
+    wrapper._knob = knob;
+    wrapper._pad = pad;
+    return wrapper;
+  }
+
+  function drawClassroomStick(wrapper, x, y) {
+    wrapper._knob.style.transform = `translate(${x * 22}px,${y * 22}px)`;
+  }
+
   var UI = class {
     constructor(api2) {
       this.a = api2;
@@ -397,14 +442,14 @@
         button.classList.toggle("on", active);
         button.setAttribute("aria-pressed", String(active));
       });
-      document.querySelectorAll(".mi").forEach((b) => {
+      document.querySelectorAll("#masterMenu .mi").forEach((b) => {
         const k = b.dataset.k;
         b.classList.toggle("on", k === "lab" && a.mode === "lab" || k === "sticks" && st2.sticks || k === "rf" && st2.rf || k === "explode" && st2.explode > 0.5 || k === "servoLink" && st2.servoLink || k === "class" && a.mode === "class" && !st2.sticks && !st2.rf && st2.explode < 0.5);
       });
-      document.querySelectorAll(".ri").forEach((b) => b.classList.toggle("on", b.dataset.sys ? st2.iso === b.dataset.sys : false));
+      document.querySelectorAll("#rail .ri").forEach((b) => b.classList.toggle("on", b.dataset.sys ? st2.iso === b.dataset.sys : false));
       const fb = document.querySelector('.ri[data-sys="fibre"]');
       if (fb) fb.style.display = s.ctrl === "of" ? "" : "none";
-      document.querySelectorAll(".rgrp").forEach((g) => {
+      document.querySelectorAll("#rail .rgrp").forEach((g) => {
         const list = g.dataset.g === "hw" ? HW : EL;
         g.classList.toggle("act", !!list.find(([k]) => k === st2.iso));
       });
@@ -627,46 +672,8 @@
     buildSticks() {
       const box2 = $("#sticks");
       const a = this.a;
-      const mk = (side) => {
-        const w = el("div");
-        const pad = el("div", "stk");
-        const knob = el("b");
-        pad.append(knob);
-        w.append(pad, el("div", "stkl", side === "L" ? "THROTTLE \xB7 YAW" : "PITCH \xB7 ROLL"));
-        let drag = false;
-        const set = (e) => {
-          const r = pad.getBoundingClientRect();
-          const x = clamp((e.clientX - r.left) / r.width * 2 - 1, -1, 1), y = clamp((e.clientY - r.top) / r.height * 2 - 1, -1, 1);
-          if (side === "L") {
-            a.sticks.yaw = x;
-            a.sticks.thr = (1 - y) / 2;
-          } else {
-            a.sticks.roll = x;
-            a.sticks.pitch = -y;
-          }
-        };
-        pad.onpointerdown = (e) => {
-          drag = true;
-          pad.setPointerCapture(e.pointerId);
-          set(e);
-        };
-        pad.onpointermove = (e) => {
-          if (drag) set(e);
-        };
-        pad.onpointerup = () => {
-          drag = false;
-          if (side === "L") a.sticks.yaw = 0;
-          else {
-            a.sticks.roll = 0;
-            a.sticks.pitch = 0;
-          }
-        };
-        w._knob = knob;
-        w._pad = pad;
-        return w;
-      };
-      this.stL = mk("L");
-      this.stR = mk("R");
+      this.stL = makeClassroomStick("L", a.sticks);
+      this.stR = makeClassroomStick("R", a.sticks);
       this.mixEl = el("div", "");
       this.mixEl.id = "mix";
       box2.append(this.stL, this.stR, this.mixEl);

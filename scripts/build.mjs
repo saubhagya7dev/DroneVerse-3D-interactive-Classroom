@@ -30,6 +30,7 @@ const classroomSections = [
   "content/rudra-mr1-5/configuration.js",
   "content/rudra-10/classroom.js",
   "features/classroom-ui.js",
+  "features/rudra-10-classroom.js",
   "features/soldering-lab.js",
   "app/classroom.js",
 ];
