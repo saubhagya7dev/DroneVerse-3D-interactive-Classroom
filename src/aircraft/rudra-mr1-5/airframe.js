@@ -63,6 +63,23 @@
     const edge = sections.map(([z, halfWidth]) => [halfWidth, -z]);
     return [...edge, ...edge.slice().reverse().map(([x, y]) => [-x, y])];
   }
+  const lowerSpine = [
+    [-157, 17], [-151, 25], [-124, 26], [-100, 26], [-86, 28], [-76, 37],
+    [-66, 44], [-55, 45], [-41, 42], [-26, 38], [26, 38], [41, 42], [55, 45],
+    [66, 44], [77, 36], [90, 28], [103, 26], [143, 26], [153, 23], [159, 17]
+  ];
+  const upperSpine = [
+    [-151, 15], [-146, 25], [-124, 25], [-99, 24], [-81, 27], [-70, 34],
+    [-60, 41], [-55, 41], [-47, 36], [-33, 31], [33, 31], [47, 36],
+    [55, 41], [60, 41], [71, 34], [83, 27], [102, 23], [122, 25],
+    [130, 28], [146, 27], [154, 19]
+  ];
+  function spineHalfWidth(sections, z) {
+    const i = sections.findIndex(([station]) => station >= z);
+    const [startZ, startWidth] = sections[i - 1];
+    const [endZ, endWidth] = sections[i];
+    return startWidth + (endWidth - startWidth) * (z - startZ) / (endZ - startZ);
+  }
   function gripMaterial() {
     const canvas = cv(128, 128);
     const ink = canvas.getContext("2d");
@@ -100,17 +117,13 @@
     const sideXZ = [[10.75, -74], [10.75, -50], [-10.75, -74], [-10.75, -50]];
     const sideH = sideXZ.map(([x, z]) => holeAt(x, z));
     const vtxH = [[10, 29], [-10, 29], [10, 49], [-10, 49], [15.25, 23.75], [-15.25, 23.75], [15.25, 54.25], [-15.25, 54.25]].map(([x, z], i) => holeAt(x, z, i < 4 ? 2.2 : 3.2, 14));
-    const bodyOuter = spineOutline([
-      [-157, 17], [-151, 25], [-124, 27], [-90, 52], [-76, 55], [73, 55],
-      [89, 52], [125, 27], [147, 27], [159, 17]
-    ]);
     const light = [S.slot(17.5, 6, 17.5, -10, 2.6), S.slot(-17.5, 6, -17.5, -10, 2.6), S.slot(0, -62, 0, -68, 3), S.slot(6.5, 62, 6.5, 72, 2), S.slot(-6.5, 62, -6.5, 72, 2)];
-    const bottom = carbonPlate("bottomPlate", bodyOuter, [...armHoles, ...stackH, ...sideH, ...vtxH, ...light, S.slot(0, -32, 0, -46, 3.5)], 3);
+    const bottom = carbonPlate("bottomPlate", spineOutline(lowerSpine), [...armHoles, ...stackH, ...sideH, ...vtxH, ...light, S.slot(0, -32, 0, -46, 3.5)], 3);
     const grip = gripMaterial();
     ctx2.frameGrip = grip;
     const skid = G2.bevelPlate(spineOutline([
-      [-145, 14], [-139, 18], [-85, 18], [-70, 21], [-51, 22], [-39, 17],
-      [30, 17], [49, 22], [65, 22], [78, 17], [139, 16], [147, 12]
+      [-145, 14], [-139, 20], [-85, 20], [-70, 30], [-51, 31], [-39, 25],
+      [30, 25], [49, 31], [65, 31], [78, 23], [139, 19], [147, 12]
     ]), [holeAt(0, -102, 3.7), S.slot(0, -54, 0, -46, 3.4), holeAt(0, 109, 3.7)], 2.1, 0.65, { uvs: 1 / 14 });
     const bottomGrip = N("undersideGrip", G2.merge([skid.caps, skid.sides]), grip);
     bottomGrip.pos[1] = -2.05;
@@ -126,7 +139,7 @@
       short: "Carbon-fibre centre plate",
       lines: ["Carbon-fibre centre-body plate represented from the aircraft overview drawing.", "Exact plate material grade, thickness and fastener dimensions are not stated in the supplied aircraft manual.", "Inspect the plate and arm joints for cracks, delamination or loose mounting hardware."]
     });
-    const mid = carbonPlate("midPlate", bodyOuter, [...armHoles, ...stackH, ...sideH, ...vtxH, ...light], 3);
+    const mid = carbonPlate("midPlate", spineOutline(lowerSpine.map(([z, width]) => [z, width - 2])), [...armHoles, ...stackH, ...sideH, ...vtxH, ...light], 3);
     mid.pos = [0, D.yMid, 0];
     frame.add(mid);
     part(mid, {
@@ -169,6 +182,7 @@
         "The supplied manual does not publish rail cross-section, exact dimensions or material layup; these rails are a visual reconstruction, not a certified replacement frame part."
       ]
     });
+    const shroudMaterial = M({ color: hex("#24282a"), rough: 0.92 });
     ctx2.arms = {};
     for (const m of MOTORS) {
       const [rx, rz] = m.root;
@@ -194,10 +208,24 @@
       frame.add(arm);
       ctx2.arms[m.k] = arm;
       const fairing = G2.bevelPlate([
-        [-8, -13], [9, -23], [29, -22], [54, -17], [90, -13], [133, -9],
-        [137, -5], [136, 8], [121, 11], [76, 13], [42, 17], [12, 19], [-7, 10]
-      ], [], 13, 3.5, {});
-      const shell = N("armFairing", G2.merge([fairing.caps, fairing.sides]), MAT.tpu);
+        [20, -9], [27, -14], [36, -14], [46, -12], [55, -10], [65, -9],
+        [76, -8], [107, -7], [113, -5], [113, 6], [110, 8], [76, 9], [65, 10],
+        [55, 11], [46, 13], [36, 15], [26, 14]
+      ], [], 12, 2, {});
+      const fairingGeometry = G2.merge([fairing.caps, fairing.sides]);
+      for (let i = 0; i < fairingGeometry.p.length; i += 3) {
+        const [x, y] = fairingGeometry.p.slice(i, i + 2);
+        const taper = clamp((69 - x) / 30, 0, 1);
+        const height = 1 + 1.85 * taper * taper * (3 - 2 * taper);
+        const slope = -1.85 * y * 6 * taper * (1 - taper) / 30;
+        fairingGeometry.p[i + 1] *= height;
+        const [nx, ny, nz] = fairingGeometry.n.slice(i, i + 3);
+        const normal = v3.norm([nx - slope * ny / height, ny / height, nz]);
+        fairingGeometry.n[i] = normal[0];
+        fairingGeometry.n[i + 1] = normal[1];
+        fairingGeometry.n[i + 2] = normal[2];
+      }
+      const shell = N("armFairing", fairingGeometry, shroudMaterial);
       shell.pos[1] = 7.3;
       arm.add(shell);
 
@@ -238,12 +266,15 @@
         arm.add(nd);
       }
     }
-    const noseShell = [[3, 146], [35, 148], [42, 139], [44, 124], [44, 82],
+    const noseShell = [[3, 146], [35, 148], [42, 139], [44, 124], [39, 82],
       [2, 82], [2, 124]];
-    const centerShell = [[2, 82], [44, 82], [44, -82], [2, -82], [0, -33], [0, 33]];
-    const tailShell = [[2, -82], [44, -82], [44, -124], [42, -139], [35, -147],
+    const centerShell = [[2, 82], [39, 82], [39, -82], [2, -82], [0, -33], [0, 33]];
+    const tailShell = [[2, -82], [39, -82], [44, -124], [42, -139], [35, -147],
       [4, -147], [2, -124]];
-    const shroudMaterial = M({ color: hex("#24282a"), rough: 0.92 });
+    const shroudHalfThickness = 2.7;
+    const shroudEndHalfWidth = 25;
+    const shroudFlare = 26;
+    const shroudTaper = z => clamp((124 - Math.abs(z)) / 42, 0, 1);
     const usbOpening = S.rrect(33, 20, 7, 18, 3, 7);
     const noseOpening = S.rrect(22, 105, 16, 17, 5, 7);
     ctx2.sideShrouds = [-1, 1].map(side => {
@@ -256,20 +287,45 @@
       // Flare the molded cover around the boards and taper it into the nose and tail.
       for (let i = 0; i < geometry.p.length; i += 3) {
         const z = geometry.p[i + 2];
-        const taper = clamp((124 - Math.abs(z)) / 42, 0, 1);
-        geometry.p[i + 1] -= side * 28 * taper;
+        const taper = shroudTaper(z);
+        geometry.p[i + 1] -= side * shroudFlare * taper;
         if (taper > 0 && taper < 1) {
           const [nx, ny, nz] = geometry.n.slice(i, i + 3);
-          const slope = side * Math.sign(z) * 28 / 42;
+          const slope = side * Math.sign(z) * shroudFlare / 42;
           const normal = v3.norm([nx, ny, nz - slope * ny]);
           geometry.n[i] = normal[0];
           geometry.n[i + 1] = normal[1];
           geometry.n[i + 2] = normal[2];
         }
       }
-      const shell = N("bodySideShroud", geometry, shroudMaterial);
-      shell.rot[2] = Math.PI / 2;
-      shell.pos = [side * 25 + 2.7, 4, 0];
+      const shell = N("bodySideShroud");
+      shell.pos[0] = side * shroudEndHalfWidth;
+      const wall = N("shroudWall", geometry, shroudMaterial);
+      wall.rot[2] = Math.PI / 2;
+      wall.pos = [shroudHalfThickness, 4, 0];
+      shell.add(wall);
+      for (const top of [true, false]) {
+        const spine = top ? upperSpine : lowerSpine;
+        const lip = G2.surface((u, v) => {
+          const z = (2 * u - 1) * 143 * side * (top ? 1 : -1);
+          const taper = shroudTaper(z);
+          const outerX = shroudEndHalfWidth + shroudFlare * taper + 1.4;
+          const innerX = Math.min(spineHalfWidth(spine, z), outerX) - 0.5;
+          const innerY = top ? D.yTop + 0.25 : 2.75;
+          const endSlope = clamp((Math.abs(z) - 124) / 15, 0, 1);
+          const tipSlope = clamp((Math.abs(z) - 139) / (z > 0 ? 9 : 8), 0, 1);
+          const outerY = top
+            ? 48 - 5 * taper - 2 * endSlope - 7 * tipSlope
+            : 4 + 2 * clamp((Math.abs(z) - 33) / 49, 0, 1) +
+              (z > 0 ? 1 : 2) * clamp((Math.abs(z) - 124) / 23, 0, 1);
+          return [
+            side * (innerX + (outerX - innerX) * v - shroudEndHalfWidth),
+            innerY + (outerY - innerY) * (top ? v * v : v),
+            z
+          ];
+        }, 96, top ? 4 : 1);
+        shell.add(N(top ? "shroudTopLip" : "shroudBottomLip", lip, shroudMaterial));
+      }
       frame.add(shell);
       return shell;
     });
@@ -404,16 +460,13 @@
         S.slot(sx * 10.5, sz * 21 - 10, sx * 10.5, sz * 21 + 10, 3.8, 8)
       ))
     ];
-    const top = carbonPlate("topPlate", spineOutline([
-      [-151, 15], [-146, 25], [-124, 27], [-90, 51], [-78, 55],
-      [-45, 53], [45, 53], [77, 55], [89, 51], [124, 27], [147, 27], [154, 19]
-    ]), [...holes, S.rrect(0, -132, 18, 9, 2.5, 5)], 3);
+    const top = carbonPlate("topPlate", spineOutline(upperSpine), [...holes, S.rrect(0, -132, 18, 9, 2.5, 5)], 3);
     const gripHoles = [-1, 1].flatMap(sx => [-1, 1].map(sz =>
       S.slot(sx * 10.5, sz * 21 - 11, sx * 10.5, sz * 21 + 11, 4.5, 10)
     ));
     const grip = G2.bevelPlate(spineOutline([
-      [-109, 18], [-100, 24], [-78, 25], [-64, 23], [-48, 23], [-34, 21],
-      [37, 21], [52, 23], [66, 22], [79, 19], [101, 19], [113, 10]
+      [-109, 18], [-100, 22], [-81, 24], [-64, 29], [-49, 28], [-34, 25],
+      [37, 25], [52, 29], [66, 27], [79, 22], [101, 19], [113, 10]
     ]), gripHoles, 2.0, 0.6, { uvs: 1 / 14 });
     const topGrip = N("batteryGrip", G2.merge([grip.caps, grip.sides]), ctx2.frameGrip);
     topGrip.pos[1] = 3;
