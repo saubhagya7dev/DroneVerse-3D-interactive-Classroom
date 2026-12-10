@@ -127,8 +127,8 @@ function paintTabletopDrawings(floor, light, refresh) {
 function drawRudra10EngineeringGrid(ink, x, y, width, height, light, step) {
   ink.save();
   ink.translate(x, y);
-  const minor = light ? "#59757e18" : "#8dc6df18";
-  const major = light ? "#59757e34" : "#91d1ea32";
+  const minor = light ? "#4764611b" : "#8dc6df18";
+  const major = light ? "#47646142" : "#91d1ea32";
   for (const [axis, limit, extent] of [[0, width, height], [1, height, width]]) {
     for (let i = 1; i * step < limit; i++) {
       const v = i * step;
@@ -145,7 +145,7 @@ function drawRudra10EngineeringGrid(ink, x, y, width, height, light, step) {
 }
 
 function drawRudra10Plan(ink, x, y, scale, light) {
-  const line = light ? "#253940" : "#d6edf2";
+  const line = light ? "#1e3138" : "#e3f2f4";
   const detail = light ? "#50707a" : "#83a9b8";
   const ghost = light ? "#55747b44" : "#9bd5ed37";
   const fill = light ? "#e3e9e6" : "#12252f";
@@ -159,7 +159,7 @@ function drawRudra10Plan(ink, x, y, scale, light) {
 
   function stroke(color, weight) {
     ink.strokeStyle = color;
-    ink.lineWidth = weight;
+    ink.lineWidth = light ? weight * 1.22 : weight;
     ink.stroke();
   }
 

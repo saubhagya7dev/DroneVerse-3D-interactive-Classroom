@@ -237,38 +237,53 @@ function buildShowroom(appearance, aircraft = "rudra5") {
     const redraw = display("rudra10FlightMural", flightWall, landscapeSource, (ink, landscape) => {
       const x = 399, y = 90, width = 1139, height = 514;
       const right = x + width, bottom = y + height;
-      const pale = "#f0e9d7", navy = "#101921";
+      const stageX = 887;
+      const stageTop = y + 2, stageBottom = bottom - 33;
+      const stageW = right - stageX, stageH = stageBottom - stageTop;
       ink.save();
       ink.beginPath();
       ink.rect(x, y, width, height);
       ink.clip();
-      ink.fillStyle = light ? pale : navy;
+
+      ink.fillStyle = light ? "#ece5d6" : "#121a24";
       ink.fillRect(x, y, width, height);
       ink.save();
-      if (!light) ink.filter = "brightness(.72) saturate(.82)";
-      mural(ink, landscape, x, y, width, height);
+      ink.filter = light ? "brightness(1.11) saturate(.88)" : "brightness(.67) saturate(.8)";
+      mural(ink, landscape, x - 90, y + 8, 625, 320);
       ink.restore();
-      const veil = ink.createLinearGradient(x, 0, right, 0);
-      veil.addColorStop(0, light ? "#f4ecdc" : "#101923");
-      veil.addColorStop(0.32, light ? "#f4ecdcf2" : "#101923f5");
-      veil.addColorStop(0.64, light ? "#eee8d65c" : "#1119237a");
-      veil.addColorStop(1, light ? "#f3ecdf14" : "#0d1d3268");
-      ink.fillStyle = veil;
-      ink.fillRect(x, y, width, height);
 
-      const haze = ink.createRadialGradient(1130, 368, 54, 1130, 368, 349);
-      haze.addColorStop(0, light ? "#fcf4e274" : "#b8b2a54e");
-      haze.addColorStop(1, light ? "#fcf4e200" : "#b8b2a500");
-      ink.fillStyle = haze;
-      ink.fillRect(x, y, width, height);
+      const copyWash = ink.createLinearGradient(x, 0, stageX + 16, 0);
+      copyWash.addColorStop(0, light ? "#f3ead8" : "#111922");
+      copyWash.addColorStop(0.63, light ? "#efe6d7ed" : "#111922e6");
+      copyWash.addColorStop(1, light ? "#e4dbca5e" : "#1018216e");
+      ink.fillStyle = copyWash;
+      ink.fillRect(x, y, stageX - x + 40, height);
+      const baselineWash = ink.createLinearGradient(0, y + 283, 0, bottom);
+      baselineWash.addColorStop(0, light ? "#eee6d700" : "#11192200");
+      baselineWash.addColorStop(1, light ? "#eee6d7" : "#111922");
+      ink.fillStyle = baselineWash;
+      ink.fillRect(x, y + 283, stageX - x + 40, height - 283);
+
+      const stage = ink.createLinearGradient(stageX, 0, right, 0);
+      stage.addColorStop(0, light ? "#2d2b28" : "#16171b");
+      stage.addColorStop(0.14, "#09090a");
+      stage.addColorStop(0.86, "#070709");
+      stage.addColorStop(1, light ? "#1b2024" : "#121720");
+      ink.fillStyle = stage;
+      ink.fillRect(stageX, stageTop, stageW, stageH);
+
       if (aircraftPhoto.naturalWidth) {
-        const w = 743, h = w * aircraftPhoto.naturalHeight / aircraftPhoto.naturalWidth;
+        // Fit within the stage without cropping the source's blades or antenna tips.
+        const scale = Math.min((stageW - 19) / aircraftPhoto.naturalWidth, (stageH - 13) / aircraftPhoto.naturalHeight);
+        const photoWidth = aircraftPhoto.naturalWidth * scale, photoHeight = aircraftPhoto.naturalHeight * scale;
         ink.save();
-        ink.filter = light ? "drop-shadow(0px 9px 10px #372c2273)" :
-          "brightness(1.32) contrast(1.04) drop-shadow(0px 11px 11px #090d12a8)";
-        ink.drawImage(aircraftPhoto, 786, 141, w, h);
+        ink.filter = light ? "brightness(1.62) contrast(1.035) saturate(.87)" :
+          "brightness(1.43) contrast(1.07) saturate(.94)";
+        ink.drawImage(aircraftPhoto, stageX + (stageW - photoWidth) / 2, stageTop + (stageH - photoHeight) / 2,
+          photoWidth, photoHeight);
         ink.restore();
       }
+      trace(ink, [[stageX, stageTop + 19], [stageX, stageBottom - 19]], light ? "#a9854caa" : "#a47e556e", 1.2);
 
       drawLogo(ink, 459, 137, 235);
       micro(ink, "INDIAN DEFENCE", 463, 225, 22, accentInk);
@@ -295,17 +310,17 @@ function buildShowroom(appearance, aircraft = "rudra5") {
       registrationCorners(ink, x, y, width, height);
     });
     aircraftPhoto.onload = redraw;
-    aircraftPhoto.src = "{{SHOWROOM_RUDRA10_CUTOUT}}";
+    aircraftPhoto.src = "{{SHOWROOM_RUDRA10_PHOTO}}";
     if (!logo.naturalWidth) logo.addEventListener("load", redraw, { once: true });
 
     display("rudra10EngineeringWall", engineeringWall, null, (ink) => {
       const x = 62, y = 99, width = 1160, height = 507;
-      ink.fillStyle = light ? "#ebeee7" : "#10212c";
+      ink.fillStyle = light ? "#eeefe9" : "#101d26";
       ink.fillRect(x, y, width, height);
       registrationCorners(ink, x, y, width, height);
 
       const gx = 500, gy = 124, gw = 694, gh = 455;
-      ink.fillStyle = light ? "#e4ebe8" : "#122934";
+      ink.fillStyle = light ? "#e9eee9" : "#102630";
       ink.fillRect(gx, gy, gw, gh);
       drawRudra10EngineeringGrid(ink, gx, gy, gw, gh, light, 17);
       drawRudra10Plan(ink, 847, 350, 0.82, light);
