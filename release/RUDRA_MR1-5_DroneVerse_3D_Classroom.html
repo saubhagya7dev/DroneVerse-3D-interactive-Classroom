@@ -6828,8 +6828,7 @@ function buildShowroom(appearance) {
     const height = width * logo.naturalHeight / logo.naturalWidth;
     floorInk.save();
     floorInk.translate(...floorCenter);
-    // Angle the mark toward the opening camera so the full logo fits in view.
-    floorInk.rotate(Math.PI + 0.4);
+    floorInk.rotate(Math.PI);
     floorInk.globalAlpha = light ? 0.66 : 0.72;
     drawLogo(floorInk, -width / 2, -height / 2, width);
     floorInk.restore();
