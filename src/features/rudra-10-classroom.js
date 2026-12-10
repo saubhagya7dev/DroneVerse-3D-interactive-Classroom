@@ -7,7 +7,6 @@ class Rudra10Classroom {
     this.xray = false;
     this.explosion = 0;
     this.controls = { thr: 0, yaw: 0, pitch: 0, roll: 0 };
-    this.buttons = new Map();
     this.markers = [];
     this.markerText = document.createElement("canvas").getContext("2d");
     this.build();
@@ -22,38 +21,33 @@ class Rudra10Classroom {
     };
     trigger.onclick = () => this.toggleMenu(!master.classList.contains("open"));
     this.toggleMenu(false);
-    const actions = [
-      ["class", "Classroom", () => this.reset()],
-      ["radio", RUDRA_CONTROLLER.name, () => this.focus("radio")],
-      ["goggles", PILOT_GOGGLES.name, () => this.focus("goggles")],
-      ["lab", "Soldering lab", () => this.openLab()],
-      ["inspect", "Aircraft diagnostics", () => this.startPractice(false)],
-      ["servo", "Servo bench", () => this.showServo()],
-      ["servoLink", "Connect to simulated FC", () => this.toggleServoLink()],
-      ["sticks", "Flight dynamics", () => this.toggleView("sticks")],
-      ["rf", "Control & video link", () => this.toggleView("rf")],
-      ["explode", "Exploded view", () => this.toggleView("explode")],
-      ["xray", "X-ray", () => this.toggleXray()],
-      ["bom", "Parts list", () => this.partsList()],
-      ["quiz", "Quiz", () => this.startPractice(true)]
-    ];
-    menu.append(el("div", "mhead", "MASTER LINKS · RUDRA 10"));
-    for (const [key, label, action] of actions) {
-      const icon = { radio: "sticks", inspect: "hw", xray: "hw", servoLink: "rf" }[key] || key;
-      const button = el("button", "mi", `${svg(icon)}<span>${label}</span>`);
-      button.type = "button";
-      button.dataset.k = key;
-      button.onclick = () => {
-        this.toggleMenu(false);
-        if (this.view === "lab") {
-          if (key === "lab") return;
-          this.closeLab();
-        }
-        action();
-      };
-      this.buttons.set(key, button);
-      menu.append(button);
-    }
+    const actions = {
+      class: () => this.reset(),
+      radio: () => this.focus("radio"),
+      goggles: () => this.focus("goggles"),
+      lab: () => this.openLab(),
+      servo: () => this.showServo(),
+      servoLink: () => this.toggleServoLink(),
+      sticks: () => this.toggleView("sticks"),
+      rf: () => this.toggleView("rf"),
+      explode: () => this.toggleView("explode"),
+      bom: () => this.partsList(),
+      quiz: () => this.startPractice(true),
+      inspect: () => this.startPractice(false),
+      xray: () => this.toggleXray()
+    };
+    this.buttons = buildClassroomMaster(menu, "RUDRA 10", key => {
+      this.toggleMenu(false);
+      if (this.view === "lab") {
+        if (key === "lab") return;
+        this.closeLab();
+      }
+      actions[key]();
+    }, [
+      ["inspect", "Aircraft diagnostics", "find the fault", false, "hw"],
+      ["xray", "X-ray", "see inside", false, "hw"]
+    ]);
+    this.buttons.get("bom").setAttribute("aria-controls", "rudra10Bom");
 
     const rail = $("#rudra10Rail");
     for (const [type, icon] of [["Airframe", "hw"], ["Electronics", "el"]]) {
@@ -79,6 +73,12 @@ class Rudra10Classroom {
     this.panel = $("#rudra10Panel");
     this.panelTitle = $("#rudra10PanelTitle");
     this.panelBody = $("#rudra10PanelBody");
+    this.bomPanel = $("#rudra10Bom");
+    this.bomBody = $("#rudra10BomBody");
+    this.bomRows = new Map();
+    $("#rudra10BomClose").onclick = () => this.closePartsList(true);
+    this.narrowPartsList = matchMedia("(max-width: 900px)");
+    this.buildPartsList();
     $("#rudra10PanelClose").onclick = () => this.closePanel();
     this.legend = $("#rudra10FlowLegend");
     this.video = $("#rudra10Video");
@@ -183,12 +183,22 @@ class Rudra10Classroom {
     const inLab = this.view === "lab";
     const rf = this.demos.has("rf") && !inLab;
     const flight = this.demos.has("sticks") && !inLab;
+    const classroom = this.view === "class" && !this.focused && !this.demos.size && !this.xray;
+    const listOpen = !this.bomPanel.hidden && !inLab;
+    const activePanels = { class: classroom, bom: listOpen, xray: this.xray };
     for (const [key, button] of this.buttons) {
       const toggle = ["rf", "sticks", "explode", "servoLink", "xray"].includes(key);
-      const active = key === "xray" ? this.xray : toggle ? this.demos.has(key) : this.view === key || this.focused?.id === key;
+      const active = activePanels[key] ?? (toggle ? this.demos.has(key) : this.view === key || this.focused?.id === key);
       button.classList.toggle("on", active);
       if (toggle) button.setAttribute("aria-pressed", String(active));
     }
+    const inspecting = !this.panel.hidden && this.panel.classList.contains("part-inspection");
+    this.bomPanel.classList.toggle("behind-panel", !this.panel.hidden);
+    this.buttons.get("bom").setAttribute("aria-expanded", String(listOpen));
+    for (const [id, row] of this.bomRows) {
+      row.setAttribute("aria-current", String(inspecting && this.focused?.id === id));
+    }
+    if (this.returnToParts) this.returnToParts.hidden = this.bomPanel.hidden;
     this.xrayButton?.setAttribute("aria-pressed", String(this.xray));
     this.designatorButton?.setAttribute("aria-pressed", String(this.settings.designators));
     this.legend.hidden = this.video.hidden = !rf;
@@ -211,6 +221,7 @@ class Rudra10Classroom {
   }
 
   reset() {
+    this.bomPanel.hidden = true;
     this.demos.clear();
     Object.assign(this.controls, { thr: 0, yaw: 0, pitch: 0, roll: 0 });
     this.setView("class");
@@ -242,6 +253,7 @@ class Rudra10Classroom {
   }
 
   openPanel(title) {
+    this.returnToParts = null;
     this.panel.classList.remove("part-inspection");
     this.panelTitle.textContent = title;
     this.panelBody.replaceChildren();
@@ -290,6 +302,13 @@ class Rudra10Classroom {
     this.focused = part;
     const panel = this.openPanel(part.name);
     this.panel.classList.add("part-inspection");
+    this.returnToParts = el("button", "btnw r10-back-to-parts", "‹ Parts list");
+    this.returnToParts.type = "button";
+    this.returnToParts.onclick = () => {
+      this.closePanel();
+      this.bomRows.get(id)?.focus({ preventScroll: true });
+    };
+    panel.append(this.returnToParts);
     panel.append(el("p", "", part.detail));
     const node = pickedNode || part.objects[0];
     const equipment = part.type === "Equipment";
@@ -400,19 +419,42 @@ class Rudra10Classroom {
     this.sync();
   }
 
-  partsList() {
-    this.setView("class");
-    const panel = this.openPanel("RUDRA 10 parts list");
-    for (const type of ["Airframe", "Electronics", "Equipment"]) {
-      panel.append(el("div", "bomh", type.toUpperCase()));
-      for (const part of this.rig.parts.filter(part => part.type === type)) {
-        const row = el("button", "bom r10-part", `<div><b>${part.name}</b><span>${part.detail}</span></div><em>${part.qty}</em>`);
-        row.dataset.part = part.id;
-        row.onclick = () => this.focus(part.id);
-        panel.append(row);
-      }
+  buildPartsList() {
+    for (const part of this.rig.parts) {
+      const row = classroomPartRow(part.name, part.deck, part.qty, () => {
+        this.focus(part.id);
+        if (this.narrowPartsList.matches) this.returnToParts.focus();
+      });
+      row.dataset.part = part.id;
+      this.bomRows.set(part.id, row);
+      this.bomBody.append(row);
     }
-    panel.append(el("p", "r10-source", "Sources · Orqa MRM2-10 v1.4.1, H7 QuadCore v1.1, ESC 3030 v2 v1.3 and IRONghost Air Unit DS 5W v1.1."));
+    for (const [heading, rows] of RUDRA10_BOM_SECTIONS) appendClassroomSpecs(this.bomBody, heading, rows);
+    this.bomBody.append(el("p", "r10-source", RUDRA10_BOM_SOURCES));
+  }
+
+  partsList() {
+    this.bomPanel.hidden = false;
+    if (this.narrowPartsList.matches && !this.panel.hidden) this.closePanel();
+    this.sync();
+  }
+
+  closePartsList(returnFocus = false) {
+    this.bomPanel.hidden = true;
+    this.sync();
+    if (returnFocus) $("#rudra10MasterTab").focus();
+  }
+
+  dismiss() {
+    const trigger = $("#rudra10MasterTab");
+    if (trigger.getAttribute("aria-expanded") === "true") {
+      this.toggleMenu(false);
+      trigger.focus();
+    } else if (!this.panel.hidden) {
+      const row = this.bomRows.get(this.focused?.id);
+      this.closePanel();
+      if (!this.bomPanel.hidden) row?.focus({ preventScroll: true });
+    } else if (!this.bomPanel.hidden) this.closePartsList(true);
   }
 
   showServo() {
@@ -455,6 +497,7 @@ class Rudra10Classroom {
   }
 
   startPractice(quiz) {
+    if (quiz) this.bomPanel.hidden = true;
     this.setView(quiz ? "quiz" : "inspect");
     this.setOrbit(this.home);
     this.practice = { index: 0, score: 0, answered: false };
@@ -576,7 +619,7 @@ class Rudra10Classroom {
     }
     const candidates = [];
     const width = innerWidth, height = innerHeight;
-    const blocked = [this.panel, this.legend, this.video, this.flightHud, $("#aircraftSwitch"), $("#title"),
+    const blocked = [this.panel, this.bomPanel, this.legend, this.video, this.flightHud, $("#aircraftSwitch"), $("#title"),
       $("#viewControls"), $("#labelToggle"), $("#rudra10MasterTab"), $("#rudra10MasterMenu"), $("#rudra10Rail"), $("#settings.open")];
     const occupied = blocked.filter(Boolean).map(element => element.getBoundingClientRect())
       .filter(rect => rect.width && rect.height)

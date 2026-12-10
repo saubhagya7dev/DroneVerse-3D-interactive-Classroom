@@ -108,6 +108,60 @@
     wrapper._knob.style.transform = `translate(${x * 22}px,${y * 22}px)`;
   }
 
+
+  const CLASSROOM_MASTER_ITEMS = [["class", "Classroom", "explain parts"], ["radio", RUDRA_CONTROLLER.name, "inspect the handset"], ["goggles", PILOT_GOGGLES.name, "inspect optics and controls"], ["lab", "Soldering lab", "repair trials"], ["servo", "Servo bench", "open & drive"], ["servoLink", "Connect to drone FC", "live PWM", true], ["sticks", "Flight dynamics", "sticks \u2192 motors"], ["rf", "Control & video link", "signal flow"], ["explode", "Exploded view", "all parts"], ["bom", "Parts list", "BOM & specs"], ["quiz", "Quiz", "name the part"]];
+
+  function buildClassroomMaster(menu, title, activate, extraItems = []) {
+    const entries = new Map();
+    menu.append(el("div", "mhead", "MASTER LINKS · " + title));
+    const items = [...CLASSROOM_MASTER_ITEMS, ...extraItems];
+    for (const [index, [key, label, hint, nested, icon = key]] of items.entries()) {
+      if (index === CLASSROOM_MASTER_ITEMS.length) menu.append(el("div", "msep"));
+      const row = el("button", "mi" + (nested ? " sub" : ""));
+      row.type = "button";
+      row.dataset.k = key;
+      row.innerHTML = nested ? '<b class="tw" aria-hidden="true">↳</b>' : svg(icon);
+      const name = document.createElement("span"), description = document.createElement("em");
+      name.textContent = label;
+      description.textContent = hint;
+      row.append(name, description);
+      row.onclick = () => activate(key);
+      entries.set(key, row);
+      menu.append(row);
+      if (key === "class") menu.append(el("div", "msep"));
+    }
+    return entries;
+  }
+
+  function classroomPartRow(name, summary, quantity, action) {
+    const row = el("button", "bom");
+    row.type = "button";
+    const copy = document.createElement("div");
+    const title = document.createElement("b"), detail = document.createElement("span");
+    const count = document.createElement("em");
+    title.textContent = name;
+    detail.textContent = summary;
+    count.textContent = quantity;
+    copy.append(title, detail);
+    row.append(copy, count);
+    row.onclick = action;
+    return row;
+  }
+
+  function appendClassroomSpecs(body, heading, rows) {
+    const title = el("h3", "bomh");
+    title.textContent = heading;
+    body.append(title);
+    for (const [name, value] of rows) {
+      const row = el("div", "hw");
+      const term = document.createElement("span"), detail = document.createElement("b");
+      term.textContent = name;
+      detail.textContent = value;
+      row.append(term, detail);
+      body.append(row);
+    }
+  }
+
   var UI = class {
     constructor(api2) {
       this.a = api2;
@@ -122,15 +176,7 @@
     build() {
       const a = this.a;
       const mm = $("#masterMenu");
-      const items = [["class", "Classroom", "explain parts"], ["radio", RUDRA_CONTROLLER.name, "inspect the handset"], ["goggles", PILOT_GOGGLES.name, "inspect optics and controls"], ["lab", "Soldering lab", "repair trials"], ["servo", "Servo bench", "open & drive"], ["servoLink", "Connect to drone FC", "live PWM", true], ["sticks", "Flight dynamics", "sticks \u2192 motors"], ["rf", "Control & video link", "signal flow"], ["explode", "Exploded view", "all parts"], ["bom", "Parts list", "BOM & specs"], ["quiz", "Quiz", "name the part"]];
-      mm.append(el("div", "mhead", "MASTER LINKS · RUDRA MR1- 5"));
-      for (const [k, t, s, sub] of items) {
-        const b = el("button", "mi" + (sub ? " sub" : ""), `${sub ? '<b class="tw">\u21B3</b>' : svg(k)}<span>${t}</span><em>${s}</em>`);
-        b.dataset.k = k;
-        b.onclick = () => this.master(k);
-        mm.append(b);
-        if (k === "class") mm.append(el("div", "msep"));
-      }
+      buildClassroomMaster(mm, "RUDRA MR1- 5", key => this.master(key));
       $("#masterTab").onclick = () => $("#master").classList.toggle("open");
       const rail = $("#rail");
       for (const [gk, name, list] of [["hw", "HARDWARE", HW], ["el", "ELECTRONICS", EL]]) {
@@ -640,17 +686,12 @@
       for (const [k, q] of rows) {
         const p = a.byKey[k];
         if (!p) continue;
-        const r = el("div", "bom", `<div><b>${p.name.replace(/ \((M\d|L|R)\)|Motor 1 · rear right · CCW/, (m) => m.includes("Motor") ? "Motor \xB7 2408 2200KV" : "")}</b><span>${p.short}</span></div><em>\xD7 ${q}</em>`);
-        r.onclick = () => {
-          if (p.cable) return;
-          a.focusPart(p);
-        };
-        body.append(r);
+        const name = p.name.replace(/ \((M\d|L|R)\)|Motor 1 · rear right · CCW/, m => m.includes("Motor") ? "Motor · 2408 2200KV" : "");
+        body.append(classroomPartRow(name, p.short, "× " + q, () => {
+          if (!p.cable) a.focusPart(p);
+        }));
       }
-      const sec = (t, rows2) => {
-        body.append(el("div", "bomh", t));
-        for (const [a2, b] of rows2) body.append(el("div", "hw", `<span>${a2}</span><b>${b}</b>`));
-      };
+      const sec = (title, details) => appendClassroomSpecs(body, title, details);
       sec("RUDRA MR1- 5 FRAME & MOUNTING", [["Carbon-fibre body and arms", "5-inch platform"], ["Battery straps", "2 illustrated"], ["Payload mounting", "Steel cable ties + screws recommended"], ["Payload balance", "Keep centre of gravity near aircraft centre"], ["Maximum recommended payload", "1kg"], ["Propeller layout", "Props-out · 5144R CW / 5144 CCW"]]);
       sec(RUDRA_CONTROLLER.name.toUpperCase(), [["Dimensions", RUDRA_CONTROLLER.shell], ["Weight", RUDRA_CONTROLLER.weight], ["Charging", RUDRA_CONTROLLER.charge], ["Reference module", RUDRA_CONTROLLER.radio]]);
       sec("ELECTRONICS & CONNECTOR KIT", [["Orqa FC 3030 F405", "30.5 × 30.5mm mounting centres"], ["FC-to-ESC lead", "8-pin JST-GH · 60mm"], ["IRONghost Hybrid 5W cable", "FC 6-pin → Air Unit 5-pin · 60mm"], ["GPS cable options", "6-pin to open wire / JST-GH"], ["Camera cable", "6-pin to dual 3-pin camera connectors"], ["SiK telemetry cable", "4-pin to open wire"], ["Battery connection", "XT60"]]);

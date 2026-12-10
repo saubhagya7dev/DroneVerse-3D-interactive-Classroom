@@ -1499,7 +1499,7 @@
     if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
     if (rudra10Active) {
       if (inLab()) return lab.key(e);
-      if (e.key === "Escape") { rudra10UI.toggleMenu(false); rudra10UI.closePanel(); }
+      if (e.key === "Escape") rudra10UI.dismiss();
       if (e.key.toLowerCase() === "h") rudra10UI.reset();
       if (e.key.toLowerCase() === "x") rudra10UI.toggleXray();
       if (e.key.toLowerCase() === "l") ui.toggleLabels();

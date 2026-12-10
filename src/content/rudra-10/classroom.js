@@ -20,6 +20,39 @@ const RUDRA10_COMPONENTS = [
   { id: "goggles", nodes: ["goggles"], name: PILOT_GOGGLES.name, qty: "1 demo headset", type: "Equipment", deck: "Reused FPV.One Pilot goggles model", detail: PILOT_GOGGLES.receiver }
 ];
 
+const RUDRA10_BOM_SECTIONS = [
+  ["FRAME & MOUNTING", [
+    ["Carbon-fibre airframe", "465 mm motor diagonal"],
+    ["Propellers", "4 × 10-inch two-blade · 2 CW and 2 CCW"],
+    ["Motor reference", "880 kV · 2814 in specifications, 2819 in drawing"],
+    ["Battery retention", "2 straps and 3 deck pads"],
+    ["Stack hardware", "30 × 30 mm mounting pattern"]
+  ]],
+  [RUDRA_CONTROLLER.name.toUpperCase(), [
+    ["Dimensions", RUDRA_CONTROLLER.shell], ["Weight", RUDRA_CONTROLLER.weight],
+    ["Charging", RUDRA_CONTROLLER.charge], ["Reference module", RUDRA_CONTROLLER.radio]
+  ]],
+  ["ELECTRONICS & POWER", [
+    ["H7 QuadCore", "STM32H743 · ICM-42688 IMU · microSD"],
+    ["ESC 3030 v2", "4-in-1 AM32 · 70 A continuous per motor"],
+    ["IRONghost Air Unit DS 5W", "Dual control receiver · analog video"],
+    ["FPV camera", "Orqa Justice · 1200 TVL analog"],
+    ["Navigation", "GPS, compass and auxiliary barometer"],
+    ["Recommended battery", "6S4P Li-ion · Samsung 40T 21700 · supplied separately"],
+    ["Rear connector bank", "1 × XT90 and 2 × XT60"]
+  ]],
+  [PILOT_GOGGLES.name.toUpperCase(), PILOT_GOGGLES.specs],
+  ["SIMULATED SIGNAL FLOW", [
+    ["Control", "Handset → Air Unit → FC"],
+    ["Motor commands", "FC → ESC → four motors"],
+    ["FPV video", "Camera → FC → Air Unit → goggles"],
+    ["Navigation", "GPS and compass → FC"],
+    ["Power", "Battery → rear power bank"]
+  ]]
+];
+
+const RUDRA10_BOM_SOURCES = "Sources · Orqa MRM2-10 v1.4.1, H7 QuadCore v1.1, ESC 3030 v2 v1.3 and IRONghost Air Unit DS 5W v1.1.";
+
 const RUDRA10_INSPECTIONS = [
   { prompt: "A propeller station shows a loose motor lead. Select the assembly you would inspect.", target: "motor", answer: "The motor and its lead are the inspection point for this fault." },
   { prompt: "The nose camera has an intermittent picture. Select the part to inspect first.", target: "camera", answer: "The FPV camera is the starting point for this simulated fault." },

@@ -39,17 +39,17 @@ body.dark .glass{background:rgba(32,35,40,.78);color:#eef0f3;border-color:rgba(2
 body.dark .mk span{background:rgba(30,33,38,.9);color:#eef0f3}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* left master */
-#master{left:10px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:8px}
-#masterTab{width:34px;padding:12px 0;display:flex;flex-direction:column;align-items:center;gap:8px}
-#masterTab b{writing-mode:vertical-rl;transform:rotate(180deg);font-size:10.5px;letter-spacing:2.2px;font-weight:700;color:var(--ink2)}
-#masterTab svg{width:16px;height:16px}
-#masterMenu{width:0;overflow:hidden;opacity:0;transition:all .25s;padding:0}
-#master.open #masterMenu{width:244px;opacity:1;padding:8px}
-#master.open #masterTab b{color:var(--acc)}
+:is(#master,#rudra10Master){left:10px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:8px}
+:is(#masterTab,#rudra10MasterTab){width:34px;padding:12px 0;display:flex;flex-direction:column;align-items:center;gap:8px}
+:is(#masterTab,#rudra10MasterTab) b{writing-mode:vertical-rl;transform:rotate(180deg);font-size:10.5px;letter-spacing:2.2px;font-weight:700;color:var(--ink2)}
+:is(#masterTab,#rudra10MasterTab) svg{width:16px;height:16px}
+:is(#masterMenu,#rudra10MasterMenu){width:0;overflow:hidden;opacity:0;transition:all .25s;padding:0}
+:is(#master,#rudra10Master).open :is(#masterMenu,#rudra10MasterMenu){width:244px;opacity:1;padding:8px}
+:is(#master,#rudra10Master).open :is(#masterTab,#rudra10MasterTab) b{color:var(--acc)}
 .mi{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border-radius:9px;text-align:left;white-space:nowrap}
 .mi:hover{background:rgba(10,124,255,.07)}.mi.on{background:var(--acc2);color:var(--acc);font-weight:600}
 .mi svg{width:16px;height:16px;flex:none;opacity:.85}
-.mi em{font-style:normal;font-size:10.5px;color:var(--ink3);margin-left:auto}
+.mi em{font-style:normal;font-size:10.5px;color:var(--ink3);margin-left:auto;text-align:right;white-space:normal;line-height:1.16}
 .msep{height:1px;background:var(--line);margin:6px 4px}
 .mhead{font-size:10px;letter-spacing:1.4px;color:var(--ink3);font-weight:700;padding:4px 10px 2px}
 /* right rail */
@@ -153,13 +153,13 @@ pre.cli{background:#0f1419;color:#d6e2ee;border-radius:10px;padding:12px 14px;fo
 #pipOsd .tl{position:absolute;left:8px;top:7px}#pipOsd .tr{position:absolute;right:8px;top:7px;text-align:right}#pipOsd .bl{position:absolute;left:8px;bottom:7px}#pipOsd .br{position:absolute;right:8px;bottom:7px;text-align:right}#pipOsd .c{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:16px}
 #pipTag{position:absolute;left:0;right:0;top:-20px;font-size:10px;color:var(--ink3);font-weight:700;letter-spacing:1px}
 /* panel (BOM / quiz) */
-#panel{left:56px;top:56px;bottom:56px;width:340px;display:none;flex-direction:column;padding:0;overflow:hidden}
+:is(#panel,#rudra10Bom){left:56px;top:56px;bottom:56px;width:340px;display:none;flex-direction:column;padding:0;overflow:hidden}
 #panel.on{display:flex}
-#panel header{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid var(--line);font-weight:700}
-#panel .body{overflow:auto;padding:6px 8px 10px}
+:is(#panel,#rudra10Bom) header{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid var(--line);font-weight:700}
+:is(#panel,#rudra10Bom) .body{overflow:auto;padding:6px 8px 10px}
 .bomh{font-size:10px;letter-spacing:1.3px;color:var(--ink3);font-weight:700;margin:10px 6px 2px}
 .hw{display:flex;justify-content:space-between;gap:8px;padding:4px 6px;font-size:11.5px;color:var(--ink2);border-bottom:1px solid var(--line)}.hw b{color:var(--ink);font-weight:600}
-.bom{display:flex;gap:8px;padding:7px 6px;border-radius:8px;cursor:pointer}.bom:hover{background:rgba(10,124,255,.06)}
+.bom{display:flex;width:100%;text-align:left;gap:8px;padding:7px 6px;border-radius:8px;cursor:pointer}.bom:hover{background:rgba(10,124,255,.06)}
 .bom b{display:block;font-size:12.5px}.bom span{color:var(--ink2);font-size:11.5px}.bom em{font-style:normal;color:var(--ink3);font-size:11px;margin-left:auto;white-space:nowrap}
 .qopt{display:block;width:100%;text-align:left;padding:8px 10px;margin:5px 0;border-radius:9px;background:rgba(0,0,0,.04);font-weight:600}
 .qopt:hover{background:rgba(10,124,255,.08)}.qopt.ok{background:#e3f6ea;color:#11663a}.qopt.no{background:#fde8e8;color:#a3262a}
@@ -205,7 +205,7 @@ body.dark #dlg{background:rgba(30,33,38,.97)!important}body.dark .gd{background:
 #svscope{width:100%;height:auto;border-radius:8px;display:block}
 #svp .svr{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:11.5px}#svp .svr input{flex:1;width:auto}#svp .svr b{font-variant-numeric:tabular-nums;min-width:86px;text-align:right}
 #svp .svb{display:flex;gap:5px;margin-top:6px}#svp .svb button{flex:1;padding:5px 4px;border-radius:7px;background:rgba(0,0,0,.05);font-weight:600;font-size:11px}#svp .svb button:hover{background:rgba(10,124,255,.1);color:var(--acc)}
-@media (max-width:700px){#master.open #masterMenu{width:190px}#settings{width:calc(100vw - 20px)}#co{width:250px}#pip{width:200px;height:113px}.stk{width:76px;height:76px}.stk b{left:23px;top:23px}}
+@media (max-width:700px){:is(#master,#rudra10Master).open :is(#masterMenu,#rudra10MasterMenu){width:190px}#settings{width:calc(100vw - 20px)}#co{width:250px}#pip{width:200px;height:113px}.stk{width:76px;height:76px}.stk b{left:23px;top:23px}}
 
 /* === DRONEVERSE CLASSROOM FRAME REFRESH: CSS ONLY === */
 :root{
@@ -230,11 +230,11 @@ body.dark .mk span{background:rgba(18,20,22,.94);color:#f5f5f2;border:1px solid 
 #title b{color:#fff;font-size:12px;letter-spacing:.5px}
 #cfgPill{color:#c5c7c8}
 #crumb{color:var(--acc)}
-#master{left:16px;gap:10px}
-#masterTab{width:42px;padding:15px 0;border-color:rgba(245,197,24,.28)}
-#masterTab b{color:#d2d3d2;letter-spacing:2.5px}
-#master.open #masterTab b{color:var(--acc)}
-#master.open #masterMenu{width:258px}
+:is(#master,#rudra10Master){left:16px;gap:10px}
+:is(#masterTab,#rudra10MasterTab){width:42px;padding:15px 0;border-color:rgba(245,197,24,.28)}
+:is(#masterTab,#rudra10MasterTab) b{color:#d2d3d2;letter-spacing:2.5px}
+:is(#master,#rudra10Master).open :is(#masterTab,#rudra10MasterTab) b{color:var(--acc)}
+:is(#master,#rudra10Master).open :is(#masterMenu,#rudra10MasterMenu){width:258px}
 .mi{padding:9px 11px;color:#e7e8e5}
 .mi:hover,.ri:hover{background:rgba(245,197,24,.10)}
 .mi.on,.ri.on{background:rgba(245,197,24,.15);color:var(--acc)}
@@ -259,8 +259,8 @@ input[type=range]{accent-color:var(--acc)}
 .fb:hover{background:rgba(255,255,255,.08);color:#fff}
 .fb.on,.tool.on{background:rgba(245,197,24,.16);color:var(--acc)}
 #fbar,#labbar{border-color:rgba(245,197,24,.22)}
-#co,#panel,#labtask,#heat,#svp{background:rgba(17,19,21,.96);border-color:rgba(245,197,24,.22);color:#f1f1ed}
-#co ul,#panel .body,#labtask ol{color:#c6c8c6}
+#co,#panel,#rudra10Bom,#labtask,#heat,#svp{background:rgba(17,19,21,.96);border-color:rgba(245,197,24,.22);color:#f1f1ed}
+#co ul,:is(#panel,#rudra10Bom) .body,#labtask ol{color:#c6c8c6}
 #co .s{color:var(--acc)}
 #co .acts button,.acts2 button{background:rgba(245,197,24,.13);color:var(--acc)}
 #co .hb{background:var(--acc);color:#111}
@@ -293,7 +293,7 @@ input[type=range]{accent-color:var(--acc)}
 #loader i::after{background:var(--acc)}
 .stk{background:linear-gradient(#303438,#1c1f22);border:1px solid rgba(245,197,24,.18)}
 .stk::before,.stk::after{background:rgba(255,255,255,.12)}
-@media(max-width:700px){#master{left:8px}#rail{right:8px}#title{left:8px;top:8px}}
+@media(max-width:700px){:is(#master,#rudra10Master){left:8px}#rail{right:8px}#title{left:8px;top:8px}}
 .rudra-title{display:flex;align-items:center;gap:13px;padding:8px 14px;min-height:58px}.rudra-title .brand-logo{display:block;width:142px;max-width:22vw;height:auto;object-fit:contain;border-radius:0;background:transparent}.rudra-title .brand-copy{display:flex;flex-direction:column;gap:3px;min-width:0}.rudra-title .brand-copy b{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:#ffc000;font-weight:800}.rudra-title .brand-copy span{font-size:11px;color:#c5c5c5;letter-spacing:.035em}.rudra-title #crumb{margin-left:auto}@media(max-width:640px){.rudra-title{gap:8px;padding:7px 9px}.rudra-title .brand-logo{width:100px}.rudra-title .brand-copy b{font-size:10px;letter-spacing:.09em}.rudra-title .brand-copy span{font-size:9px}}
 /* === END FRAME REFRESH === */
 
@@ -344,10 +344,10 @@ body.light .appearance-options button:focus-visible{outline-color:var(--acc)}
 body.light .appearance-options button.on:focus-visible{outline-color:#fff9e9}
 body.light .glass{background:var(--glass);color:var(--ink);border-color:#986c2736}
 body.light #title b,body.light .hw b,body.light .bom b{color:var(--ink)}
-body.light #cfgPill,body.light #masterTab b,body.light .rbtn b,body.light .mhead,body.light .mi,body.light .ri{color:var(--ink2)}
-body.light #master.open #masterTab b,body.light .rgrp.open .rbtn b,body.light .rgrp.act .rbtn b{color:var(--ink)}
+body.light #cfgPill,body.light :is(#masterTab,#rudra10MasterTab) b,body.light .rbtn b,body.light .mhead,body.light .mi,body.light .ri{color:var(--ink2)}
+body.light :is(#master,#rudra10Master).open :is(#masterTab,#rudra10MasterTab) b,body.light .rgrp.open .rbtn b,body.light .rgrp.act .rbtn b{color:var(--ink)}
 body.light .msep{background:var(--line)}
-body.light .rlist,body.light #settings,body.light #co,body.light #panel,body.light #labtask,body.light #heat,body.light #svp{
+body.light .rlist,body.light #settings,body.light #co,body.light #panel,body.light #rudra10Bom,body.light #labtask,body.light #heat,body.light #svp{
   background:var(--glass2);color:var(--ink);border-color:#986c2747
 }
 body.light .sh,body.light .bomh,body.light .gt th,body.light #crumb,body.light #co .s{color:var(--ink)}
@@ -365,7 +365,7 @@ body.light .mk.bad span{background:#f7dfe2;color:#982039}
 body.light #co ul,body.light #panel .body,body.light #labtask ol,body.light .hw,body.light .bom{color:var(--ink2)}
 body.light #co .acts button,body.light .acts2 button,body.light #svp .svc span{background:var(--acc2);color:var(--ink)}
 body.light #co .hb{background:#f5c518;color:var(--ink)}
-body.light #panel header,body.light .hw,body.light .gt td,body.light .gt th,body.light #dlg header,body.light #dlgtabs{border-color:var(--line)}
+body.light :is(#panel,#rudra10Bom) header,body.light .hw,body.light .gt td,body.light .gt th,body.light #dlg header,body.light #dlgtabs{border-color:var(--line)}
 body.light #labtask select,body.light .sel{background:var(--light-raised);color:var(--ink);border-color:var(--line)}
 body.light #dlg{background:var(--light-raised)!important;color:var(--ink);border-color:#986c2747;box-shadow:var(--sh)}
 body.light #dlgbody,body.light #dlgbody .gi,body.light .gd{color:var(--ink)}
@@ -426,12 +426,16 @@ body.light #rudra10Title{color:var(--ink)}
 .rudra10-active #settings > :not(.appearance-row,[data-setting="labels"],[data-setting="density"],[data-setting="designators"]){display:none!important}
 
 #rudra10Tools [hidden]{display:none!important}
-#rudra10Master{left:16px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:10px;z-index:9}
-#rudra10MasterTab{width:42px;padding:15px 0;display:flex;align-items:center;flex-direction:column;gap:8px}
-#rudra10MasterTab svg{width:16px;height:16px}
-#rudra10MasterTab b{writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:2.5px;font-size:10.5px}
-#rudra10MasterMenu{display:none;max-height:66vh;overflow:auto;padding:8px}
-#rudra10Master.open #rudra10MasterMenu{display:block;width:219px}
+#rudra10Master{z-index:9}
+#rudra10MasterMenu{max-height:calc(100dvh - 126px)}
+#rudra10Master.open #rudra10MasterMenu{overflow:auto}
+#rudra10Bom{display:flex;top:82px;z-index:6}
+#rudra10BomClose{font-size:16px;color:var(--ink3)}
+#rudra10Bom .body{overscroll-behavior:contain}
+body.dark :is(#panel,#rudra10Bom,#rudra10MasterMenu){color-scheme:dark}
+#rudra10Bom .bom[aria-current="true"]{background:var(--acc2);box-shadow:inset 2px 0 var(--acc)}
+#rudra10Bom .r10-source{padding:8px 6px;color:var(--ink3)}
+#rudra10Panel .r10-back-to-parts{display:none}
 #rudra10Rail{right:16px;top:50%;transform:translateY(-50%);display:grid;gap:8px;justify-items:end;z-index:7}
 #rudra10Rail .rlist{max-height:50vh;overflow:auto}
 #rudra10Markers{position:fixed;inset:0;pointer-events:none;overflow:hidden}
@@ -460,7 +464,6 @@ body.light #rudra10Title{color:var(--ink)}
 #rudra10PanelBody .r10-xray[aria-pressed="true"]{background:var(--acc2);color:var(--ink);border-color:var(--acc)}
 .r10-station{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:8px 0 3px}
 .r10-station select{max-width:60%;color:var(--ink);background:var(--glass);border:1px solid var(--line);border-radius:5px;padding:3px}
-.r10-part{width:100%;text-align:left;align-items:baseline}
 .r10-source{font-size:11px}
 .r10-servo-label{display:block;margin:6px 0}
 .r10-servo-label output{float:right}
@@ -479,18 +482,22 @@ body.light #rudra10Title{color:var(--ink)}
 #rudra10Video{bottom:16px;right:66px;width:244px;aspect-ratio:16/9;overflow:hidden;pointer-events:none;background:transparent!important;border-color:var(--acc)!important;backdrop-filter:none;-webkit-backdrop-filter:none}
 #rudra10Video.with-flight{bottom:144px}
 #rudra10Video span{position:absolute;left:8px;top:7px;color:white;background:#16191cce;border-radius:4px;padding:2px 5px;font:700 10px ui-monospace,Consolas,monospace}
-.rudra10-lab :is(#rudra10Rail,#rudra10Markers,#rudra10Panel),.rudra10-lab #mk .mk:not(.lab){display:none}
+.rudra10-lab :is(#rudra10Rail,#rudra10Markers,#rudra10Panel,#rudra10Bom),.rudra10-lab #mk .mk:not(.lab){display:none}
 .rudra10-lab #labbar{top:83px}
 .rudra10-lab :is(#labtask,#heat){top:129px}
 .r10-lab-description{display:none}
 .rudra10-lab .r10-lab-description{display:block;color:var(--ink2);font-size:11px}
-body.light #rudra10MasterMenu .mi{color:var(--ink)}
 body.light #rudra10Rail .rbtn{background:var(--glass);color:var(--ink);border-color:var(--line)}
 
+@media(max-width:900px){
+  #rudra10Bom.behind-panel{display:none}
+  #rudra10Panel .r10-back-to-parts:not([hidden]){display:block}
+}
 @media(max-width:700px){
   #rudra10Master{left:8px}
+  #rudra10Master.open #rudra10MasterMenu{width:min(258px,calc(100vw - 82px))}
+  #rudra10Bom{left:56px;right:55px;top:110px;bottom:16px;width:auto}
   #rudra10Rail{right:8px}
-  #rudra10Master.open #rudra10MasterMenu{width:185px}
   #rudra10Panel{right:55px;top:110px;width:min(330px,calc(100vw - 108px));max-height:calc(100vh - 126px)}
 
   #rudra10Panel.part-inspection{top:auto;bottom:14px;max-height:38vh}
@@ -555,6 +562,10 @@ body.light #rudra10Rail .rbtn{background:var(--glass);color:var(--ink);border-co
   <section id="rudra10Panel" class="ui glass" aria-labelledby="rudra10PanelTitle" hidden>
     <header><strong id="rudra10PanelTitle"></strong><button id="rudra10PanelClose" type="button" aria-label="Close panel">×</button></header>
     <div id="rudra10PanelBody"></div>
+  </section>
+  <section id="rudra10Bom" class="ui glass" aria-labelledby="rudra10BomTitle" hidden>
+    <header><span id="rudra10BomTitle">Parts list · RUDRA 10</span><button id="rudra10BomClose" type="button" aria-label="Close parts list">×</button></header>
+    <div class="body" id="rudra10BomBody"></div>
   </section>
   <div id="rudra10Flight" class="ui glass" aria-label="Simulated flight controls" hidden></div>
   <div id="rudra10FlowLegend" class="ui glass" hidden>
@@ -8898,6 +8909,39 @@ const RUDRA10_COMPONENTS = [
   { id: "goggles", nodes: ["goggles"], name: PILOT_GOGGLES.name, qty: "1 demo headset", type: "Equipment", deck: "Reused FPV.One Pilot goggles model", detail: PILOT_GOGGLES.receiver }
 ];
 
+const RUDRA10_BOM_SECTIONS = [
+  ["FRAME & MOUNTING", [
+    ["Carbon-fibre airframe", "465 mm motor diagonal"],
+    ["Propellers", "4 × 10-inch two-blade · 2 CW and 2 CCW"],
+    ["Motor reference", "880 kV · 2814 in specifications, 2819 in drawing"],
+    ["Battery retention", "2 straps and 3 deck pads"],
+    ["Stack hardware", "30 × 30 mm mounting pattern"]
+  ]],
+  [RUDRA_CONTROLLER.name.toUpperCase(), [
+    ["Dimensions", RUDRA_CONTROLLER.shell], ["Weight", RUDRA_CONTROLLER.weight],
+    ["Charging", RUDRA_CONTROLLER.charge], ["Reference module", RUDRA_CONTROLLER.radio]
+  ]],
+  ["ELECTRONICS & POWER", [
+    ["H7 QuadCore", "STM32H743 · ICM-42688 IMU · microSD"],
+    ["ESC 3030 v2", "4-in-1 AM32 · 70 A continuous per motor"],
+    ["IRONghost Air Unit DS 5W", "Dual control receiver · analog video"],
+    ["FPV camera", "Orqa Justice · 1200 TVL analog"],
+    ["Navigation", "GPS, compass and auxiliary barometer"],
+    ["Recommended battery", "6S4P Li-ion · Samsung 40T 21700 · supplied separately"],
+    ["Rear connector bank", "1 × XT90 and 2 × XT60"]
+  ]],
+  [PILOT_GOGGLES.name.toUpperCase(), PILOT_GOGGLES.specs],
+  ["SIMULATED SIGNAL FLOW", [
+    ["Control", "Handset → Air Unit → FC"],
+    ["Motor commands", "FC → ESC → four motors"],
+    ["FPV video", "Camera → FC → Air Unit → goggles"],
+    ["Navigation", "GPS and compass → FC"],
+    ["Power", "Battery → rear power bank"]
+  ]]
+];
+
+const RUDRA10_BOM_SOURCES = "Sources · Orqa MRM2-10 v1.4.1, H7 QuadCore v1.1, ESC 3030 v2 v1.3 and IRONghost Air Unit DS 5W v1.1.";
+
 const RUDRA10_INSPECTIONS = [
   { prompt: "A propeller station shows a loose motor lead. Select the assembly you would inspect.", target: "motor", answer: "The motor and its lead are the inspection point for this fault." },
   { prompt: "The nose camera has an intermittent picture. Select the part to inspect first.", target: "camera", answer: "The FPV camera is the starting point for this simulated fault." },
@@ -9142,6 +9186,60 @@ const RUDRA10_CABLE_LABELS = {
     wrapper._knob.style.transform = `translate(${x * 22}px,${y * 22}px)`;
   }
 
+
+  const CLASSROOM_MASTER_ITEMS = [["class", "Classroom", "explain parts"], ["radio", RUDRA_CONTROLLER.name, "inspect the handset"], ["goggles", PILOT_GOGGLES.name, "inspect optics and controls"], ["lab", "Soldering lab", "repair trials"], ["servo", "Servo bench", "open & drive"], ["servoLink", "Connect to drone FC", "live PWM", true], ["sticks", "Flight dynamics", "sticks \u2192 motors"], ["rf", "Control & video link", "signal flow"], ["explode", "Exploded view", "all parts"], ["bom", "Parts list", "BOM & specs"], ["quiz", "Quiz", "name the part"]];
+
+  function buildClassroomMaster(menu, title, activate, extraItems = []) {
+    const entries = new Map();
+    menu.append(el("div", "mhead", "MASTER LINKS · " + title));
+    const items = [...CLASSROOM_MASTER_ITEMS, ...extraItems];
+    for (const [index, [key, label, hint, nested, icon = key]] of items.entries()) {
+      if (index === CLASSROOM_MASTER_ITEMS.length) menu.append(el("div", "msep"));
+      const row = el("button", "mi" + (nested ? " sub" : ""));
+      row.type = "button";
+      row.dataset.k = key;
+      row.innerHTML = nested ? '<b class="tw" aria-hidden="true">↳</b>' : svg(icon);
+      const name = document.createElement("span"), description = document.createElement("em");
+      name.textContent = label;
+      description.textContent = hint;
+      row.append(name, description);
+      row.onclick = () => activate(key);
+      entries.set(key, row);
+      menu.append(row);
+      if (key === "class") menu.append(el("div", "msep"));
+    }
+    return entries;
+  }
+
+  function classroomPartRow(name, summary, quantity, action) {
+    const row = el("button", "bom");
+    row.type = "button";
+    const copy = document.createElement("div");
+    const title = document.createElement("b"), detail = document.createElement("span");
+    const count = document.createElement("em");
+    title.textContent = name;
+    detail.textContent = summary;
+    count.textContent = quantity;
+    copy.append(title, detail);
+    row.append(copy, count);
+    row.onclick = action;
+    return row;
+  }
+
+  function appendClassroomSpecs(body, heading, rows) {
+    const title = el("h3", "bomh");
+    title.textContent = heading;
+    body.append(title);
+    for (const [name, value] of rows) {
+      const row = el("div", "hw");
+      const term = document.createElement("span"), detail = document.createElement("b");
+      term.textContent = name;
+      detail.textContent = value;
+      row.append(term, detail);
+      body.append(row);
+    }
+  }
+
   var UI = class {
     constructor(api2) {
       this.a = api2;
@@ -9156,15 +9254,7 @@ const RUDRA10_CABLE_LABELS = {
     build() {
       const a = this.a;
       const mm = $("#masterMenu");
-      const items = [["class", "Classroom", "explain parts"], ["radio", RUDRA_CONTROLLER.name, "inspect the handset"], ["goggles", PILOT_GOGGLES.name, "inspect optics and controls"], ["lab", "Soldering lab", "repair trials"], ["servo", "Servo bench", "open & drive"], ["servoLink", "Connect to drone FC", "live PWM", true], ["sticks", "Flight dynamics", "sticks \u2192 motors"], ["rf", "Control & video link", "signal flow"], ["explode", "Exploded view", "all parts"], ["bom", "Parts list", "BOM & specs"], ["quiz", "Quiz", "name the part"]];
-      mm.append(el("div", "mhead", "MASTER LINKS · RUDRA MR1- 5"));
-      for (const [k, t, s, sub] of items) {
-        const b = el("button", "mi" + (sub ? " sub" : ""), `${sub ? '<b class="tw">\u21B3</b>' : svg(k)}<span>${t}</span><em>${s}</em>`);
-        b.dataset.k = k;
-        b.onclick = () => this.master(k);
-        mm.append(b);
-        if (k === "class") mm.append(el("div", "msep"));
-      }
+      buildClassroomMaster(mm, "RUDRA MR1- 5", key => this.master(key));
       $("#masterTab").onclick = () => $("#master").classList.toggle("open");
       const rail = $("#rail");
       for (const [gk, name, list] of [["hw", "HARDWARE", HW], ["el", "ELECTRONICS", EL]]) {
@@ -9674,17 +9764,12 @@ const RUDRA10_CABLE_LABELS = {
       for (const [k, q] of rows) {
         const p = a.byKey[k];
         if (!p) continue;
-        const r = el("div", "bom", `<div><b>${p.name.replace(/ \((M\d|L|R)\)|Motor 1 · rear right · CCW/, (m) => m.includes("Motor") ? "Motor \xB7 2408 2200KV" : "")}</b><span>${p.short}</span></div><em>\xD7 ${q}</em>`);
-        r.onclick = () => {
-          if (p.cable) return;
-          a.focusPart(p);
-        };
-        body.append(r);
+        const name = p.name.replace(/ \((M\d|L|R)\)|Motor 1 · rear right · CCW/, m => m.includes("Motor") ? "Motor · 2408 2200KV" : "");
+        body.append(classroomPartRow(name, p.short, "× " + q, () => {
+          if (!p.cable) a.focusPart(p);
+        }));
       }
-      const sec = (t, rows2) => {
-        body.append(el("div", "bomh", t));
-        for (const [a2, b] of rows2) body.append(el("div", "hw", `<span>${a2}</span><b>${b}</b>`));
-      };
+      const sec = (title, details) => appendClassroomSpecs(body, title, details);
       sec("RUDRA MR1- 5 FRAME & MOUNTING", [["Carbon-fibre body and arms", "5-inch platform"], ["Battery straps", "2 illustrated"], ["Payload mounting", "Steel cable ties + screws recommended"], ["Payload balance", "Keep centre of gravity near aircraft centre"], ["Maximum recommended payload", "1kg"], ["Propeller layout", "Props-out · 5144R CW / 5144 CCW"]]);
       sec(RUDRA_CONTROLLER.name.toUpperCase(), [["Dimensions", RUDRA_CONTROLLER.shell], ["Weight", RUDRA_CONTROLLER.weight], ["Charging", RUDRA_CONTROLLER.charge], ["Reference module", RUDRA_CONTROLLER.radio]]);
       sec("ELECTRONICS & CONNECTOR KIT", [["Orqa FC 3030 F405", "30.5 × 30.5mm mounting centres"], ["FC-to-ESC lead", "8-pin JST-GH · 60mm"], ["IRONghost Hybrid 5W cable", "FC 6-pin → Air Unit 5-pin · 60mm"], ["GPS cable options", "6-pin to open wire / JST-GH"], ["Camera cable", "6-pin to dual 3-pin camera connectors"], ["SiK telemetry cable", "4-pin to open wire"], ["Battery connection", "XT60"]]);
@@ -10146,7 +10231,6 @@ class Rudra10Classroom {
     this.xray = false;
     this.explosion = 0;
     this.controls = { thr: 0, yaw: 0, pitch: 0, roll: 0 };
-    this.buttons = new Map();
     this.markers = [];
     this.markerText = document.createElement("canvas").getContext("2d");
     this.build();
@@ -10161,38 +10245,33 @@ class Rudra10Classroom {
     };
     trigger.onclick = () => this.toggleMenu(!master.classList.contains("open"));
     this.toggleMenu(false);
-    const actions = [
-      ["class", "Classroom", () => this.reset()],
-      ["radio", RUDRA_CONTROLLER.name, () => this.focus("radio")],
-      ["goggles", PILOT_GOGGLES.name, () => this.focus("goggles")],
-      ["lab", "Soldering lab", () => this.openLab()],
-      ["inspect", "Aircraft diagnostics", () => this.startPractice(false)],
-      ["servo", "Servo bench", () => this.showServo()],
-      ["servoLink", "Connect to simulated FC", () => this.toggleServoLink()],
-      ["sticks", "Flight dynamics", () => this.toggleView("sticks")],
-      ["rf", "Control & video link", () => this.toggleView("rf")],
-      ["explode", "Exploded view", () => this.toggleView("explode")],
-      ["xray", "X-ray", () => this.toggleXray()],
-      ["bom", "Parts list", () => this.partsList()],
-      ["quiz", "Quiz", () => this.startPractice(true)]
-    ];
-    menu.append(el("div", "mhead", "MASTER LINKS · RUDRA 10"));
-    for (const [key, label, action] of actions) {
-      const icon = { radio: "sticks", inspect: "hw", xray: "hw", servoLink: "rf" }[key] || key;
-      const button = el("button", "mi", `${svg(icon)}<span>${label}</span>`);
-      button.type = "button";
-      button.dataset.k = key;
-      button.onclick = () => {
-        this.toggleMenu(false);
-        if (this.view === "lab") {
-          if (key === "lab") return;
-          this.closeLab();
-        }
-        action();
-      };
-      this.buttons.set(key, button);
-      menu.append(button);
-    }
+    const actions = {
+      class: () => this.reset(),
+      radio: () => this.focus("radio"),
+      goggles: () => this.focus("goggles"),
+      lab: () => this.openLab(),
+      servo: () => this.showServo(),
+      servoLink: () => this.toggleServoLink(),
+      sticks: () => this.toggleView("sticks"),
+      rf: () => this.toggleView("rf"),
+      explode: () => this.toggleView("explode"),
+      bom: () => this.partsList(),
+      quiz: () => this.startPractice(true),
+      inspect: () => this.startPractice(false),
+      xray: () => this.toggleXray()
+    };
+    this.buttons = buildClassroomMaster(menu, "RUDRA 10", key => {
+      this.toggleMenu(false);
+      if (this.view === "lab") {
+        if (key === "lab") return;
+        this.closeLab();
+      }
+      actions[key]();
+    }, [
+      ["inspect", "Aircraft diagnostics", "find the fault", false, "hw"],
+      ["xray", "X-ray", "see inside", false, "hw"]
+    ]);
+    this.buttons.get("bom").setAttribute("aria-controls", "rudra10Bom");
 
     const rail = $("#rudra10Rail");
     for (const [type, icon] of [["Airframe", "hw"], ["Electronics", "el"]]) {
@@ -10218,6 +10297,12 @@ class Rudra10Classroom {
     this.panel = $("#rudra10Panel");
     this.panelTitle = $("#rudra10PanelTitle");
     this.panelBody = $("#rudra10PanelBody");
+    this.bomPanel = $("#rudra10Bom");
+    this.bomBody = $("#rudra10BomBody");
+    this.bomRows = new Map();
+    $("#rudra10BomClose").onclick = () => this.closePartsList(true);
+    this.narrowPartsList = matchMedia("(max-width: 900px)");
+    this.buildPartsList();
     $("#rudra10PanelClose").onclick = () => this.closePanel();
     this.legend = $("#rudra10FlowLegend");
     this.video = $("#rudra10Video");
@@ -10322,12 +10407,22 @@ class Rudra10Classroom {
     const inLab = this.view === "lab";
     const rf = this.demos.has("rf") && !inLab;
     const flight = this.demos.has("sticks") && !inLab;
+    const classroom = this.view === "class" && !this.focused && !this.demos.size && !this.xray;
+    const listOpen = !this.bomPanel.hidden && !inLab;
+    const activePanels = { class: classroom, bom: listOpen, xray: this.xray };
     for (const [key, button] of this.buttons) {
       const toggle = ["rf", "sticks", "explode", "servoLink", "xray"].includes(key);
-      const active = key === "xray" ? this.xray : toggle ? this.demos.has(key) : this.view === key || this.focused?.id === key;
+      const active = activePanels[key] ?? (toggle ? this.demos.has(key) : this.view === key || this.focused?.id === key);
       button.classList.toggle("on", active);
       if (toggle) button.setAttribute("aria-pressed", String(active));
     }
+    const inspecting = !this.panel.hidden && this.panel.classList.contains("part-inspection");
+    this.bomPanel.classList.toggle("behind-panel", !this.panel.hidden);
+    this.buttons.get("bom").setAttribute("aria-expanded", String(listOpen));
+    for (const [id, row] of this.bomRows) {
+      row.setAttribute("aria-current", String(inspecting && this.focused?.id === id));
+    }
+    if (this.returnToParts) this.returnToParts.hidden = this.bomPanel.hidden;
     this.xrayButton?.setAttribute("aria-pressed", String(this.xray));
     this.designatorButton?.setAttribute("aria-pressed", String(this.settings.designators));
     this.legend.hidden = this.video.hidden = !rf;
@@ -10350,6 +10445,7 @@ class Rudra10Classroom {
   }
 
   reset() {
+    this.bomPanel.hidden = true;
     this.demos.clear();
     Object.assign(this.controls, { thr: 0, yaw: 0, pitch: 0, roll: 0 });
     this.setView("class");
@@ -10381,6 +10477,7 @@ class Rudra10Classroom {
   }
 
   openPanel(title) {
+    this.returnToParts = null;
     this.panel.classList.remove("part-inspection");
     this.panelTitle.textContent = title;
     this.panelBody.replaceChildren();
@@ -10429,6 +10526,13 @@ class Rudra10Classroom {
     this.focused = part;
     const panel = this.openPanel(part.name);
     this.panel.classList.add("part-inspection");
+    this.returnToParts = el("button", "btnw r10-back-to-parts", "‹ Parts list");
+    this.returnToParts.type = "button";
+    this.returnToParts.onclick = () => {
+      this.closePanel();
+      this.bomRows.get(id)?.focus({ preventScroll: true });
+    };
+    panel.append(this.returnToParts);
     panel.append(el("p", "", part.detail));
     const node = pickedNode || part.objects[0];
     const equipment = part.type === "Equipment";
@@ -10539,19 +10643,42 @@ class Rudra10Classroom {
     this.sync();
   }
 
-  partsList() {
-    this.setView("class");
-    const panel = this.openPanel("RUDRA 10 parts list");
-    for (const type of ["Airframe", "Electronics", "Equipment"]) {
-      panel.append(el("div", "bomh", type.toUpperCase()));
-      for (const part of this.rig.parts.filter(part => part.type === type)) {
-        const row = el("button", "bom r10-part", `<div><b>${part.name}</b><span>${part.detail}</span></div><em>${part.qty}</em>`);
-        row.dataset.part = part.id;
-        row.onclick = () => this.focus(part.id);
-        panel.append(row);
-      }
+  buildPartsList() {
+    for (const part of this.rig.parts) {
+      const row = classroomPartRow(part.name, part.deck, part.qty, () => {
+        this.focus(part.id);
+        if (this.narrowPartsList.matches) this.returnToParts.focus();
+      });
+      row.dataset.part = part.id;
+      this.bomRows.set(part.id, row);
+      this.bomBody.append(row);
     }
-    panel.append(el("p", "r10-source", "Sources · Orqa MRM2-10 v1.4.1, H7 QuadCore v1.1, ESC 3030 v2 v1.3 and IRONghost Air Unit DS 5W v1.1."));
+    for (const [heading, rows] of RUDRA10_BOM_SECTIONS) appendClassroomSpecs(this.bomBody, heading, rows);
+    this.bomBody.append(el("p", "r10-source", RUDRA10_BOM_SOURCES));
+  }
+
+  partsList() {
+    this.bomPanel.hidden = false;
+    if (this.narrowPartsList.matches && !this.panel.hidden) this.closePanel();
+    this.sync();
+  }
+
+  closePartsList(returnFocus = false) {
+    this.bomPanel.hidden = true;
+    this.sync();
+    if (returnFocus) $("#rudra10MasterTab").focus();
+  }
+
+  dismiss() {
+    const trigger = $("#rudra10MasterTab");
+    if (trigger.getAttribute("aria-expanded") === "true") {
+      this.toggleMenu(false);
+      trigger.focus();
+    } else if (!this.panel.hidden) {
+      const row = this.bomRows.get(this.focused?.id);
+      this.closePanel();
+      if (!this.bomPanel.hidden) row?.focus({ preventScroll: true });
+    } else if (!this.bomPanel.hidden) this.closePartsList(true);
   }
 
   showServo() {
@@ -10594,6 +10721,7 @@ class Rudra10Classroom {
   }
 
   startPractice(quiz) {
+    if (quiz) this.bomPanel.hidden = true;
     this.setView(quiz ? "quiz" : "inspect");
     this.setOrbit(this.home);
     this.practice = { index: 0, score: 0, answered: false };
@@ -10715,7 +10843,7 @@ class Rudra10Classroom {
     }
     const candidates = [];
     const width = innerWidth, height = innerHeight;
-    const blocked = [this.panel, this.legend, this.video, this.flightHud, $("#aircraftSwitch"), $("#title"),
+    const blocked = [this.panel, this.bomPanel, this.legend, this.video, this.flightHud, $("#aircraftSwitch"), $("#title"),
       $("#viewControls"), $("#labelToggle"), $("#rudra10MasterTab"), $("#rudra10MasterMenu"), $("#rudra10Rail"), $("#settings.open")];
     const occupied = blocked.filter(Boolean).map(element => element.getBoundingClientRect())
       .filter(rect => rect.width && rect.height)
@@ -13328,7 +13456,7 @@ class Rudra10Classroom {
     if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
     if (rudra10Active) {
       if (inLab()) return lab.key(e);
-      if (e.key === "Escape") { rudra10UI.toggleMenu(false); rudra10UI.closePanel(); }
+      if (e.key === "Escape") rudra10UI.dismiss();
       if (e.key.toLowerCase() === "h") rudra10UI.reset();
       if (e.key.toLowerCase() === "x") rudra10UI.toggleXray();
       if (e.key.toLowerCase() === "l") ui.toggleLabels();
