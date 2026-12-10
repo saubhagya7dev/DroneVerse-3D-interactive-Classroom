@@ -6856,16 +6856,25 @@ function buildRudra10Aircraft() {
   const motorBell = G2.lathe([[16.5, 1], [17.4, 1], [18.1, 2.5], [18.1, 21],
     [17.1, 23.5], [15.9, 23.5], [16.5, 1]], 48, { crease: 38 });
   const motorBase = G2.lathe([[0, 0], [15.7, 0], [17.2, 1], [17.2, 3], [11, 4.5], [0, 4.5]], 40, { crease: 35 });
-  const motorSpokes = G2.merge([0, 1, 2].map(k => {
-    const spoke = G2.rbox(12.5, 2.8, 4.6, 0.9, 3);
-    G2.xf(spoke, [10.5, 21, 0]);
-    return G2.xf(spoke, [0, 0, 0], [0, k * Math.PI * 2 / 3, 0]);
-  }));
+  const motorVents = [0, 1, 2].map(k => {
+    const angle = k * Math.PI * 2 / 3;
+    const arc = (radius, spread) => Array.from({ length: 12 }, (_, i) => {
+      const a = angle + spread * (i / 11 * 2 - 1);
+      return [radius * Math.cos(a), radius * Math.sin(a)];
+    });
+    return [...arc(15.4, 0.76), ...arc(7.3, 0.62).reverse()];
+  });
+  const ventedTop = G2.plate(G2.shape.circle(0, 0, 17.25, 48), motorVents, 1.85);
+  const motorCrown = G2.merge([ventedTop.caps, ventedTop.sides]);
   const motorCoils = G2.merge(Array.from({ length: 12 }, (_, k) => {
     const angle = k * Math.PI / 6;
-    return G2.lathe([[10, 18.8], [10, 11], [15, 11], [15, 18.8], [10, 18.8]], 7,
-      { a0: angle - 0.165, a1: angle + 0.165, crease: 28 });
-  }));
+    return Array.from({ length: 7 }, (_, row) => {
+      const radius = 8.9 + row * 0.94;
+      const loop = G2.rrectLoop(2.85 + row * 0.08, 7.8, 0.73, 4);
+      const points = loop.map(([x, y]) => [radius, 15.8 + y, x]);
+      return G2.xf(G2.tube(points, 0.3, 6, { caps: false }), [0, 0, 0], [0, angle, 0]);
+    });
+  }).flat());
   const propHub = G2.lathe([[0, 0], [9, 0], [9, 5.2], [7.5, 6.7], [0, 6.7]], 36, { crease: 28 });
   const propellers = [-1, 1].map(hand => {
     const blade = bladeGeo(hand);
@@ -6915,7 +6924,7 @@ function buildRudra10Aircraft() {
       mesh(motor, "motorBase", motorBase, MAT.motorBase);
       mesh(motor, "motorBell", motorBell, shell);
       mesh(motor, "copperWindings", motorCoils, MAT.copperEnamel);
-      mesh(motor, "bellSpokes", motorSpokes, shell);
+      mesh(motor, "ventedMotorCrown", motorCrown, shell, [0, 21.8, 0]);
       mesh(motor, "propSeat", G2.cyl(8.2, 4, 32), shellInset, [0, 23.7, 0]);
       const index = side === end ? 0 : 1;
       mesh(motor, "twoBladePropeller", propellers[index], darkProp, [0, 25.2, 0])
@@ -6948,30 +6957,41 @@ function buildRudra10Aircraft() {
       [-18, 96, z + 8], [-23, 94, z + 11], [-29, 89, z + 11]], 1.2, 8), MAT.steel);
   }
 
-  const nose = N("cameraAssembly").at(0, 25, -88);
+  const nose = N("cameraAssembly").at(0, 24, -125);
   aircraft.add(nose);
   const camera = buildCamera().at(0, 0, 0).rx(-0.12);
   nose.add(camera);
-  const cameraGuard = G2.extrude([[8, -10], [14, -13], [23, -8], [26, 5], [22, 10], [13, 11], [9, 7]],
-    [G2.shape.circle(18, 1.5, 2.3, 18)], 19);
+  const cameraGuard = G2.extrude([[7, -11], [12, -15], [21, -16], [27, -11], [29, 4], [24, 10],
+    [15, 13], [9, 9], [8, 5]], [G2.shape.circle(19, 0, 2.4, 18)], 20);
   const guard = G2.merge([cameraGuard.caps, cameraGuard.sides]);
-  mesh(nose, "cameraCheek", guard, shell, [0, 0, -9]);
+  mesh(nose, "cameraCheek", guard, shell, [0, 0, -7]);
   const leftGuard = G2.xf(G2.clone(guard), [0, 0, 0], [0, 0, 0], [-1, 1, 1]);
   G2.fixWinding(leftGuard);
-  mesh(nose, "cameraCheek", leftGuard, shell, [0, 0, -9]);
+  mesh(nose, "cameraCheek", leftGuard, shell, [0, 0, -7]);
+  mesh(nose, "lensBumper", G2.tubeCyl(9.7, 7.4, 6.2, 10), shellInset, [0, 0, -12.6]).rx(Math.PI / 2);
+  for (const angle of [0.55, 2.03, 3.71, 5.12]) {
+    mesh(nose, "lensGuardLug", G2.rbox(4, 3, 5, 0.9, 2), shell,
+      [9 * Math.cos(angle), 9 * Math.sin(angle), -14]).rz(angle);
+  }
 
-  const gps = N("gpsCover").at(0, 0, -76);
+  const gps = N("gpsCover").at(0, 0, -104);
   aircraft.add(gps);
-  panel(gps, "facetedCap", [[-13, 23], [-20, 13], [-20, -13], [-15, -21], [-8, -25],
-    [8, -25], [15, -21], [20, -13], [20, 13], [13, 23]], 37, 8, shell, shellEdge);
-  panel(gps, "raisedFace", [[-8, 18], [-13, 10], [-12, -7], [-8, -12], [8, -12],
-    [12, -7], [13, 10], [8, 18]], 45, 1.1, shellInset, shellEdge);
+  panel(gps, "facetedCap", [[-11, 31], [-17, 26], [-20, 17], [-22, 5], [-22, -18], [-17, -25],
+    [17, -25], [22, -18], [22, 5], [20, 17], [17, 26], [11, 31]], 37, 6.5, shell, shellEdge);
+  panel(gps, "raisedSpine", [[-9, 27], [-14, 22], [-14, 6], [-12, 1], [-12, -10], [-8, -15],
+    [8, -15], [12, -10], [12, 1], [14, 6], [14, 22], [9, 27]], 43.5, 3.6, shell, shellEdge);
+  panel(gps, "forwardInset", [[-7, 24], [-10, 20], [-8, 12], [8, 12], [10, 20], [7, 24]],
+    47.08, 0.65, shellInset, shellEdge);
+  mesh(gps, "raisedSquare", G2.rbox(8, 1.65, 8, 1, 3), shellEdge, [0, 47.65, 0]);
   const vents = [];
-  for (const x of [-4, 0, 4]) for (const z of [0, 3, 6]) {
-    vents.push(G2.xf(G2.cyl(0.65, 0.35, 10), [x, 45.8, z]));
+  for (const side of [-1, 1]) {
+    mesh(gps, "coverChannel", G2.rbox(2.7, 0.45, 21, 0.2, 3), shellInset, [side * 18.5, 43.63, 1]);
+    for (const z of [-5, -2.6, -0.2, 2.2]) {
+      for (const x of [14, 16]) vents.push(G2.xf(G2.cyl(0.58, 0.35, 10), [side * x, 43.7, z]));
+    }
+    for (const z of [-17, 14]) mesh(gps, "coverFastener", bolt, MAT.screwBlack, [side * 16, 43.5, z]);
   }
   mesh(gps, "coverVents", G2.merge(vents), MAT.hole);
-  for (const x of [-15, 15]) mesh(gps, "coverFastener", bolt, MAT.screwBlack, [x, 45, 10]);
 
   const mountGeometry = G2.cyl(6, 5, 26);
   const antennaClip = G2.rbox(7, 13, 6.2, 1.3, 3);
@@ -6980,7 +7000,7 @@ function buildRudra10Aircraft() {
   const cable = (parent, name, points, radius, material) =>
     mesh(parent, name, G2.tube(G2.catmull(points, 5), radius, 10), material);
   for (const [index, x, top, forkHeight] of [[0, 53, 238, 141], [1, -53, 194, 123]]) {
-    const receiver = N("receiverAntenna").at(x, 38, -60);
+    const receiver = N("receiverAntenna").at(x, 38, -79);
     aircraft.add(receiver);
     const offset = x > 0 ? 18 : -18;
     mesh(receiver, "mountMarker", G2.cyl(7, 1, 28), mountColors[index]);
@@ -6992,7 +7012,7 @@ function buildRudra10Aircraft() {
     mesh(receiver, "whipTip", G2.rbox(3.9, 9, 3.9, 1.25, 3), shell, [offset, top - 2, 0]);
   }
 
-  const videoAntenna = N("rearVideoAntenna").at(0, 41, 83).rx(0.46);
+  const videoAntenna = N("rearVideoAntenna").at(0, 40, 94).rx(0.46);
   aircraft.add(videoAntenna);
   mesh(videoAntenna, "hinge", G2.cyl(9, 9, 36), shell).rz(Math.PI / 2);
   mesh(videoAntenna, "goldCollar", G2.cyl(4.2, 4, 30), MAT.gold, [0, 7, 0]);
@@ -7001,14 +7021,15 @@ function buildRudra10Aircraft() {
   mesh(videoAntenna, "antennaNeck", G2.lathe([[2, 0], [6.6, 10], [0, 10]], 32), shell, [0, 144, 0]);
   mesh(videoAntenna, "roundedAntennaCap", G2.rbox(26, 16, 24, 6, 5), shell, [0, 158, 0]);
 
-  const powerPanel = N("rearPowerPanel").at(0, 38, 59);
+  const powerPanel = N("rearPowerPanel").at(0, 38, 78);
   aircraft.add(powerPanel);
   mesh(powerPanel, "socketMount", G2.rbox(56, 6, 17, 3, 3), shellInset, [0, 2, 0]);
-  for (const [x, width] of [[0, 19], [-19, 13], [19, 13]]) {
+  for (const [x, width] of [[0, 20], [-17, 13], [17, 13]]) {
     const outline = G2.rrectLoop(width, 11, 1.5, 3).slice(0, -1).map(([u, v]) => [u + x, v]);
     const pocket = G2.rrectLoop(width - 3, 8, 1.3, 3).slice(0, -1).map(([u, v]) => [u + x, v]);
     panel(powerPanel, "yellowSocket", outline, 5, 3.5, MAT.xt60, MAT.xt60, [pocket]);
-    for (const contact of [-3.2, 3.2]) {
+    const spacing = width === 20 ? 5.2 : 3.2;
+    for (const contact of [-spacing, spacing]) {
       mesh(powerPanel, "recessedContact", G2.tubeCyl(1.55, 0.81, 1.6, 20), MAT.goldPin, [x + contact, 6.3, 0]);
     }
   }
