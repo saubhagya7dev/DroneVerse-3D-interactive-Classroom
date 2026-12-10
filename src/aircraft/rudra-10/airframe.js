@@ -37,15 +37,27 @@ function buildRudra10Aircraft() {
     panel(aircraft, name, planar(outline), y, thickness, carbon, MAT.carbonEdge, cutouts.map(planar));
   }
 
-  const upperOutline = outlineFromHalf([[0, -122], [19, -122], [25, -117], [29, -109], [38, -105],
-    [50, -104], [74, -104], [90, -106], [97, -109], [103, -108], [110, -97], [109, -89],
-    [99, -81], [81, -72], [62, -64], [48, -55], [38, -46], [33, -38], [32, -32],
-    [35, -29], [38, -25], [38, -6], [35, -3], [32, 0], [32, 14], [35, 17], [38, 20],
-    [38, 40], [36, 44], [32, 47], [33, 53], [39, 60], [50, 66], [68, 73], [84, 81],
-    [98, 88], [106, 96], [105, 102], [99, 110], [93, 113], [84, 112], [70, 105],
-    [56, 97], [44, 92], [29, 91], [0, 91]]);
-  const strapSlots = [-17, 30].flatMap(z => [-34, 34].map(x => slot(x, z, 3.8, 24, 1.8)));
-  deck("upperCarbonPlate", upperOutline, 35, 3, strapSlots);
+  // Outline sampled from the overhead photos with the camera end toward -Z.
+  // The front shoulders have a straighter edge than the swept rear shoulders.
+  const upperOutline = outlineFromHalf([[0, -122], [20, -122], [24, -118], [27, -112], [31, -109],
+    [38, -108], [65, -108], [80, -109], [88, -111], [93, -109], [99, -97], [97, -93],
+    [91, -89], [45, -64], [38, -60], [34, -55], [30, -48], [29, -46], [29.4, -44.5],
+    [31, -43.5], [33.5, -42.5], [35, -40.5], [35, -16.5], [34, -14.5], [31, -13],
+    [29.5, -11.5], [29.5, 5], [30.5, 6.5], [33.5, 8], [35, 10.5], [35, 34],
+    [33.8, 36.5], [31, 38], [29.5, 40], [29.5, 43], [33, 51], [38, 57], [45, 62],
+    [85, 84], [96, 90], [100, 94], [99, 99], [92, 111], [88, 113], [83, 112],
+    [45, 89], [39, 86.5], [34, 86], [0, 86]]);
+  const strapStations = [-29, 22];
+  const strapSlotX = 30.6;
+  const upperStrapSlots = strapStations.flatMap(z => [-strapSlotX, strapSlotX].map(x => slot(x, z, 2.9, 23, 1.4)));
+  const upperFasteners = [[22, -56], [25, -106], [84, -105], [94, -96], [24, -19], [24, 32],
+    [15, 82], [61, 75], [90, 96], [87, 107], [14, -20], [14, 29]];
+  const upperCutouts = [...upperStrapSlots];
+  for (const side of [-1, 1]) {
+    upperCutouts.push(G2.shape.circle(side * 9, 34, 1.45, 20));
+    upperCutouts.push(G2.shape.circle(side * 13, -59, 1.55, 20));
+  }
+  deck("upperCarbonPlate", upperOutline, 35, 3, upperCutouts);
   const lowerOutline = outlineFromHalf([[0, -115], [16, -115], [25, -110], [30, -103], [31, -94],
     [31, -67], [30, -56], [32, -50], [37, -45], [38, -40], [38, 3], [35, 8], [34, 14],
     [38, 19], [38, 42], [36, 49], [37, 55], [47, 61], [63, 66], [78, 74], [92, 83],
@@ -54,7 +66,8 @@ function buildRudra10Aircraft() {
   const lowerHoles = [[16, -109], [26, -96], [16, -76], [26, -54], [27, -15], [27, 41],
     [16, 84], [62, 84], [84, 91]].flatMap(([x, z]) => [-1, 1].map(side => G2.shape.circle(side * x, z, 1.85, 18)));
   const rearSlot = slot(0, 72, 28, 2.6, 1);
-  deck("lowerCarbonPlate", lowerOutline, 5.8, 2.8, [...strapSlots, ...lowerHoles, rearSlot]);
+  const lowerStrapSlots = [-17, 30].flatMap(z => [-34, 34].map(x => slot(x, z, 3.8, 24, 1.8)));
+  deck("lowerCarbonPlate", lowerOutline, 5.8, 2.8, [...lowerStrapSlots, ...lowerHoles, rearSlot]);
   mesh(aircraft, "enclosedBody", G2.rbox(60, 24, 151, 6, 3), shellInset, [0, 23, -8]);
   for (const [z, length, radius] of [[-49, 31, 5.5], [6, 33, 1], [56, 27, 5.5]]) {
     const cutouts = z === 6 ? [] : [-13, 13].map(x => G2.shape.circle(x, -z, 2.7, 20));
@@ -195,16 +208,15 @@ function buildRudra10Aircraft() {
     }
   }
 
-  for (const [x, z] of [[26, -44], [25, -101], [87, -98], [98, -91], [26, -8], [26, 22],
-    [26, 52], [15, 85], [61, 82], [87, 97], [96, 103]]) {
+  for (const [x, z] of upperFasteners) {
     for (const side of [-1, 1]) mesh(aircraft, "plateScrew", bolt, MAT.screwBlack, [side * x, 38, z]);
   }
 
   // The reference shows both woven straps looped over the empty battery pad.
   const strapStripe = M({ color: hex("#454850"), rough: 0.88 });
-  for (const z of [-17, 30]) {
-    const profile = [[0, 32], [-31, 33], [-34, 38], [-39, 54], [-42, 73], [-32, 87], [0, 93],
-      [28, 85], [38, 65], [39, 48], [34, 38], [29, 33], [0, 32]];
+  for (const z of strapStations) {
+    const profile = [[0, 32], [-28, 32.5], [-strapSlotX, 38], [-36, 54], [-39, 73], [-31, 87], [0, 93],
+      [28, 85], [36, 65], [36, 48], [strapSlotX, 38], [28, 33], [0, 32]];
     const path = G2.catmull(profile.map(([x, y]) => [x, y, z]), 5);
     mesh(aircraft, "wovenBatteryStrap", G2.tube(path, 0, 0, { flat: [21, 2.3], caps: false }), MAT.strap);
     const stripes = [-8, -5.5, -3, 0, 3, 5.5, 8].map(offset => {
