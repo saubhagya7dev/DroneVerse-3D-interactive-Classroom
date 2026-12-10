@@ -272,7 +272,7 @@
         r.append(g);
         box2.append(r);
       };
-      const appearanceRow = el("div", "row", "<label>Appearance</label>");
+      const appearanceRow = el("div", "row appearance-row", "<label>Appearance</label>");
       const appearanceOptions = el("div", "appearance-options");
       appearanceOptions.setAttribute("role", "group");
       appearanceOptions.setAttribute("aria-label", "Classroom appearance");

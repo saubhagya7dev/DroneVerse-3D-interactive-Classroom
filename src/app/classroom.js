@@ -12,6 +12,7 @@
   const showroomThemes = { dark: buildShowroom("dark"), light: buildShowroom("light") };
   showroom.add(showroomThemes.dark, showroomThemes.light);
   world.add(showroom);
+  const rudra10Rooms = { dark: buildRudra10Showroom("dark"), light: buildRudra10Showroom("light") };
   var HOVER = 262;
   var { drone, ctx } = buildDrone();
   drone.pos = [0, HOVER, 0];
@@ -103,6 +104,10 @@
   var cam = { fov: 35 * Math.PI / 180, near: 2, far: 9e3, eye: [0, 0, 0], target: [0, 0, 0], up: [0, 1, 0] };
   var HOME = { theta: 2.37, phi: 1.22, r: 1100, target: [-95, HOVER - 35, 115] };
   var orb = { theta: 2.6, phi: 0.95, r: 1500, target: [0, 300, 0], t: { ...HOME, target: HOME.target.slice() } };
+  const rudra5Orbit = orb;
+  const rudra10Home = { theta: 2.86, phi: 1.15, r: 2170, target: [0, 115, 115] };
+  const rudra10Orbit = { ...rudra10Home, target: rudra10Home.target.slice(), t: { ...rudra10Home } };
+  let rudra10Active = false;
   function setOrbit(o, instant = false) {
     Object.assign(orb.t, o);
     if (o.target) orb.t.target = o.target.slice();
@@ -118,12 +123,13 @@
     for (let i = 0; i < 3; i++) orb.target[i] = damp(orb.target[i], orb.t.target[i], k, dt);
     const sp = Math.sin(orb.phi);
     cam.eye = [orb.target[0] + orb.r * sp * Math.sin(orb.theta), orb.target[1] + orb.r * Math.cos(orb.phi), orb.target[2] + orb.r * sp * Math.cos(orb.theta)];
-    if (mode === "class" && cam.eye[1] < 12) {
+    if (!inLab() && cam.eye[1] < 12) {
       cam.eye[1] = 12;
     }
     cam.target = orb.target;
   }
   var mode = "class";
+  const inLab = () => !rudra10Active && mode === "lab";
   var st = { focus: null, open: false, iso: null, section: false, flip: false, explode: 0, armed: false, propsOut: true, sticks: false, rf: false, pip: false, quiz: null, servoLink: false };
   var settings = { labels: true, density: "key", coverClear: false, xray: false, wires: true, dims: false, shadows: true, quality: new URLSearchParams(location.search).get("q") || "fast", appearance: "dark", float: true, autorot: false, ghost: false, units: "mm", theme: "stealth", spread: 1.3, designators: false, ctrl: "rf", video: "analog" };
   {
@@ -750,6 +756,24 @@
   var lastPick = 0;
   var pickDirty = true;
   var hoverPart = null;
+  const aircraftButtons = [...document.querySelectorAll("#aircraftSwitch button")];
+  function switchAircraft(aircraft) {
+    const nextIsRudra10 = aircraft === "rudra10";
+    if (rudra10Active === nextIsRudra10) return;
+
+    rudra10Active = nextIsRudra10;
+    orb = rudra10Active ? rudra10Orbit : rudra5Orbit;
+    updateOrbit(0);
+    pickDirty = true;
+    canvas.classList.remove("hov");
+    document.body.classList.toggle("rudra10-active", rudra10Active);
+    for (const button of aircraftButtons) {
+      button.setAttribute("aria-pressed", String(button.dataset.aircraft === aircraft));
+    }
+  }
+  for (const button of aircraftButtons) {
+    button.addEventListener("click", () => switchAircraft(button.dataset.aircraft));
+  }
   function pickNow() {
     scene.update(null);
     R2.render(scene, cam, { noUpdate: true, noShadow: true });
@@ -766,12 +790,12 @@
     ptr.x = ptr.sx = e.clientX;
     ptr.y = ptr.sy = e.clientY;
     ptr.moved = false;
-    ui.hideHint();
-    if (mode === "lab") {
+    if (!rudra10Active) ui.hideHint();
+    if (inLab()) {
       lab.pointer("down", e);
       return;
     }
-    followFocus = null;
+    if (!rudra10Active) followFocus = null;
     canvas.classList.add("drag");
   });
   canvas.addEventListener("pointermove", (e) => {
@@ -782,13 +806,13 @@
       tp.x = e.clientX;
       tp.y = e.clientY;
     }
-    if (mode === "lab") {
+    if (inLab()) {
       lab.pointer("move", e);
       if (lab.wantsOrbit && ptr.down) orbitDrag(e);
       return;
     }
     if (!ptr.down) {
-      hoverAt(e.clientX, e.clientY);
+      if (!rudra10Active) hoverAt(e.clientX, e.clientY);
       return;
     }
     orbitDrag(e);
@@ -811,7 +835,7 @@
     if (ptr.btn === 2 || ptr.btn === 1 || e.shiftKey) pan(dx, dy);
     else {
       orb.t.theta -= dx * 62e-4;
-      orb.t.phi = clamp(orb.t.phi - dy * 55e-4, 0.06, mode === "lab" ? 1.45 : 2.25);
+      orb.t.phi = clamp(orb.t.phi - dy * 55e-4, 0.06, inLab() ? 1.45 : 2.25);
     }
     pickDirty = true;
   }
@@ -826,25 +850,25 @@
     ptr.touches.delete(e.pointerId);
     if (ptr.touches.size < 2) ptr.pinch = 0;
     canvas.classList.remove("drag");
-    if (mode === "lab") {
+    if (inLab()) {
       lab.pointer("up", e);
       ptr.down = false;
       return;
     }
-    if (ptr.down && !ptr.moved && e.button === 0) click(e.clientX, e.clientY);
+    if (!rudra10Active && ptr.down && !ptr.moved && e.button === 0) click(e.clientX, e.clientY);
     ptr.down = false;
   });
   canvas.addEventListener("dblclick", (e) => {
-    if (mode !== "class") return;
+    if (rudra10Active || inLab()) return;
     pickNow();
     const id = R2.pickAt(e.clientX, e.clientY);
     if (!id) back();
   });
   canvas.addEventListener("wheel", (e) => {
     e.preventDefault();
-    followFocus = null;
+    if (!rudra10Active) followFocus = null;
     const f = Math.exp(e.deltaY * 11e-4);
-    orb.t.r = clamp(orb.t.r * f, mode === "lab" ? 22 : 25, 4500);
+    orb.t.r = clamp(orb.t.r * f, inLab() ? 22 : 25, 4500);
     pickDirty = true;
   }, { passive: false });
   function hoverAt(x, y) {
@@ -1315,7 +1339,10 @@
     last = now;
     const t = (now - t0) / 1e3;
     governor(rawMs);
-    if (mode === "class") {
+    if (rudra10Active) {
+      updateOrbit(dt);
+      R2.render(rudra10Rooms[settings.appearance], cam);
+    } else if (mode === "class") {
       if (settings.autorot && !ptr.down && !st.focus) orb.t.theta += dt * 0.12;
       updateProps(dt, t);
       const targetAng = (servoPW - 1500) / 1e3 * Math.PI;
@@ -1404,10 +1431,18 @@
     requestAnimationFrame(loop);
   });
   var h = location.hash.slice(1);
-  if (h.startsWith("part=") && byKey[h.slice(5)]) setTimeout(() => focusPart(byKey[h.slice(5)]), 600);
-  else if (h.startsWith("sys=")) setTimeout(() => api.setIso(h.slice(4)), 600);
+  if (h.startsWith("part=") && byKey[h.slice(5)]) setTimeout(() => {
+    if (!rudra10Active) focusPart(byKey[h.slice(5)]);
+  }, 600);
+  else if (h.startsWith("sys=")) setTimeout(() => {
+    if (!rudra10Active) api.setIso(h.slice(4));
+  }, 600);
   window.addEventListener("keydown", (e) => {
     if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+    if (rudra10Active) {
+      if (e.key.toLowerCase() === "h") setOrbit(rudra10Home);
+      return;
+    }
     if (e.key === "Escape") {
       if (mode === "lab") return lab.key(e);
       back();

@@ -375,3 +375,13 @@ body.light .stk::before,body.light .stk::after{background:#65563e35}
   #title .brand-copy b{font-size:10px;line-height:1.12}
   #viewAppearance button{width:32px;height:28px}
 }
+
+#aircraftSwitch{left:50%;top:16px;transform:translateX(-50%);display:flex;gap:6px;padding:4px}
+#aircraftSwitch button{min-width:108px;min-height:34px;padding:0 12px;border:1px solid currentColor;border-radius:6px;font-weight:600;white-space:nowrap}
+#aircraftSwitch button:hover{background:var(--acc2)}
+#aircraftSwitch button[aria-pressed="true"]{background:#f5c518;border-color:#f5c518;color:#15130a}
+#aircraftSwitch button:focus-visible{outline:2px solid currentColor;outline-offset:-4px}
+#rudra10Title{display:none}
+.rudra10-active #rudra10Title{display:block}
+.rudra10-active :is(#cfgPill,#crumb,#master,#rail,#mk,#fbar,#co,#hint,#toast,#sticks,#pip,#flowLegend,#panel,#svp,#dlgbg,#dlg,#labbar,#labtask,#heat),
+.rudra10-active #settings > :not(.appearance-row){display:none!important}
