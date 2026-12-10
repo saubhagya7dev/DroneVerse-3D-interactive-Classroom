@@ -32,11 +32,11 @@ function paintTabletopDrawings(floor, light, refresh) {
 
   tabletopArtwork.then(image => {
     const ink = floor.getContext("2d");
-    const color = light ? "#1d3848" : "#c1d9e3";
-    const title = light ? "#3e535c" : "#9fafb8";
+    const color = light ? "#4a3c2a" : "#c1d9e3";
+    const title = light ? "#53442f" : "#9fafb8";
     const accent = light ? "#6e6654" : "#a59a7d";
-    const border = light ? "#49677444" : "#a3c5d632";
-    const wash = light ? "#f9fcfd30" : "#070e1538";
+    const border = light ? "#78664544" : "#a3c5d632";
+    const wash = light ? "#fff7df30" : "#070e1538";
     const atlas = cv(image.width, image.height);
     const tint = atlas.getContext("2d");
     tint.drawImage(image, 0, 0);

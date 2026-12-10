@@ -114,7 +114,7 @@
         $("#settings").classList.toggle("open");
         $("#gear").classList.toggle("open");
       };
-      this.buildAppearanceOptions($("#titleAppearance"));
+      this.buildAppearanceOptions($("#viewAppearance"));
       this.buildSettings();
       $("#co .x").onclick = () => this.callout(null);
       $("#pclose").onclick = () => {

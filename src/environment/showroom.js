@@ -1,10 +1,11 @@
 const SHOWROOM_GOLD = "#fdc300";
+const SHOWROOM_LIGHT_BASE = "#E3DCC5";
 
 function buildShowroom(appearance) {
   const light = appearance === "light";
   const gold = light ? "#946213" : SHOWROOM_GOLD;
-  const headingInk = light ? "#172839" : "#ecf1f4";
-  const bodyInk = light ? "#344b59" : "#b8c7ce";
+  const headingInk = light ? "#30281e" : "#ecf1f4";
+  const bodyInk = light ? "#524636" : "#b8c7ce";
   const room = N(light ? "lightShowroom" : "darkShowroom");
   room.ud.always = true;
 
@@ -35,10 +36,10 @@ function buildShowroom(appearance) {
   const floor = cv(1600, 1200);
   const floorInk = floor.getContext("2d");
   const floorGradient = floorInk.createRadialGradient(710, 565, 100, 760, 590, 965);
-  floorGradient.addColorStop(0, light ? "#edf1f2" : "#303940");
-  floorGradient.addColorStop(0.58, light ? "#dce4e7" : "#1c242b");
-  floorGradient.addColorStop(1, light ? "#bdcbd0" : "#111519");
-  const floorGrid = light ? "#3d59621c" : "#a6bac00e";
+  floorGradient.addColorStop(0, light ? "#efe9d7" : "#303940");
+  floorGradient.addColorStop(0.58, light ? SHOWROOM_LIGHT_BASE : "#1c242b");
+  floorGradient.addColorStop(1, light ? "#cbbf9e" : "#111519");
+  const floorGrid = light ? "#79664226" : "#a6bac00e";
   floorInk.fillStyle = floorGradient;
   floorInk.fillRect(0, 0, floor.width, floor.height);
   for (let x = 0; x <= floor.width; x += 65) trace(floorInk, [[x, 0], [x, floor.height]], floorGrid);
@@ -52,7 +53,7 @@ function buildShowroom(appearance) {
     floorInk.restore();
   }
   const floorCenter = [800, 600];
-  for (const [radius, color, width] of [[206, light ? "#314a5c38" : "#c5d9df25", 1.6], [219, light ? "#94621360" : "#fdc30035", 1.2], [262, light ? "#314a5c27" : "#c5d9df15", 1]]) {
+  for (const [radius, color, width] of [[206, light ? "#78684940" : "#c5d9df25", 1.6], [219, light ? "#94621360" : "#fdc30035", 1.2], [262, light ? "#7868492d" : "#c5d9df15", 1]]) {
     floorInk.beginPath();
     floorInk.arc(...floorCenter, radius, 0, Math.PI * 2);
     floorInk.strokeStyle = color;
@@ -63,14 +64,14 @@ function buildShowroom(appearance) {
     const angle = tick * Math.PI / 36;
     const inner = tick % 6 === 0 ? 245 : 254;
     const at = radius => [floorCenter[0] + Math.cos(angle) * radius, floorCenter[1] + Math.sin(angle) * radius];
-    trace(floorInk, [at(inner), at(262)], tick % 6 === 0 ? (light ? "#94621390" : "#fdc30065") : (light ? "#314a5c38" : "#aec6d222"), 1.5);
+    trace(floorInk, [at(inner), at(262)], tick % 6 === 0 ? (light ? "#94621390" : "#fdc30065") : (light ? "#78684940" : "#aec6d222"), 1.5);
   }
   const deck = paintTexture(floor);
   paintTabletopDrawings(floor, light, () => { deck.map.dirty = true; });
   exhibit("brandedDisplayDeck", G2.plane(1940, 1420), deck);
-  exhibit("roomFoundation", G2.plane(4400, 3800), M({ color: hex(light ? "#b4c1c7" : "#13181c"), rough: 1, unlit: true }), [0, -12, 0]);
+  exhibit("roomFoundation", G2.plane(4400, 3800), M({ color: hex(light ? "#c9bd9e" : "#13181c"), rough: 1, unlit: true }), [0, -12, 0]);
 
-  const metal = M({ color: hex(light ? "#adb9c0" : "#21252b"), rough: 0.83 });
+  const metal = M({ color: hex(light ? "#b7a886" : "#21252b"), rough: 0.83 });
   const trim = M({ color: hex(light ? "#b78634" : "#866b22"), rough: 0.63, unlit: true });
   for (const [width, depth, x, z] of [[1938, 2.5, 0, -710], [1938, 2.5, 0, 710], [2.5, 1420, -970, 0], [2.5, 1420, 970, 0]]) {
     exhibit("deckEdge", G2.box(width, 9, depth), metal, [x, -4.5, z]);
@@ -105,15 +106,18 @@ function buildShowroom(appearance) {
     if (!image.naturalWidth) return;
     const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
     const sourceWidth = width / scale, sourceHeight = height / scale;
+    context.save();
+    if (light) context.filter = "sepia(32%)";
     context.drawImage(image, (image.naturalWidth - sourceWidth) / 2, (image.naturalHeight - sourceHeight) / 2,
       sourceWidth, sourceHeight, x, y, width, height);
+    context.restore();
   }
 
   function field(context) {
-    context.fillStyle = light ? "#e7edef" : "#10171e";
+    context.fillStyle = light ? SHOWROOM_LIGHT_BASE : "#10171e";
     context.fillRect(0, 0, 1600, 700);
     for (let x = -300; x <= 1700; x += 110) {
-      trace(context, [[x, 0], [x + 470, 700]], light ? "#486c7c1c" : "#8cabbc11", 1);
+      trace(context, [[x, 0], [x + 470, 700]], light ? "#79664226" : "#8cabbc11", 1);
     }
     trace(context, [[0, 633], [442, 633], [473, 608], [1360, 608], [1391, 633], [1600, 633]], light ? "#94621378" : "#fdc30049", 1.65);
   }
@@ -130,13 +134,13 @@ function buildShowroom(appearance) {
     context.save();
     context.translate(x, y);
     context.scale(0.86, 0.86);
-    const outline = light ? "#234c65ee" : "#a5d3e5b3", detail = light ? "#426f878e" : "#6caab985";
+    const outline = light ? "#534832ee" : "#a5d3e5b3", detail = light ? "#7463459e" : "#6caab985";
     const detailGold = light ? "#8e6417ad" : "#e8b64fbd";
     context.setLineDash([5, 9]);
     trace(context, [[-177, 0], [177, 0]], detail);
     trace(context, [[0, -173], [0, 173]], detail);
     context.setLineDash([]);
-    for (const [radius, stroke] of [[164, light ? "#3d637748" : "#80a9c331"], [145, light ? "#3d637756" : "#80a9c349"]]) {
+    for (const [radius, stroke] of [[164, light ? "#79664248" : "#80a9c331"], [145, light ? "#79664256" : "#80a9c349"]]) {
       context.beginPath();
       context.arc(0, 0, radius, 0, Math.PI * 2);
       context.strokeStyle = stroke;
@@ -204,10 +208,10 @@ function buildShowroom(appearance) {
     const x = 439, y = 190, width = 1097, height = 309;
     mural(context, image, x, y, width, height);
     const shade = context.createLinearGradient(x, 0, x + width, 0);
-    shade.addColorStop(0, light ? "#f3f6f5ed" : "#080d15f9");
-    shade.addColorStop(0.48, light ? "#f3f6f58a" : "#080d158a");
-    shade.addColorStop(0.73, light ? "#f3f6f510" : "#080d1521");
-    shade.addColorStop(1, light ? "#f3f6f506" : "#080d1536");
+    shade.addColorStop(0, light ? "#e3dcc5f8" : "#080d15f9");
+    shade.addColorStop(0.48, light ? "#e3dcc5a3" : "#080d158a");
+    shade.addColorStop(0.73, light ? "#e3dcc534" : "#080d1521");
+    shade.addColorStop(1, light ? "#e3dcc526" : "#080d1536");
     context.fillStyle = shade;
     context.fillRect(x, y, width, height);
     registrationCorners(context, x, y, width, height);
@@ -222,10 +226,10 @@ function buildShowroom(appearance) {
   display("airframeEngineeringWall", [-880, 353, 57], [0, 0, -1], 1500, light ? "{{SHOWROOM_TERRAIN_LIGHT}}" : "{{SHOWROOM_TERRAIN}}", (context, image) => {
     const x = 63, y = 186, width = 1132, height = 313;
     mural(context, image, x, y, width, height);
-    context.fillStyle = light ? "#f4f8f994" : "#0b1520a0";
+    context.fillStyle = light ? "#e3dcc5b0" : "#0b1520a0";
     context.fillRect(x, y, width, height);
-    for (let ix = x + 20; ix < x + width; ix += 45) trace(context, [[ix, y], [ix, y + height]], light ? "#3d637728" : "#a8ceda18");
-    for (let iy = y + 20; iy < y + height; iy += 45) trace(context, [[x, iy], [x + width, iy]], light ? "#3d637728" : "#a8ceda18");
+    for (let ix = x + 20; ix < x + width; ix += 45) trace(context, [[ix, y], [ix, y + height]], light ? "#79664228" : "#a8ceda18");
+    for (let iy = y + 20; iy < y + height; iy += 45) trace(context, [[x, iy], [x + width, iy]], light ? "#79664228" : "#a8ceda18");
     registrationCorners(context, x, y, width, height);
     micro(context, "RUDRA MR1- 5", 116, 265, 24, gold);
     title(context, "AIRFRAME", 109, 337, 68);

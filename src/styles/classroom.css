@@ -61,7 +61,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #title{left:12px;top:10px;padding:6px 10px;font-size:11.5px;color:var(--ink2);display:flex;gap:8px;align-items:center}
 #title b{color:var(--ink);font-weight:700}
 #crumb{color:var(--acc);font-weight:600}
-#gear{right:10px;top:10px;width:36px;height:36px;display:grid;place-items:center}
+#gear{display:grid;place-items:center}
 #gear svg{width:18px;height:18px;transition:transform .4s}#gear.open svg{transform:rotate(60deg)}
 #settings{right:10px;top:54px;width:268px;max-height:calc(100vh - 70px);overflow:auto;padding:10px 12px;display:none}
 #settings.open{display:block}
@@ -238,7 +238,7 @@ body.dark .mk span{background:rgba(18,20,22,.94);color:#f5f5f2;border:1px solid 
 .rbtn b{color:#d2d3d2}
 .rgrp.open .rbtn b,.rgrp.act .rbtn b{color:var(--acc)}
 .rlist{background:rgba(17,19,21,.96);border:1px solid rgba(245,197,24,.18);border-radius:12px;box-shadow:var(--sh)}
-#gear{right:16px;top:16px;width:40px;height:40px;color:var(--acc);border-color:rgba(245,197,24,.30)}
+#gear{width:40px;height:40px;color:var(--acc);border-color:rgba(245,197,24,.30)}
 #settings{right:16px;top:66px;background:rgba(17,19,21,.97);border-color:rgba(245,197,24,.22);color:#f2f2ef}
 .sh{color:#d1b64d}
 .tg.on{background:var(--acc)}
@@ -286,13 +286,14 @@ input[type=range]{accent-color:var(--acc)}
 #loader i::after{background:var(--acc)}
 .stk{background:linear-gradient(#303438,#1c1f22);border:1px solid rgba(245,197,24,.18)}
 .stk::before,.stk::after{background:rgba(255,255,255,.12)}
-@media(max-width:700px){#master{left:8px}#rail{right:8px}#title{left:8px;top:8px}#gear{right:8px;top:8px}}
+@media(max-width:700px){#master{left:8px}#rail{right:8px}#title{left:8px;top:8px}}
 .rudra-title{display:flex;align-items:center;gap:13px;padding:8px 14px;min-height:58px}.rudra-title .brand-logo{display:block;width:142px;max-width:22vw;height:auto;object-fit:contain;border-radius:0;background:transparent}.rudra-title .brand-copy{display:flex;flex-direction:column;gap:3px;min-width:0}.rudra-title .brand-copy b{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:#ffc000;font-weight:800}.rudra-title .brand-copy span{font-size:11px;color:#c5c5c5;letter-spacing:.035em}.rudra-title #crumb{margin-left:auto}@media(max-width:640px){.rudra-title{gap:8px;padding:7px 9px}.rudra-title .brand-logo{width:100px}.rudra-title .brand-copy b{font-size:10px;letter-spacing:.09em}.rudra-title .brand-copy span{font-size:9px}}
 /* === END FRAME REFRESH === */
 
 
-/* Classroom appearance follows one setting shared by the title and Settings. */
-#titleAppearance{flex:none;margin-left:6px}
+/* The quick appearance switch and Settings share one appearance setting. */
+#viewControls{display:flex;align-items:center;gap:8px;right:16px;top:16px}
+#title{max-width:calc(100vw - 172px)}
 .appearance-options{
   display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:999px;
   background:#101420;border:1px solid #44506a7a;
@@ -312,58 +313,65 @@ body.light .rudra-title .light-brand-logo{display:block}
 
 body.light{
   color-scheme:light;
-  background:#e5edf0;
-  --ink:#182731;--ink2:#435663;--ink3:#556974;
-  --line:#3a58602b;--glass:#f8fbfbed;--glass2:#fffdf8;
+  --light-base:#E3DCC5;--light-raised:#f2ecdb;--light-recess:#d6ccb0;
+  background:var(--light-base);
+  --ink:#29251c;--ink2:#504638;--ink3:#645842;
+  --line:#64533232;--glass:#e3dcc5f2;--glass2:var(--light-raised);
   --acc:#96620c;--acc2:#b78b2427;
   --red:#b9253c;--green:#18724a;--amber:#95610f;
-  --sh:0 9px 24px #20303c19,0 2px 6px #24344112;
+  --sh:0 9px 24px #392b1719,0 2px 6px #392b1712;
 }
-body.light #bg{background:radial-gradient(102% 94% at 50% 42%,#f9fbfb 0%,#e3ecef 62%,#c6d4da 100%)}
+body.light #bg{background:radial-gradient(102% 94% at 50% 42%,var(--light-raised) 0%,var(--light-base) 62%,var(--light-recess) 100%)}
+body.light .appearance-options{background:var(--light-recess);border-color:#76624450}
+body.light .appearance-options button{color:var(--ink2)}
+body.light .appearance-options button:hover{background:var(--light-base);color:var(--ink)}
+body.light .appearance-options button.on{background:#665331;color:#fff9e9}
+body.light .appearance-options button:focus-visible{outline-color:var(--acc)}
+body.light .appearance-options button.on:focus-visible{outline-color:#fff9e9}
 body.light .glass{background:var(--glass);color:var(--ink);border-color:#986c2736}
 body.light #title b,body.light .hw b,body.light .bom b{color:var(--ink)}
 body.light #cfgPill,body.light #masterTab b,body.light .rbtn b,body.light .mhead,body.light .mi,body.light .ri{color:var(--ink2)}
 body.light #master.open #masterTab b,body.light .rgrp.open .rbtn b,body.light .rgrp.act .rbtn b{color:var(--acc)}
 body.light .msep{background:var(--line)}
 body.light .rlist,body.light #settings,body.light #co,body.light #panel,body.light #labtask,body.light #heat,body.light #svp{
-  background:#f9fbfbf7;color:var(--ink);border-color:#986c2747
+  background:var(--glass2);color:var(--ink);border-color:#986c2747
 }
 body.light .sh,body.light .bomh,body.light .gt th{color:#815610}
-body.light .seg{background:#dce6e9}
+body.light .seg{background:var(--light-recess)}
 body.light .seg button,body.light .tool,body.light .fb{color:var(--ink2)}
 body.light .seg button.on{background:#f5c518;color:#292005}
-body.light .mi:hover,body.light .ri:hover,body.light .fb:hover,body.light .tool:hover,body.light .bom:hover,body.light .qopt:hover{background:#e7eef0;color:var(--ink)}
+body.light .mi:hover,body.light .ri:hover,body.light .fb:hover,body.light .tool:hover,body.light .bom:hover,body.light .qopt:hover{background:var(--light-base);color:var(--ink)}
 body.light .mi.on,body.light .ri.on,body.light .fb.on,body.light .tool.on{background:var(--acc2);color:var(--acc)}
-body.light .btnw,body.light .qopt,body.light .svb button{background:#e9eff1;color:var(--ink)}
+body.light .btnw,body.light .qopt,body.light .svb button{background:var(--light-base);color:var(--ink)}
 body.light .btnw:hover,body.light .svb button:hover{background:var(--acc2);color:var(--acc)}
 body.light .qopt.ok{background:#d9f2e4;color:#11633c}
 body.light .qopt.no{background:#f7dfe2;color:#982039}
-body.light .mk span,body.light .mk:hover span{background:#fcfdfcee;color:var(--ink);border:1px solid #986c2750}
+body.light .mk span,body.light .mk:hover span{background:var(--light-raised);color:var(--ink);border:1px solid #986c2750}
 body.light .mk.bad span{background:#f7dfe2;color:#982039}
 body.light #co ul,body.light #panel .body,body.light #labtask ol,body.light .hw,body.light .bom{color:var(--ink2)}
 body.light #co .acts button,body.light .acts2 button,body.light #svp .svc span{background:var(--acc2);color:#704603}
 body.light #co .hb{background:#f5c518;color:#292005}
 body.light #panel header,body.light .hw,body.light .gt td,body.light .gt th,body.light #dlg header,body.light #dlgtabs{border-color:var(--line)}
-body.light #labtask select,body.light .sel{background:#fff;color:var(--ink);border-color:var(--line)}
-body.light #dlg{background:#f9fbfb!important;color:var(--ink);border-color:#986c2747;box-shadow:var(--sh)}
+body.light #labtask select,body.light .sel{background:var(--light-raised);color:var(--ink);border-color:var(--line)}
+body.light #dlg{background:var(--light-raised)!important;color:var(--ink);border-color:#986c2747;box-shadow:var(--sh)}
 body.light #dlgbody,body.light #dlgbody .gi,body.light .gd{color:var(--ink)}
 body.light .gn,body.light #dlg .dx,body.light #dlgtabs button{color:var(--ink2)}
-body.light .gd{background:#fff;border-color:var(--line)}
+body.light .gd{background:var(--light-base);border-color:var(--line)}
 body.light #dlgtabs button.on{background:var(--acc2);color:#704603}
-body.light #hint{background:#fbfdfbf0;color:var(--ink2);border-color:#986c2747}
-body.light #loader{background:#edf3f5;color:var(--ink)}
-body.light #loader i{background:#d5e1e5}
-body.light .stk{background:linear-gradient(#f4f7f8,#d9e4e9);border-color:#986c2747}
-body.light .stk::before,body.light .stk::after{background:#43566335}
+body.light #hint{background:var(--glass);color:var(--ink2);border-color:#986c2747}
+body.light #loader{background:var(--light-base);color:var(--ink)}
+body.light #loader i{background:var(--light-recess)}
+body.light .stk{background:linear-gradient(var(--light-raised),var(--light-recess));border-color:#986c2747}
+body.light .stk::before,body.light .stk::after{background:#65563e35}
 
 @media (max-width:700px){
-  #title{max-width:calc(100vw - 62px);min-height:44px;padding:6px 8px;gap:8px}
+  #title{max-width:calc(100vw - 150px);min-height:44px;padding:6px 8px;gap:8px}
   #cfgPill,#crumb{display:none}
-  #titleAppearance{margin-left:0}
+  #viewControls{right:8px;top:8px}
 }
 @media (max-width:450px){
   .rudra-title .brand-logo{display:none}
   body.light .rudra-title .light-brand-logo{display:none}
   #title .brand-copy b{font-size:10px;line-height:1.12}
-  #titleAppearance button{width:32px;height:28px}
+  #viewAppearance button{width:32px;height:28px}
 }
