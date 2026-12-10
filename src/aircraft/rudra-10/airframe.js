@@ -5,6 +5,7 @@ function buildRudra10Aircraft() {
   const shell = M({ color: hex("#25292e"), rough: 0.77 });
   const shellInset = M({ color: hex("#171a1e"), rough: 0.82 });
   const shellEdge = M({ color: hex("#363c44"), rough: 0.64 });
+  const carbon = M({ ...MAT.carbon, color: [0.64, 0.67, 0.71], clear: 0.05, envI: 0.72 });
   const motorOffset = 465 / Math.sqrt(8);
 
   function mesh(parent, name, geometry, material, position = [0, 0, 0]) {
@@ -29,16 +30,22 @@ function buildRudra10Aircraft() {
     [102, 70], [80, 83], [63, 79], [44, 88], [25, 95]];
   const plateSlots = [-19, 24].flatMap(z => [-32, 32].map(x =>
     G2.rrectLoop(5, 23, 2, 3).slice(0, -1).map(([u, v]) => [x + u, z + v])));
-  panel(aircraft, "lowerCarbonPlate", frameOutline, 8, 3, MAT.carbon, MAT.carbonEdge, plateSlots);
-  panel(aircraft, "upperCarbonPlate", frameOutline, 35, 3, MAT.carbon, MAT.carbonEdge, plateSlots);
+  panel(aircraft, "lowerCarbonPlate", frameOutline, 8, 3, carbon, MAT.carbonEdge, plateSlots);
+  panel(aircraft, "upperCarbonPlate", frameOutline, 35, 3, carbon, MAT.carbonEdge, plateSlots);
   mesh(aircraft, "enclosedBody", G2.rbox(76, 24, 137, 6, 3), shellInset, [0, 23, 0]);
   mesh(aircraft, "batteryPad", G2.rbox(59, 5, 108, 5, 4), MAT.foam, [0, 40.5, -4]);
+  mesh(aircraft, "sideAccessFrame", G2.rbox(2.6, 10, 22, 1.1, 3), shell, [-38, 21, -10]);
+  mesh(aircraft, "sideAccessRecess", G2.rbox(1.4, 5.3, 13, 0.65, 3), MAT.hole, [-39.4, 21, -13]);
+  mesh(aircraft, "sideAccessRim", G2.rbox(0.8, 0.65, 11, 0.15, 2), MAT.steelDark, [-40, 19, -13]);
 
   const coverProfile = [[14, 17], [14, 32], [20, 35], [63, 35], [75, 29], [96, 19],
     [106, 18], [109, 13], [105, 10], [65, 10], [54, 11], [20, 11]];
   const coverWindow = [[31, 19], [28, 22], [30, 26], [51, 28], [57, 24], [54, 19]];
   const cover = G2.extrude(coverProfile, [coverWindow], 3, { uvs: 1 / 24 });
   const coverSide = G2.merge([cover.caps, cover.sides]);
+  const coverTop = G2.extrude([[71, 35], [78, 30], [93, 22], [106, 19], [106, 16],
+    [92, 18], [77, 25], [71, 30]], [], 23);
+  const coverNose = G2.merge([coverTop.caps, coverTop.sides]);
   const bolt = screwM3(4, "button");
   const motorBell = G2.lathe([[16.5, 1], [17.4, 1], [18.1, 2.5], [18.1, 21],
     [17.1, 23.5], [15.9, 23.5], [16.5, 1]], 48, { crease: 38 });
@@ -59,7 +66,7 @@ function buildRudra10Aircraft() {
     G2.xf(blade, [0, 3.5, 0], [0, 0, 0], [1, 1.1, 1.45]);
     return G2.merge([propHub, blade, G2.xf(G2.clone(blade), [0, 0, 0], [0, Math.PI, 0])]);
   });
-  const darkProp = M({ color: hex("#24272d"), rough: 0.37, clear: 0.16 });
+  const darkProp = M({ color: hex("#1a1c21"), rough: 0.51, clear: 0.025, envI: 0.63 });
   const motorCap = G2.cyl(5.2, 4, 6);
   const shaftTip = G2.cyl(2.2, 2.2, 18);
 
@@ -73,12 +80,13 @@ function buildRudra10Aircraft() {
       const armOutline = [[-12, -15], [40, -15], [78, -11], [length - 22, -10],
         [length - 13, -17], [length + 8, -17], [length + 16, -10], [length + 16, 10],
         [length + 8, 17], [length - 13, 17], [length - 22, 10], [78, 11], [40, 15], [-12, 15]];
-      panel(arm, "armLaminate", armOutline, 8, 7, MAT.carbon, MAT.carbonEdge);
+      panel(arm, "armLaminate", armOutline, 8, 7, carbon, MAT.carbonEdge);
       mesh(arm, "motorFoot", G2.rbox(30, 8, 28, 5, 3), shell, [length, 4, 0]);
       mesh(arm, "shroudBeam", G2.rbox(67, 13, 24, 3, 3), shellInset, [49, 18, 0]);
       for (const z of [-17, 14]) mesh(arm, "moldedShroud", coverSide, shell, [0, 0, z]);
+      mesh(arm, "moldedShroudCap", coverNose, shell, [0, 0, -11.5]);
       panel(arm, "shroudTop", [[23, -15], [62, -15], [73, -11], [73, 11], [62, 15], [23, 15]],
-        34.5, 2.8, MAT.carbon, MAT.carbonEdge);
+        34.5, 2.8, carbon, MAT.carbonEdge);
       const bevel = G2.tube([[69, 33, 12], [78, 27.5, 11], [91, 21.2, 10], [102, 19, 10]], 1.4, 6);
       mesh(arm, "shroudTaper", bevel, shellEdge);
       const otherBevel = G2.clone(bevel);

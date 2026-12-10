@@ -106,7 +106,7 @@
   var HOME = { theta: 2.37, phi: 1.22, r: 1100, target: [-95, HOVER - 35, 115] };
   var orb = { theta: 2.6, phi: 0.95, r: 1500, target: [0, 300, 0], t: { ...HOME, target: HOME.target.slice() } };
   const rudra5Orbit = orb;
-  const rudra10Home = { theta: 2.41, phi: 1.05, r: 1090, target: [0, 101, 0] };
+  const rudra10Home = { theta: -2.4, phi: 1.10, r: 1040, target: [0, 103, 0] };
   const rudra10Orbit = { ...rudra10Home, target: rudra10Home.target.slice(), t: { ...rudra10Home } };
   let rudra10Active = false;
   function setOrbit(o, instant = false) {
