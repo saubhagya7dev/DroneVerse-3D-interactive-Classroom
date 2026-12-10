@@ -104,7 +104,7 @@
   byKey.xt60.sys.push("power-hw");
   R2.shadowBox = { c: [0, 120, 0], r: 640 };
   var cam = { fov: 35 * Math.PI / 180, near: 2, far: 9e3, eye: [0, 0, 0], target: [0, 0, 0], up: [0, 1, 0] };
-  var HOME = { theta: 2.37, phi: 1.22, r: 1100, target: [-95, HOVER - 35, 115] };
+  var HOME = { theta: 2.37, phi: 1.22, r: 1100, target: [0, HOVER + (D.yMid + D.yTop) / 2, 0] };
   var orb = { theta: 2.6, phi: 0.95, r: 1500, target: [0, 300, 0], t: { ...HOME, target: HOME.target.slice() } };
   const rudra5Orbit = orb;
   const rudra10Home = { ...HOME, r: 1520, target: [-30, HOVER + 28, 84] };
