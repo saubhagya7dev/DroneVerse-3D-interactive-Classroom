@@ -399,9 +399,6 @@ body.dark #aircraftSwitch{background:rgba(12,17,24,.9);border-color:#bec8d278}
 @media (max-width:700px){#aircraftSwitch{top:60px}#settings{top:108px;max-height:calc(100vh - 120px)}}
 
 #rudra10Title{display:none}
-#rudra10Underside{display:none;bottom:16px;left:50%;transform:translateX(-50%);padding:8px 14px;font-weight:600}
-.rudra10-active #rudra10Underside{display:block}
-#rudra10Underside[aria-pressed="true"]{background:#f5c518;color:#15130a;border-color:#c59917}
 .rudra10-active #rudra10Title{display:block}
 body.light #rudra10Title{color:var(--ink)}
 .rudra10-active :is(#cfgPill,#crumb,#master,#rail,#mk,#fbar,#co,#hint,#toast,#sticks,#pip,#flowLegend,#panel,#svp,#dlgbg,#dlg,#labbar,#labtask,#heat),

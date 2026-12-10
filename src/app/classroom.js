@@ -106,10 +106,8 @@
   var HOME = { theta: 2.37, phi: 1.22, r: 1100, target: [-95, HOVER - 35, 115] };
   var orb = { theta: 2.6, phi: 0.95, r: 1500, target: [0, 300, 0], t: { ...HOME, target: HOME.target.slice() } };
   const rudra5Orbit = orb;
-  const rudra10Home = { theta: -2.4, phi: 1.10, r: 1040, target: [0, 103, 0] };
+  const rudra10Home = { theta: -2.4, phi: 1.10, r: 1040, target: [0, HOVER + 103, 0] };
   const rudra10Orbit = { ...rudra10Home, target: rudra10Home.target.slice(), t: { ...rudra10Home } };
-  const rudra10BottomHome = { theta: 0, phi: 0.23, r: 1050, target: [0, 290, 0] };
-  let rudra10UprightOrbit = null;
   let rudra10Active = false;
   function setOrbit(o, instant = false) {
     Object.assign(orb.t, o);
@@ -767,8 +765,8 @@
 
     if (nextIsRudra10) {
       if (!rudra10Aircraft) {
-        rudra10Aircraft = buildRudra10Aircraft();
-        const shadow = N("rudra10ContactShadow", G2.plane(500, 490), MAT.shadowBlob).at(0, 0.55, 0);
+        rudra10Aircraft = buildRudra10Aircraft().at(0, HOVER, 0);
+        const shadow = N("rudra10Shadow", G2.plane(500, 490), MAT.shadowBlob).at(0, 0.55, 0);
         shadow.cast = false;
         rudra10Scene.add(rudra10Aircraft, shadow);
       }
@@ -791,22 +789,6 @@
   for (const button of aircraftButtons) {
     button.addEventListener("click", () => switchAircraft(button.dataset.aircraft));
   }
-  const undersideButton = $3("#rudra10Underside");
-  undersideButton.addEventListener("click", () => {
-    if (!rudra10Active) return;
-    if (rudra10UprightOrbit) {
-      rudra10Aircraft.rot[0] = 0;
-      rudra10Aircraft.pos[1] = 0;
-      setOrbit(rudra10UprightOrbit, true);
-      rudra10UprightOrbit = null;
-    } else {
-      rudra10UprightOrbit = { ...orb.t, target: orb.t.target.slice() };
-      rudra10Aircraft.rot[0] = Math.PI;
-      rudra10Aircraft.pos[1] = 294;
-      setOrbit(rudra10BottomHome, true);
-    }
-    undersideButton.setAttribute("aria-pressed", String(rudra10UprightOrbit !== null));
-  });
   function pickNow() {
     scene.update(null);
     R2.render(scene, cam, { noUpdate: true, noShadow: true });
@@ -949,6 +931,9 @@
     });
     return motorOut;
   }
+  function hoverHeight(t) {
+    return HOVER + (settings.float ? Math.sin(t * 1.3) * 1.6 + Math.sin(t * 0.7) * 0.8 : 0);
+  }
   function updateProps(dt, t) {
     const armed = st.armed || st.sticks;
     mixer();
@@ -979,8 +964,7 @@
     if (st.sticks) att.y += sticks.yaw * dt * 0.9;
     else att.y = damp(att.y, 0, 2, dt);
     drone.rot = [-att.p, att.y, -att.r];
-    const bob = settings.float ? Math.sin(t * 1.3) * 1.6 + Math.sin(t * 0.7) * 0.8 : 0;
-    drone.pos[1] = HOVER + bob + (st.sticks ? sticks.thr * 6 : 0);
+    drone.pos[1] = hoverHeight(t) + (st.sticks ? sticks.thr * 6 : 0);
     radio.ud.gl.ud.stick.rot = [-(sticks.thr * 2 - 1) * 0.35 * (st.sticks ? 1 : 0), 0, -sticks.yaw * 0.35];
     radio.ud.gr.ud.stick.rot = [sticks.pitch * 0.35, 0, -sticks.roll * 0.35];
   }
@@ -1373,6 +1357,7 @@
     const t = (now - t0) / 1e3;
     governor(rawMs);
     if (rudra10Active) {
+      rudra10Aircraft.pos[1] = hoverHeight(t);
       updateOrbit(dt);
       R2.render(rudra10Scene, cam);
     } else if (mode === "class") {
@@ -1473,7 +1458,7 @@
   window.addEventListener("keydown", (e) => {
     if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
     if (rudra10Active) {
-      if (e.key.toLowerCase() === "h") setOrbit(rudra10UprightOrbit ? rudra10BottomHome : rudra10Home);
+      if (e.key.toLowerCase() === "h") setOrbit(rudra10Home);
       return;
     }
     if (e.key === "Escape") {
