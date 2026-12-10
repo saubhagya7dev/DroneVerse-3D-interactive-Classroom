@@ -383,13 +383,31 @@ body.light .stk::before,body.light .stk::after{background:#65563e35}
   #viewAppearance button{width:32px;height:28px}
 }
 
-#aircraftSwitch{left:50%;top:16px;transform:translateX(-50%);display:flex;gap:6px;padding:4px}
-#aircraftSwitch button{min-width:108px;min-height:34px;padding:0 12px;border:1px solid currentColor;border-radius:6px;font-weight:600;white-space:nowrap}
+#aircraftSwitch{
+  left:50%;top:16px;transform:translateX(-50%);display:flex;gap:6px;padding:4px;
+  width:248px;border-radius:9px
+}
+#aircraftSwitch button{flex:1;min-height:34px;padding:0 8px;border:1px solid currentColor;border-radius:5px;font-weight:600;white-space:nowrap}
 #aircraftSwitch button:hover{background:var(--acc2)}
 #aircraftSwitch button[aria-pressed="true"]{background:#f5c518;border-color:#f5c518;color:#15130a}
 #aircraftSwitch button:focus-visible{outline:2px solid currentColor;outline-offset:-4px}
+body.dark #aircraftSwitch{background:rgba(12,17,24,.9);border-color:#bec8d278}
+
+@media (min-width:761px){
+  #title{max-width:calc(50vw - 154px)}
+  #title .brand-logo{flex:none;width:clamp(96px,10vw,142px)}
+  #title .brand-copy b,#cfgPill,#crumb{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #crumb:empty{display:none}
+}
+@media (max-width:760px){
+  #aircraftSwitch{top:78px;width:224px}
+  #settings{top:126px;max-height:calc(100vh - 138px)}
+}
+@media (max-width:700px){#aircraftSwitch{top:60px}#settings{top:108px;max-height:calc(100vh - 120px)}}
+
 #rudra10Title{display:none}
 .rudra10-active #rudra10Title{display:block}
+body.light #rudra10Title{color:var(--ink)}
 .rudra10-active :is(#cfgPill,#crumb,#master,#rail,#mk,#fbar,#co,#hint,#toast,#sticks,#pip,#flowLegend,#panel,#svp,#dlgbg,#dlg,#labbar,#labtask,#heat),
 .rudra10-active #settings > :not(.appearance-row){display:none!important}
 </style>
