@@ -109,5 +109,88 @@ function buildRudra10Aircraft() {
   for (const z of [-66, 54]) {
     for (const x of [-27, 27]) mesh(aircraft, "plateScrew", bolt, MAT.screwBlack, [x, 38, z]);
   }
+
+  // The reference shows both woven straps looped over the empty battery pad.
+  const strapStripe = M({ color: hex("#454850"), rough: 0.88 });
+  for (const z of [-29, 24]) {
+    const profile = [[0, 30], [-31, 32], [-40, 51], [-42, 73], [-32, 87], [0, 93],
+      [28, 85], [38, 65], [39, 43], [29, 32], [0, 30]];
+    const path = G2.catmull(profile.map(([x, y]) => [x, y, z]), 5);
+    mesh(aircraft, "wovenBatteryStrap", G2.tube(path, 0, 0, { flat: [21, 2.3], caps: false }), MAT.strap);
+    const stripes = [-8, -5.5, -3, 0, 3, 5.5, 8].map(offset => {
+      const thread = profile.slice(1, 9).map(([x, y]) => [x * 1.032, 59 + (y - 59) * 1.047, z + offset]);
+      return G2.tube(G2.catmull(thread, 5), 0.43, 5);
+    });
+    mesh(aircraft, "strapWeave", G2.merge(stripes), strapStripe);
+    mesh(aircraft, "strapClosure", G2.tube(G2.catmull([[25, 88, z], [35, 80, z], [41, 66, z], [41, 53, z]], 5),
+      0, 0, { flat: [22, 2.6] }), MAT.foam);
+    mesh(aircraft, "strapBuckle", G2.tube([[-29, 89, z - 11], [-23, 94, z - 11], [-18, 96, z - 8],
+      [-18, 96, z + 8], [-23, 94, z + 11], [-29, 89, z + 11]], 1.2, 8), MAT.steel);
+  }
+
+  const nose = N("cameraAssembly").at(0, 25, -88);
+  aircraft.add(nose);
+  const camera = buildCamera().at(0, 0, 0).rx(-0.12);
+  nose.add(camera);
+  const cameraGuard = G2.extrude([[8, -10], [14, -13], [23, -8], [26, 5], [22, 10], [13, 11], [9, 7]],
+    [G2.shape.circle(18, 1.5, 2.3, 18)], 19);
+  const guard = G2.merge([cameraGuard.caps, cameraGuard.sides]);
+  mesh(nose, "cameraCheek", guard, shell, [0, 0, -9]);
+  const leftGuard = G2.xf(G2.clone(guard), [0, 0, 0], [0, 0, 0], [-1, 1, 1]);
+  G2.fixWinding(leftGuard);
+  mesh(nose, "cameraCheek", leftGuard, shell, [0, 0, -9]);
+
+  const gps = N("gpsCover").at(0, 0, -76);
+  aircraft.add(gps);
+  panel(gps, "facetedCap", [[-13, 23], [-20, 13], [-20, -13], [-15, -21], [-8, -25],
+    [8, -25], [15, -21], [20, -13], [20, 13], [13, 23]], 37, 8, shell, shellEdge);
+  panel(gps, "raisedFace", [[-8, 18], [-13, 10], [-12, -7], [-8, -12], [8, -12],
+    [12, -7], [13, 10], [8, 18]], 45, 1.1, shellInset, shellEdge);
+  const vents = [];
+  for (const x of [-4, 0, 4]) for (const z of [0, 3, 6]) {
+    vents.push(G2.xf(G2.cyl(0.65, 0.35, 10), [x, 45.8, z]));
+  }
+  mesh(gps, "coverVents", G2.merge(vents), MAT.hole);
+  for (const x of [-15, 15]) mesh(gps, "coverFastener", bolt, MAT.screwBlack, [x, 45, 10]);
+
+  const mountGeometry = G2.cyl(6, 5, 26);
+  const antennaClip = G2.rbox(7, 13, 6.2, 1.3, 3);
+  const mastMaterial = M({ color: hex("#292d32"), rough: 0.73 });
+  const mountColors = [M({ color: hex("#396a93"), rough: 0.55 }), M({ color: hex("#3f6b56"), rough: 0.55 })];
+  const cable = (parent, name, points, radius, material) =>
+    mesh(parent, name, G2.tube(G2.catmull(points, 5), radius, 10), material);
+  for (const [index, x, top, forkHeight] of [[0, 53, 238, 141], [1, -53, 194, 123]]) {
+    const receiver = N("receiverAntenna").at(x, 38, -60);
+    aircraft.add(receiver);
+    const offset = x > 0 ? 18 : -18;
+    mesh(receiver, "mountMarker", G2.cyl(7, 1, 28), mountColors[index]);
+    mesh(receiver, "threadedBase", mountGeometry, MAT.aluBlack, [0, 3.5, 0]);
+    cable(receiver, "antennaSupport", [[0, 6, 0], [0, forkHeight - 40, 0], [1, forkHeight - 25, 0],
+      [offset * 0.45, forkHeight - 9, 0], [offset, forkHeight, 0]], 2.45, mastMaterial);
+    mesh(receiver, "antennaSaddle", antennaClip, shellEdge, [offset, forkHeight, 0]);
+    cable(receiver, "verticalWhip", [[offset, 29, 0], [offset, forkHeight, 0], [offset, top, 0]], 1.28, mastMaterial);
+    mesh(receiver, "whipTip", G2.rbox(3.9, 9, 3.9, 1.25, 3), shell, [offset, top - 2, 0]);
+  }
+
+  const videoAntenna = N("rearVideoAntenna").at(0, 41, 83).rx(0.46);
+  aircraft.add(videoAntenna);
+  mesh(videoAntenna, "hinge", G2.cyl(9, 9, 36), shell).rz(Math.PI / 2);
+  mesh(videoAntenna, "goldCollar", G2.cyl(4.2, 4, 30), MAT.gold, [0, 7, 0]);
+  mesh(videoAntenna, "connectorGrip", mountGeometry, shell, [0, 10, 0]);
+  cable(videoAntenna, "rearMast", [[0, 12, 0], [0, 44, 0], [0, 112, 0], [0, 148, 0]], 1.85, mastMaterial);
+  mesh(videoAntenna, "antennaNeck", G2.lathe([[2, 0], [6.6, 10], [0, 10]], 32), shell, [0, 144, 0]);
+  mesh(videoAntenna, "roundedAntennaCap", G2.rbox(26, 16, 24, 6, 5), shell, [0, 158, 0]);
+
+  const powerPanel = N("rearPowerPanel").at(0, 38, 59);
+  aircraft.add(powerPanel);
+  mesh(powerPanel, "socketMount", G2.rbox(56, 6, 17, 3, 3), shellInset, [0, 2, 0]);
+  for (const [x, width] of [[0, 19], [-19, 13], [19, 13]]) {
+    const outline = G2.rrectLoop(width, 11, 1.5, 3).slice(0, -1).map(([u, v]) => [u + x, v]);
+    const pocket = G2.rrectLoop(width - 3, 8, 1.3, 3).slice(0, -1).map(([u, v]) => [u + x, v]);
+    panel(powerPanel, "yellowSocket", outline, 5, 3.5, MAT.xt60, MAT.xt60, [pocket]);
+    for (const contact of [-3.2, 3.2]) {
+      mesh(powerPanel, "recessedContact", G2.tubeCyl(1.55, 0.81, 1.6, 20), MAT.goldPin, [x + contact, 6.3, 0]);
+    }
+  }
   return aircraft;
 }
