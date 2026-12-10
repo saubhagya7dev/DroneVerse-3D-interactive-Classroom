@@ -191,9 +191,9 @@
       setOff(drone.find("standoffs"), [0, 26 * E, 0]);
       drone.traverse((n) => {
         if (n.name === "sidePlate") setOff(n, [Math.sign(n.pos[0]) * 26 * E, 30 * E, 0]);
-        if (n.name === "bodySideShroud") setOff(n, [Math.sign(n.pos[0]) * 53 * E, 20 * E, 0]);
         if (n.name === "bscrews") setOff(n, [0, -70 * E, 0]);
       });
+      for (const shell of ctx.sideShrouds) setOff(shell, [Math.sign(shell.pos[0]) * 75 * E, 20 * E, 0]);
       setOff(ctx.cover, [0, 150 * E, 0]);
       setOff(batG, [0, 250 * E, 0]);
       setOff(ctx.stack, [0, 40 * E, 0]);
@@ -238,6 +238,9 @@
         setOff(m.ud.fins, [0, 22 * sp, 0]);
         setFade(m.ud.shell, 0.12);
         setFade(m.ud.front, 0.12);
+      }
+      if (["fc", "esc", "stack", "vtx"].includes(k) || ["fc", "esc", "vtx"].includes(f.parentKey)) {
+        for (const shell of ctx.sideShrouds) lift(shell, [Math.sign(shell.pos[0]) * 55 * sp, 0, 0]);
       }
       if (k === "fc" || f.parentKey === "fc") {
         lift(ctx.fc, [0, (st.flip ? 62 : 46) * sp, 0]);

@@ -101,8 +101,8 @@
     const sideH = sideXZ.map(([x, z]) => holeAt(x, z));
     const vtxH = [[10, 29], [-10, 29], [10, 49], [-10, 49], [15.25, 23.75], [-15.25, 23.75], [15.25, 54.25], [-15.25, 54.25]].map(([x, z], i) => holeAt(x, z, i < 4 ? 2.2 : 3.2, 14));
     const bodyOuter = spineOutline([
-      [-157, 17], [-151, 24], [-105, 24], [-86, 31], [-67, 39], [-44, 39],
-      [-25, 30], [23, 30], [44, 39], [67, 39], [88, 27], [147, 26], [159, 17]
+      [-157, 17], [-151, 25], [-124, 27], [-90, 52], [-76, 55], [73, 55],
+      [89, 52], [125, 27], [147, 27], [159, 17]
     ]);
     const light = [S.slot(17.5, 6, 17.5, -10, 2.6), S.slot(-17.5, 6, -17.5, -10, 2.6), S.slot(0, -62, 0, -68, 3), S.slot(6.5, 62, 6.5, 72, 2), S.slot(-6.5, 62, -6.5, 72, 2)];
     const bottom = carbonPlate("bottomPlate", bodyOuter, [...armHoles, ...stackH, ...sideH, ...vtxH, ...light, S.slot(0, -32, 0, -46, 3.5)], 3);
@@ -238,17 +238,41 @@
         arm.add(nd);
       }
     }
-    for (const side of [-1, 1]) {
-      const outline = [[2, 146], [30, 148], [38, 135], [37, 75], [30, 48], [31, 0],
-        [32, -51], [39, -89], [36, -140], [28, -147], [5, -141], [3, -84],
-        [9, -58], [7, 52], [1, 78]];
-      const port = S.rrect(19, 1, 8, 22, 3, 6);
-      const profile = G2.bevelPlate(outline, side === 1 ? [port] : [], 5, 1.2, {});
-      const shell = N("bodySideShroud", G2.merge([profile.caps, profile.sides]), MAT.tpu);
+    const noseShell = [[3, 146], [35, 148], [42, 139], [44, 124], [44, 82],
+      [2, 82], [2, 124]];
+    const centerShell = [[2, 82], [44, 82], [44, -82], [2, -82], [0, -33], [0, 33]];
+    const tailShell = [[2, -82], [44, -82], [44, -124], [42, -139], [35, -147],
+      [4, -147], [2, -124]];
+    const shroudMaterial = M({ color: hex("#24282a"), rough: 0.92 });
+    const usbOpening = S.rrect(33, 20, 7, 18, 3, 7);
+    const noseOpening = S.rrect(22, 105, 16, 17, 5, 7);
+    ctx2.sideShrouds = [-1, 1].map(side => {
+      const sections = [
+        G2.bevelPlate(noseShell, [noseOpening], 5.4, 1.15, {}),
+        G2.bevelPlate(centerShell, side < 0 ? [usbOpening] : [], 5.4, 1.15, {}),
+        G2.bevelPlate(tailShell, [], 5.4, 1.15, {})
+      ];
+      const geometry = G2.merge(sections.flatMap(section => [section.caps, section.sides]));
+      // Flare the molded cover around the boards and taper it into the nose and tail.
+      for (let i = 0; i < geometry.p.length; i += 3) {
+        const z = geometry.p[i + 2];
+        const taper = clamp((124 - Math.abs(z)) / 42, 0, 1);
+        geometry.p[i + 1] -= side * 28 * taper;
+        if (taper > 0 && taper < 1) {
+          const [nx, ny, nz] = geometry.n.slice(i, i + 3);
+          const slope = side * Math.sign(z) * 28 / 42;
+          const normal = v3.norm([nx, ny, nz - slope * ny]);
+          geometry.n[i] = normal[0];
+          geometry.n[i + 1] = normal[1];
+          geometry.n[i + 2] = normal[2];
+        }
+      }
+      const shell = N("bodySideShroud", geometry, shroudMaterial);
       shell.rot[2] = Math.PI / 2;
-      shell.pos = [side * 28 + 2.5, 9, 0];
+      shell.pos = [side * 25 + 2.7, 4, 0];
       frame.add(shell);
-    }
+      return shell;
+    });
     const so = new Batch();
     for (const [x, z] of standoffXZ) so.add(MAT.standoff, cg("standoff", () => G2.merge([G2.lathe([[1.6, -17.5], [2.3, -17.5], [2.5, -17.2], [2.5, 17.2], [2.3, 17.5], [1.6, 17.5]], 20, { crease: 40 })])), [x, D.yMidTop + 17.5, z]);
     const soN = N("standoffs");
@@ -381,9 +405,8 @@
       ))
     ];
     const top = carbonPlate("topPlate", spineOutline([
-      [-151, 15], [-146, 25], [-121, 25], [-100, 23], [-74, 32], [-62, 38],
-      [-52, 34], [-37, 28], [36, 28], [55, 36], [67, 39], [83, 30],
-      [111, 23], [125, 27], [147, 27], [154, 19]
+      [-151, 15], [-146, 25], [-124, 27], [-90, 51], [-78, 55],
+      [-45, 53], [45, 53], [77, 55], [89, 51], [124, 27], [147, 27], [154, 19]
     ]), [...holes, S.rrect(0, -132, 18, 9, 2.5, 5)], 3);
     const gripHoles = [-1, 1].flatMap(sx => [-1, 1].map(sz =>
       S.slot(sx * 10.5, sz * 21 - 11, sx * 10.5, sz * 21 + 11, 4.5, 10)
