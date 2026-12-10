@@ -13,7 +13,7 @@
   showroom.add(showroomThemes.dark, showroomThemes.light);
   world.add(showroom);
   const rudra10Scene = N("rudra10Scene");
-  let rudra10Rig;
+  let rudra10Rig, rudra10ShowroomThemes;
   let rudra10UI;
   var HOVER = 262;
   var { drone, ctx } = buildDrone();
@@ -148,8 +148,11 @@
     const light = appearance === "light";
     document.body.classList.toggle("light", light);
     document.body.classList.toggle("dark", !light);
-    showroomThemes.light.visible = light;
-    showroomThemes.dark.visible = !light;
+    for (const themes of [showroomThemes, rudra10ShowroomThemes]) {
+      if (!themes) continue;
+      themes.light.visible = light;
+      themes.dark.visible = !light;
+    }
   }
   var anim = /* @__PURE__ */ new Set();
   var tOff = /* @__PURE__ */ new Map();
@@ -766,16 +769,15 @@
 
     if (nextIsRudra10) {
       if (!rudra10Rig) {
+        rudra10ShowroomThemes = { dark: buildShowroom("dark", "rudra10"), light: buildShowroom("light", "rudra10") };
+        rudra10Scene.add(rudra10ShowroomThemes.dark, rudra10ShowroomThemes.light);
+        setAppearance(settings.appearance);
         rudra10Rig = buildRudra10ClassroomScene(rudra10Scene, HOVER);
         rudra10UI = new Rudra10Classroom(rudra10Rig, { setOrbit, home: rudra10Home,
           openLab: openRudra10Lab, closeLab: closeRudra10Lab });
       }
-      world.remove(showroom);
-      rudra10Scene.add(showroom);
-    } else {
-      if (inLab()) closeRudra10Lab();
-      rudra10Scene.remove(showroom);
-      world.add(showroom);
+    } else if (inLab()) {
+      closeRudra10Lab();
     }
     rudra10Active = nextIsRudra10;
     orb = rudra10Active ? rudra10Orbit : rudra5Orbit;

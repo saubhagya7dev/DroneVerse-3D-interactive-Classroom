@@ -227,7 +227,7 @@ class Rudra10Classroom {
         panel.append(row);
       }
     }
-    panel.append(el("p", "r10-source", "References: Orqa MRM2-10 User Manual v1.4.1 and IRONghost Air Unit DS 5W User Manual v1.1."));
+    panel.append(el("p", "r10-source", "Sources · Orqa MRM2-10 v1.4.1, H7 QuadCore v1.1, ESC 3030 v2 v1.3 and IRONghost Air Unit DS 5W v1.1."));
   }
 
   showServo() {

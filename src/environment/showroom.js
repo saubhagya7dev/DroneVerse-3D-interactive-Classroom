@@ -1,7 +1,8 @@
 const SHOWROOM_GOLD = "#fdc300";
 const SHOWROOM_LIGHT_BASE = "#E3DCC5";
 
-function buildShowroom(appearance) {
+function buildShowroom(appearance, aircraft = "rudra5") {
+  const isRudra10 = aircraft === "rudra10";
   const light = appearance === "light";
   const gold = light ? "#946213" : SHOWROOM_GOLD;
   const headingInk = light ? "#000" : "#ecf1f4";
@@ -83,7 +84,12 @@ function buildShowroom(appearance) {
     deck.map.dirty = true;
   };
   deckMark.src = light ? "{{TABLE_MARK_LIGHT}}" : "{{TABLE_MARK_DARK}}";
-  paintTabletopDrawings(floor, light, () => { deck.map.dirty = true; });
+  if (isRudra10) {
+    paintRudra10Tabletop(floor, light);
+    deck.map.dirty = true;
+  } else {
+    paintTabletopDrawings(floor, light, () => { deck.map.dirty = true; });
+  }
   exhibit("brandedDisplayDeck", G2.plane(1940, 1420), deck);
   exhibit("roomFoundation", G2.plane(4400, 3800), M({ color: hex(light ? "#c9bd9e" : "#13181c"), rough: 1, unlit: true }), [0, -12, 0]);
 
@@ -219,6 +225,51 @@ function buildShowroom(appearance) {
     image.src = art;
     redraw();
     return redraw;
+  }
+
+  if (isRudra10) {
+    const redraw = display("rudra10FlightMural", [-106, 353, 790], [-1, 0, 0], 1548, "{{SHOWROOM_RUDRA10_HERO}}", (context, image) => {
+      const x = 858, y = 108, width = 650, height = 485;
+      context.fillStyle = light ? "#ede6d0" : "#18242e";
+      context.fillRect(439, y, x - 439, height);
+      context.fillStyle = "#100d12";
+      context.fillRect(x, y, width, height);
+      if (image.naturalWidth) {
+        const scale = Math.min(width / image.naturalWidth, height / image.naturalHeight);
+        const w = image.naturalWidth * scale, h = image.naturalHeight * scale;
+        context.save();
+        context.filter = light ? "brightness(1.55)" : "brightness(1.42)";
+        context.drawImage(image, x + (width - w) / 2, y + (height - h) / 2, w, h);
+        context.restore();
+      }
+      registrationCorners(context, 439, y, width + x - 439, height);
+      drawLogo(context, 492, 200, 243);
+      title(context, "RUDRA 10", 490, 306, 67);
+      micro(context, "MRM2-10 AIRFRAME", 494, 344, 24, accentInk);
+      trace(context, [[494, 373], [788, 373]], gold, 1.5);
+      micro(context, "465 mm  MOTOR DIAGONAL", 494, 411, 21);
+      micro(context, "10-INCH  TWO-BLADE PROPS", 494, 448, 21);
+      micro(context, "ANALOG  FPV CAMERA", 494, 485, 21);
+    });
+    if (!logo.naturalWidth) logo.addEventListener("load", redraw, { once: true });
+
+    display("rudra10EngineeringWall", [928, 353, 12], [0, 0, 1], 1500, light ? "{{SHOWROOM_TERRAIN_LIGHT}}" : "{{SHOWROOM_TERRAIN}}", (context, image) => {
+      const x = 63, y = 124, width = 1132, height = 454;
+      mural(context, image, x, y, width, height);
+      context.fillStyle = light ? "#e9e2cffa" : "#111e28ef";
+      context.fillRect(x, y, width, height);
+      for (let ix = x + 20; ix < x + width; ix += 39) trace(context, [[ix, y], [ix, y + height]], light ? "#79664224" : "#a8ceda20");
+      for (let iy = y + 20; iy < y + height; iy += 39) trace(context, [[x, iy], [x + width, iy]], light ? "#79664224" : "#a8ceda20");
+      registrationCorners(context, x, y, width, height);
+      micro(context, "RUDRA 10", 116, 214, 24, accentInk);
+      title(context, "AIRFRAME", 109, 292, 68);
+      title(context, "AND AVIONICS", 109, 357, 61);
+      micro(context, "H7 QUADCORE FLIGHT CONTROLLER", 116, 416, 19);
+      micro(context, "ESC 3030 V2  /  4-IN-1", 116, 454, 19);
+      micro(context, "IRONGHOST DS AIR UNIT", 116, 492, 19);
+      drawRudra10Plan(context, 878, 351, 0.89, light);
+    });
+    return room;
   }
 
   const redrawFlightMural = display("flightMural", [-106, 353, 790], [-1, 0, 0], 1548, light ? "{{SHOWROOM_HERO_LIGHT}}" : "{{SHOWROOM_HERO}}", (context, image) => {

@@ -4,7 +4,7 @@ function buildRudra10ClassroomScene(root, hover) {
   let radio, goggles, servoBench, servo;
   mute(true);
   try {
-    radio = buildRadio().at(-400, 0, 365).ry(2.35);
+    radio = buildRadio().at(-202, 0, 430).ry(2.35);
     goggles = buildGoggles().at(430, 0, -146).ry(0.85);
     ({ root: servoBench, servo } = buildServo());
   } finally {
@@ -19,7 +19,7 @@ function buildRudra10ClassroomScene(root, hover) {
 
   const fc = buildRudra10H7().at(0, 26.6, -83);
   const esc = buildRudra10ESC().at(0, 13.2, -83);
-  const battery = buildRudra10Battery().at(0, 63.5, -5);
+  const battery = buildRudra10Battery().at(0, 85, -5);
   const vtx = buildRudra10AirUnit().at(0, 14, 61);
   fc.visible = esc.visible = vtx.visible = false;
   drone.add(esc, fc, vtx, battery);
@@ -66,8 +66,8 @@ function buildRudra10ClassroomScene(root, hover) {
     }
   }
   separate(["upperCarbonPlate", "plateScrew", "batteryPad", "frontPadInsert", "rearPadAnchor", "rearPowerPanel"], [0, 90, 0]);
-  separate(["rudra10Battery"], [0, 126, 0]);
-  separate(["strapBuckle", "strapWeave", "strapClosure", "wovenBatteryStrap"], [0, 176, 0]);
+  separate(["rudra10Battery"], [0, 134, 0]);
+  separate(["strapBuckle", "strapWeave", "strapClosure", "wovenBatteryStrap"], [0, 224, 0]);
   separate(["lowerCarbonPlate", "lowerPlateFastener", "undersideCenterBlock"], [0, -77, 0]);
   separate(["carbonArm", "rudra10Motor"], node => [Math.sign(node.pos[0]) * 46, 0, Math.sign(node.pos[2]) * 42]);
   separate(["twoBladePropeller", "propNut", "shaftTip"], [0, 47, 0]);
@@ -119,7 +119,7 @@ function buildRudra10ClassroomScene(root, hover) {
     [() => esc.wp([11, 3, -13]), () => fc.wp([10, 0, -15]), 8, data],
     ...motors.map(({ node }) => [() => esc.wp([Math.sign(node.pos[0]) * 20, 2, 0]), () => node.wp([0, 8, 0]), 23, control]),
     [() => gps.wp([0, 32, 0]), () => fc.wp([0, 4, -11]), 10, data],
-    [() => battery.wp([0, 3, 56]), () => powerBank.wp(), 16, power],
+    [() => battery.wp([0, 3, 64]), () => powerBank.wp(), 16, power],
     [() => powerBank.wp([-8, -4, 0]), () => esc.wp([0, 2, 20]), 14, power],
     [() => powerBank.wp([8, -4, 0]), () => vtx.wp([13, 4, 0]), 6, power],
     [() => esc.wp([-12, 3, 12]), () => fc.wp([-12, 2, 11]), 6, power],

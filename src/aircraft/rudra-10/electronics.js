@@ -78,13 +78,13 @@ function buildRudra10Battery() {
   const pack = N("rudra10Battery");
   const wrap = M({ color: hex("#2b2e30"), rough: 0.85 });
   const endCap = M({ color: hex("#1d2124"), rough: 0.92 });
-  pack.add(N("packSleeve", G2.rbox(62, 45, 118, 5.8, 6), wrap));
+  pack.add(N("packSleeve", G2.rbox(74, 88, 132, 5.8, 6), wrap));
   for (const side of [-1, 1]) {
-    pack.add(N("packEndWrap", G2.rbox(60.6, 43.7, 4.3, 4.2, 5), endCap).at(0, 0, side * 57));
+    pack.add(N("packEndWrap", G2.rbox(72.6, 86.7, 4.3, 4.2, 5), endCap).at(0, 0, side * 64));
   }
   pack.add(decal(37, 25, label(384, 256, [
     { t: "Li-ion", s: 60, w: 800, c: "#f0ede2" },
     { t: "6S4P   •   21700", s: 30, w: 650, c: "#efbd56" }
-  ])).at(0, 22.55, -5));
+  ])).at(0, 44.05, -5));
   return pack;
 }

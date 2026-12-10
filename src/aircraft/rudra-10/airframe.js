@@ -1,3 +1,18 @@
+const RUDRA10_MOTOR_X = 175;
+const RUDRA10_MOTOR_Z = Math.sqrt((465 / 2) ** 2 - RUDRA10_MOTOR_X ** 2);
+// Outline sampled from the overhead photos with the camera end toward -Z.
+// The front shoulders have a straighter edge than the swept rear shoulders.
+const RUDRA10_UPPER_HALF = [[0, -122], [20, -122], [24, -118], [27, -112], [31, -109],
+  [38, -108], [65, -108], [80, -109], [88, -111], [93, -109], [99, -97], [97, -93],
+  [91, -89], [45, -64], [38, -60], [34, -55], [30, -48], [29, -46], [29.4, -44.5],
+  [31, -43.5], [33.5, -42.5], [35, -40.5], [35, -16.5], [34, -14.5], [31, -13],
+  [29.5, -11.5], [29.5, 5], [30.5, 6.5], [33.5, 8], [35, 10.5], [35, 34],
+  [33.8, 36.5], [31, 38], [29.5, 40], [29.5, 43], [33, 51], [38, 57], [45, 62],
+  [85, 84], [96, 90], [100, 94], [99, 99], [92, 111], [88, 113], [83, 112],
+  [45, 89], [39, 86.5], [34, 86], [0, 86]];
+const RUDRA10_STRAP_STATIONS = [-29, 22];
+const RUDRA10_STRAP_SLOT_X = 30.6;
+
 // Exterior display model. The manual gives the 465 mm motor diagonal and
 // 10-inch propeller diameter. The planform and exterior contours are reconstructed
 // from the top, underside, and oblique photographs.
@@ -7,8 +22,8 @@ function buildRudra10Aircraft() {
   const shellInset = M({ color: hex("#171a1e"), rough: 0.82 });
   const shellEdge = M({ color: hex("#363c44"), rough: 0.64 });
   const carbon = M({ ...MAT.carbon, color: [0.64, 0.67, 0.71], clear: 0.05, envI: 0.72 });
-  const motorHalfSpan = 175;
-  const motorHalfDepth = Math.sqrt((465 / 2) ** 2 - motorHalfSpan ** 2);
+  const motorHalfSpan = RUDRA10_MOTOR_X;
+  const motorHalfDepth = RUDRA10_MOTOR_Z;
 
   function mesh(parent, name, geometry, material, position = [0, 0, 0]) {
     const node = N(name, geometry, material).at(...position);
@@ -37,18 +52,9 @@ function buildRudra10Aircraft() {
     panel(aircraft, name, planar(outline), y, thickness, carbon, MAT.carbonEdge, cutouts.map(planar));
   }
 
-  // Outline sampled from the overhead photos with the camera end toward -Z.
-  // The front shoulders have a straighter edge than the swept rear shoulders.
-  const upperOutline = outlineFromHalf([[0, -122], [20, -122], [24, -118], [27, -112], [31, -109],
-    [38, -108], [65, -108], [80, -109], [88, -111], [93, -109], [99, -97], [97, -93],
-    [91, -89], [45, -64], [38, -60], [34, -55], [30, -48], [29, -46], [29.4, -44.5],
-    [31, -43.5], [33.5, -42.5], [35, -40.5], [35, -16.5], [34, -14.5], [31, -13],
-    [29.5, -11.5], [29.5, 5], [30.5, 6.5], [33.5, 8], [35, 10.5], [35, 34],
-    [33.8, 36.5], [31, 38], [29.5, 40], [29.5, 43], [33, 51], [38, 57], [45, 62],
-    [85, 84], [96, 90], [100, 94], [99, 99], [92, 111], [88, 113], [83, 112],
-    [45, 89], [39, 86.5], [34, 86], [0, 86]]);
-  const strapStations = [-29, 22];
-  const strapSlotX = 30.6;
+  const upperOutline = outlineFromHalf(RUDRA10_UPPER_HALF);
+  const strapStations = RUDRA10_STRAP_STATIONS;
+  const strapSlotX = RUDRA10_STRAP_SLOT_X;
   const upperStrapSlots = strapStations.flatMap(z => [-strapSlotX, strapSlotX].map(x => slot(x, z, 2.9, 23, 1.4)));
   const upperFasteners = [[22, -56], [25, -106], [84, -105], [94, -96], [24, -19], [24, 32],
     [15, 82], [61, 75], [90, 96], [87, 107], [14, -20], [14, 29]];
@@ -228,19 +234,19 @@ function buildRudra10Aircraft() {
   // The woven straps follow the fitted pack between the upper plate slots.
   const strapStripe = M({ color: hex("#454850"), rough: 0.88 });
   for (const z of strapStations) {
-    const profile = [[0, 32], [-28, 32.5], [-strapSlotX, 38], [-32.7, 53], [-32.7, 76], [-27, 85], [0, 86.8],
-      [27, 85], [32.7, 75], [32.7, 51], [strapSlotX, 38], [28, 33], [0, 32]];
+    const profile = [[0, 32], [-28, 32.5], [-strapSlotX, 38], [-38.2, 51], [-38.2, 87], [-37.5, 119], [-29, 129.9], [0, 130.6],
+      [29, 129.9], [37.5, 119], [38.2, 87], [38.2, 52], [strapSlotX, 38], [28, 33], [0, 32]];
     const path = G2.catmull(profile.map(([x, y]) => [x, y, z]), 5);
     mesh(aircraft, "wovenBatteryStrap", G2.tube(path, 0, 0, { flat: [21, 2.3], caps: false }), MAT.strap);
     const stripes = [-8, -5.5, -3, 0, 3, 5.5, 8].map(offset => {
-      const thread = profile.slice(3, 10).map(([x, y]) => [x * 1.032, 59 + (y - 59) * 1.047, z + offset]);
+      const thread = profile.slice(3, -3).map(([x, y]) => [x * 1.026, y + 1.25, z + offset]);
       return G2.tube(G2.catmull(thread, 5), 0.43, 5);
     });
     mesh(aircraft, "strapWeave", G2.merge(stripes), strapStripe);
-    mesh(aircraft, "strapClosure", G2.tube(G2.catmull([[23, 87.5, z], [33.2, 80, z], [34.9, 68, z], [34.9, 53, z]], 5),
+    mesh(aircraft, "strapClosure", G2.tube(G2.catmull([[24, 131.4, z], [36, 128, z], [39.9, 119, z], [39.9, 105, z]], 5),
       0, 0, { flat: [22, 2.6] }), MAT.foam);
-    mesh(aircraft, "strapBuckle", G2.tube([[-29, 86, z - 11], [-23, 89.2, z - 11], [-18, 89.8, z - 8],
-      [-18, 89.8, z + 8], [-23, 89.2, z + 11], [-29, 86, z + 11]], 1.2, 8), MAT.steel);
+    mesh(aircraft, "strapBuckle", G2.tube([[-31, 130, z - 11], [-24, 133, z - 11], [-18, 133.4, z - 8],
+      [-18, 133.4, z + 8], [-24, 133, z + 11], [-31, 130, z + 11]], 1.2, 8), MAT.steel);
   }
 
   const nose = N("cameraAssembly").at(0, 24, -125);

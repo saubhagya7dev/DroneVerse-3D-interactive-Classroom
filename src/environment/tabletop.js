@@ -123,3 +123,127 @@ function paintTabletopDrawings(floor, light, refresh) {
     refresh();
   }).catch(() => console.warn("The tabletop drawings could not be displayed."));
 }
+
+function drawRudra10Plan(ink, x, y, scale, light) {
+  const line = light ? "#263742" : "#b9dae4";
+  const detail = light ? "#5f6d6f" : "#7e9ba8";
+  const accent = light ? "#83540c" : "#edc16a";
+  ink.save();
+  ink.translate(x, y);
+  ink.scale(scale, scale);
+  ink.lineWidth = 2;
+  ink.lineJoin = "round";
+  const trace = (points, color, close = false) => {
+    ink.beginPath();
+    for (const point of points) ink.lineTo(...point);
+    if (close) ink.closePath();
+    ink.strokeStyle = color;
+    ink.stroke();
+  };
+  const rectangle = (x, y, width, depth, radius, color) => {
+    ink.beginPath();
+    ink.roundRect(x, y, width, depth, radius);
+    ink.strokeStyle = color;
+    ink.stroke();
+  };
+
+  const half = RUDRA10_UPPER_HALF;
+  trace([...half, ...half.slice(1, -1).reverse().map(([x, z]) => [-x, z])], line, true);
+  for (const side of [-1, 1]) for (const end of [-1, 1]) {
+    ink.save();
+    ink.scale(side, end);
+    trace([[93, 89], [153, 138], [174, 140], [188, 150], [186, 164],
+      [171, 167], [156, 155], [91, 111]], line);
+    ink.translate(RUDRA10_MOTOR_X, RUDRA10_MOTOR_Z);
+    ink.beginPath();
+    ink.arc(0, 0, 16, 0, Math.PI * 2);
+    ink.strokeStyle = line;
+    ink.stroke();
+    ink.beginPath();
+    ink.arc(0, 0, 5, 0, Math.PI * 2);
+    ink.strokeStyle = accent;
+    ink.stroke();
+    ink.rotate(-0.72);
+    for (let blade = 0; blade < 2; blade++) {
+      ink.rotate(Math.PI);
+      ink.beginPath();
+      ink.moveTo(12, 5);
+      ink.bezierCurveTo(49, 2, 125, -3, 127, -16);
+      ink.bezierCurveTo(123, -28, 72, -26, 12, -7);
+      ink.strokeStyle = line;
+      ink.stroke();
+    }
+    ink.restore();
+  }
+  for (const station of RUDRA10_STRAP_STATIONS) {
+    for (const side of [-1, 1]) rectangle(side * RUDRA10_STRAP_SLOT_X - 1.45, station - 11.5, 2.9, 23, 1.4, line);
+    rectangle(-40, station - 10.5, 80, 21, 3, accent);
+  }
+  ink.setLineDash([5, 4]);
+  rectangle(-37, -71, 74, 132, 5, detail);
+  ink.setLineDash([]);
+  rectangle(-14, -137, 28, 28, 6, line);
+  rectangle(-24, 64, 48, 14, 3, accent);
+  for (const side of [-1, 1]) {
+    ink.beginPath();
+    ink.arc(side * 38, -81, 5, 0, Math.PI * 2);
+    ink.strokeStyle = accent;
+    ink.stroke();
+  }
+  ink.setLineDash([4, 6]);
+  trace([[-RUDRA10_MOTOR_X, -RUDRA10_MOTOR_Z], [RUDRA10_MOTOR_X, RUDRA10_MOTOR_Z]], detail);
+  ink.setLineDash([]);
+  ink.font = "700 17px Consolas, monospace";
+  ink.fillStyle = accent;
+  ink.fillText("465 mm", 45, 36);
+  ink.restore();
+}
+
+function paintRudra10Tabletop(floor, light) {
+  const ink = floor.getContext("2d");
+  const heading = light ? "#263742" : "#e5edf0";
+  const body = light ? "#354852" : "#c2d0d7";
+  const accent = light ? "#865708" : "#edc16a";
+  const border = light ? "#9d967f" : "#586c77";
+  const wash = light ? "#f3efe1dc" : "#192229e8";
+  ink.save();
+  ink.translate(floor.width, floor.height);
+  ink.rotate(Math.PI);
+
+  const print = (content, x, y, size, color, bold = false) => {
+    ink.font = `${bold ? "700 " : ""}${size}px Arial`;
+    ink.fillStyle = color;
+    ink.fillText(content, x, y);
+  };
+  const panel = (x, y, width, height, title) => {
+    ink.fillStyle = wash;
+    ink.strokeStyle = border;
+    ink.lineWidth = 1;
+    ink.fillRect(x, y, width, height);
+    ink.strokeRect(x, y, width, height);
+    print(title, x + 20, y + 31, 20, heading, true);
+    ink.fillStyle = accent;
+    ink.fillRect(x + 20, y + 45, width - 40, 1);
+  };
+
+  panel(100, 280, 470, 424, "RUDRA 10 · TOP VIEW");
+  drawRudra10Plan(ink, 335, 503, 0.68, light);
+  print("465 mm motor diagonal · 10-inch two-blade props", 121, 678, 17, accent, true);
+
+  const aircraftParts = RUDRA10_COMPONENTS.filter(part => part.type !== "Equipment");
+  const equipment = RUDRA10_COMPONENTS.filter(part => part.type === "Equipment");
+  const list = (x, y, width, title, parts) => {
+    panel(x, y, width, 70 + parts.length * 43, title);
+    for (const [index, part] of parts.entries()) {
+      const baseline = y + 74 + index * 43;
+      print(part.name, x + 20, baseline, 16, heading, true);
+      ink.textAlign = "right";
+      print(part.qty, x + width - 20, baseline, 14, accent);
+      ink.textAlign = "left";
+      print(part.deck, x + 20, baseline + 18, 14, body);
+    }
+  };
+  list(1030, 122, 470, "AIRCRAFT PARTS", aircraftParts);
+  list(100, 104, 470, "CLASSROOM EQUIPMENT", equipment);
+  ink.restore();
+}
