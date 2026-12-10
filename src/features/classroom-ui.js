@@ -57,7 +57,7 @@
     nav: "GPS module → dedicated GPS/Magnetometer connector on the FC: +5V, GND, SCL, SDA, TX3 and RX3. The aircraft manual does not specify the GPS module brand or chipset.",
     aux: "The FC has an onboard AC beeper. Its 7-pin payload/MFC connector provides GHST passthrough, UART and four GPIOs; check the installed accessory pinout before use.",
     frame: "RUDRA MR1- 5 is represented as a five-inch carbon-fibre quad frame with four replaceable motor/arm assemblies. The supplied aircraft manual does not state wheelbase or plate thicknesses; model dimensions are a visual approximation.",
-    propulsion: "4 × 2408 2200KV brushless motors with 5-inch propellers. The reference aircraft uses props-out: CW on M1 and M4; CCW on M2 and M3. Markings: 5144R = CW, 5144 = CCW.",
+    propulsion: "4 × 2408 2200KV brushless motors with 5-inch propellers. The reference aircraft uses props-out: CW on M2 and M3; CCW on M1 and M4. Markings: 5144R = CW, 5144 = CCW.",
     "power-hw": "P50B 4S1P Li-ion battery is supplied (321g) and connects by XT60. P50B 4S2P or a similar pack is recommended for best range with a typical payload.",
     mounts: "Front camera mount for the Orqa Justice analog camera, elevated GPS module, two sub-GHz antenna paths and one 5.8GHz video antenna path. Maintain clearance from carbon, battery leads and moving propellers.",
     fasteners: "Use the correct supplied mounting hardware. FC isolation gummies reduce propeller-induced sensor noise and help protect the IMU from shock. The supplied manuals do not publish all frame screw lengths or plate thicknesses.",
@@ -574,7 +574,7 @@
       for (const [k, q] of rows) {
         const p = a.byKey[k];
         if (!p) continue;
-        const r = el("div", "bom", `<div><b>${p.name.replace(/ \((M\d|L|R)\)|Motor 1 · rear right · CW/, (m) => m.includes("Motor") ? "Motor \xB7 2408 2200KV" : "")}</b><span>${p.short}</span></div><em>\xD7 ${q}</em>`);
+        const r = el("div", "bom", `<div><b>${p.name.replace(/ \((M\d|L|R)\)|Motor 1 · rear right · CCW/, (m) => m.includes("Motor") ? "Motor \xB7 2408 2200KV" : "")}</b><span>${p.short}</span></div><em>\xD7 ${q}</em>`);
         r.onclick = () => {
           if (p.cable) return;
           a.focusPart(p);
@@ -995,7 +995,7 @@
         const sp = R3.project(mo.wp([0, 70, 0]), W, H);
         show(m);
         m.style.transform = `translate(${sp.x - 4}px,${sp.y - 4}px)`;
-        m.querySelector("span").textContent = `${k} ${Math.round(a.motorOut[i] * 100)}% \xB7 ${MOTORS[i].dir * (st2.propsOut ? -1 : 1) > 0 ? "CCW" : "CW"}`;
+        m.querySelector("span").textContent = `${k} ${Math.round(a.motorOut[i] * 100)}% \xB7 ${motorDirection(MOTORS[i], st2.propsOut)}`;
       }
       for (const { d, m } of this.dimMk) {
         if (!s.dims || lab2) {

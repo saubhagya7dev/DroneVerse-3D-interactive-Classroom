@@ -116,16 +116,21 @@
     return svgWrap(900, 250, b);
   }
   function motorDiagram() {
-    const labels = [["M1 · rear right", "CW · 5144R"], ["M2 · front right", "CCW · 5144"], ["M3 · rear left", "CCW · 5144"], ["M4 · front left", "CW · 5144R"]];
-    let b = T(450, 24, "Four 2408 2200KV motors · 5-inch props-out layout", { s: 14, w: 800 });
+    const diagramOrder = [MOTORS[1], MOTORS[0], MOTORS[3], MOTORS[2]];
+    let b = T(450, 24, "Props-out rotation viewed from above · nose left", { s: 14, w: 800 });
     const pts = [[330,100],[570,100],[330,215],[570,215]];
     pts.forEach(([x,y],i)=>{
+      const motor = diagramOrder[i];
+      const direction = motorDirection(motor);
+      const clockwise = direction === "CW";
+      const sweep = clockwise ? 1 : 0;
+      b += `<path d="M${x - 49} ${y} a49 49 0 0 ${sweep} 98 0 a49 49 0 0 ${sweep} -49 ${clockwise ? 49 : -49}" fill="none" stroke="${C.yellow}" stroke-width="3" marker-end="url(#motorArrow)"/>`;
       b += `<circle cx="${x}" cy="${y}" r="42" fill="#25282d" stroke="#c89400" stroke-width="4"/>`;
-      b += T(x,y-4,labels[i][0],{s:13,w:800,c:"#fff"}) + T(x,y+17,labels[i][1],{s:12,w:700,c:C.yellow});
+      b += T(x,y-4,motor.k + " · " + motor.position,{s:13,w:800,c:"#fff"}) + T(x,y+17,direction,{s:12,w:700,c:C.yellow});
     });
     b += `<path d="M372 100 L528 100 M372 215 L528 215 M330 142 L330 173 M570 142 L570 173" stroke="#777" stroke-width="8" stroke-linecap="round"/>`;
     b += T(450, 285, "Propeller lettering faces upward · verify rotation with propellers removed", { s: 11.5, w: 600, c: C.mute });
-    return svgWrap(900, 310, b);
+    return svgWrap(900, 310, '<defs><marker id="motorArrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="#f4c300"/></marker></defs>' + b);
   }
   var G3 = {};
   G3.frame = {
@@ -148,8 +153,8 @@
     title: "5-inch propellers · props-out",
     intro: "The MRM1-5 reference specifies five-inch propellers and a props-out layout. It identifies propellers marked 5144R as clockwise and 5144 as counter-clockwise.",
     market: [["5144R", "Clockwise (CW)", "Fit at CW motor positions"], ["5144", "Counter-clockwise (CCW)", "Fit at CCW motor positions"]],
-    steps: ["Keep the battery disconnected and remove the propellers during all bench setup.", "Check the marking on each propeller; the lettering should face the top side as shown in the aircraft manual.", "Fit 5144R propellers at the clockwise stations and 5144 propellers at the counter-clockwise stations.", "For this props-out layout, M1 rear-right and M4 front-left rotate CW; M2 front-right and M3 rear-left rotate CCW.", "After fitting, rotate each propeller by hand to confirm there is no contact with the frame, wiring or adjacent propeller arcs."],
-    diagram: () => chain([["M1 rear-right", "CW · 5144R"], ["M2 front-right", "CCW · 5144"], ["M3 rear-left", "CCW · 5144"], ["M4 front-left", "CW · 5144R"]], "Props-out rotation pattern"),
+    steps: ["Keep the battery disconnected and remove the propellers during all bench setup.", "Check the marking on each propeller; the lettering should face the top side as shown in the aircraft manual.", "Fit 5144R propellers at the clockwise stations and 5144 propellers at the counter-clockwise stations.", "For this props-out layout, the classroom diagram shows M2 and M3 rotating CW and M1 and M4 rotating CCW.", "After fitting, rotate each propeller by hand to confirm there is no contact with the frame, wiring or adjacent propeller arcs."],
+    diagram: motorDiagram,
     tips: ["Do not rely on colour or visual blade shape alone; confirm the 5144 / 5144R marking.", "The manual's propeller diagram is the reference for installation direction."]
   };
   G3.battery = {

@@ -10,11 +10,18 @@
     stackZ: -20
   };
   var MOTORS = [
-    { k: "M1", i: 0, x: D.MX, z: D.MZ, root: [23.4, 50], dir: 1, label: "Motor 1 \xB7 rear right \xB7 CW" },
-    { k: "M2", i: 1, x: D.MX, z: -D.MZ, root: [23.4, -50], dir: -1, label: "Motor 2 \xB7 front right \xB7 CCW" },
-    { k: "M3", i: 2, x: -D.MX, z: D.MZ, root: [-23.4, 50], dir: -1, label: "Motor 3 \xB7 rear left \xB7 CCW" },
-    { k: "M4", i: 3, x: -D.MX, z: -D.MZ, root: [-23.4, -50], dir: 1, label: "Motor 4 \xB7 front left \xB7 CW" }
+    { k: "M1", i: 0, x: D.MX, z: D.MZ, root: [23.4, 50], dir: 1, position: "rear right" },
+    { k: "M2", i: 1, x: D.MX, z: -D.MZ, root: [23.4, -50], dir: -1, position: "front right" },
+    { k: "M3", i: 2, x: -D.MX, z: D.MZ, root: [-23.4, 50], dir: -1, position: "rear left" },
+    { k: "M4", i: 3, x: -D.MX, z: -D.MZ, root: [-23.4, -50], dir: 1, position: "front left" }
   ];
+  // Positive rotation about Y is counterclockwise when viewed from above.
+  function motorSpin(motor, propsOut) {
+    return propsOut ? motor.dir : -motor.dir;
+  }
+  function motorDirection(motor, propsOut = true) {
+    return motorSpin(motor, propsOut) > 0 ? "CCW" : "CW";
+  }
   var S = G2.shape;
   function carbonPlate(name, outer, holes, t) {
     const r = G2.bevelPlate(outer, holes, t, Math.min(0.42, t * 0.16), { uvs: 1 / 16 });
@@ -476,7 +483,7 @@
     bell.add(bandLabel(18.78, 19.5, 24.5, -1.95, -1.15, lc));
     bell.add(bandLabel(18.78, 19.5, 24.5, 1.15, 1.95, lc));
     mot.add(bell);
-    const prop = buildProp(m.dir, MAT.props[m.i]);
+    const prop = buildProp(-m.dir, MAT.props[m.i]);
     prop.pos = [0, 34.5, 0];
     const nut = N("nut", cg("propnut", () => G2.merge([G2.lathe([[2.5, 0], [4.6, 0], [4.6, 3.6], [4, 4.6], [2.5, 4.6]], 6, { crease: 20 })])), MAT.propNut);
     nut.pos = [0, 34.5 + 8.4, 0];
@@ -896,7 +903,7 @@
       ctx2.motors[m.k] = mot;
       part(mot, {
         key: "motor" + m.k,
-        name: m.label,
+        name: `Motor ${m.i + 1} · ${m.position} · ${motorDirection(m)}`,
         cat: "hw",
         sys: ["propulsion", "motors"],
         level: 0,
@@ -915,13 +922,13 @@
       mp("base", "Motor mounting base", mot.ud.base, [0, 3, 18.5], "Mounting interface to the carbon arm", ["Use the approved motor mounting hardware for the installed RUDRA frame.", "Verify screw length against the actual motor before installation."]);
       part(mot.ud.prop, {
         key: "prop" + m.k,
-        name: "Propeller " + (m.dir > 0 ? "5144R (CW)" : "5144 (CCW)"),
+        name: "Propeller " + (m.dir < 0 ? "5144R (CW)" : "5144 (CCW)"),
         cat: "hw",
         sys: ["propulsion", "motors"],
         level: 1,
         anchor: [60, 6, 0],
         short: "5-inch · 5144 / 5144R",
-        lines: ["The aircraft manual specifies 5-inch propellers.", m.dir > 0 ? "5144R is clockwise (CW)." : "5144 is counter-clockwise (CCW).", "The reference aircraft uses a props-out rotation layout.", "Propeller markings should face upwards as shown in the aircraft manual."]
+        lines: ["The aircraft manual specifies 5-inch propellers.", m.dir < 0 ? "5144R is clockwise (CW)." : "5144 is counter-clockwise (CCW).", "The reference aircraft uses a props-out rotation layout.", "Propeller markings should face upwards as shown in the aircraft manual."]
       });
     }
     const cover = buildTopCover(ctx2, standoffXZ, sideXZ);

@@ -880,10 +880,12 @@
   var att = { r: 0, p: 0, y: 0 };
   function mixer() {
     const T2 = st.sticks ? 0.18 + sticks.thr * 0.72 : st.armed ? 0.35 : 0;
-    const yd = st.propsOut ? -1 : 1;
-    const r = sticks.roll * 0.18, p = sticks.pitch * 0.18, y = sticks.yaw * 0.16 * yd;
-    const mix = [[-1, 1, -1], [-1, -1, 1], [1, 1, 1], [1, -1, -1]];
-    for (let i = 0; i < 4; i++) motorOut[i] = clamp(T2 + mix[i][0] * r + mix[i][1] * p + mix[i][2] * y, 0, 1);
+    const r = sticks.roll * 0.18, p = sticks.pitch * 0.18, y = sticks.yaw * 0.16;
+    MOTORS.forEach((motor, i) => {
+      const roll = motor.x > 0 ? -r : r;
+      const pitch = motor.z > 0 ? p : -p;
+      motorOut[i] = clamp(T2 + roll + pitch - motorSpin(motor, st.propsOut) * y, 0, 1);
+    });
     return motorOut;
   }
   function updateProps(dt, t) {
@@ -892,7 +894,7 @@
     MOTORS.forEach((m, i) => {
       const mn = ctx.motors[m.k];
       const u = mn.ud;
-      const dir = m.dir * (st.propsOut ? -1 : 1);
+      const dir = motorSpin(m, st.propsOut);
       const spd = armed ? 8 + motorOut[i] * 30 : 0;
       u.spinAng = (u.spinAng || 0) + dir * spd * dt;
       u.spin.rot[1] = u.spinAng;
@@ -907,7 +909,7 @@
       }
       if (st.propsOut !== !!u.flipped) {
         u.flipped = st.propsOut;
-        prop.scl = [1, 1, st.propsOut ? -1 : 1];
+        prop.ud.mesh.scl = [1, 1, st.propsOut ? -1 : 1];
       }
     });
     const tr = st.sticks ? sticks.roll * 0.22 : 0, tp = st.sticks ? sticks.pitch * 0.2 : 0;

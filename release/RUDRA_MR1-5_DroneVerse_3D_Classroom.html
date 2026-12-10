@@ -3385,11 +3385,18 @@ layout(location=0) in vec3 aP; uniform mat4 uM, uVP; out vec3 vW; void main(){ v
     stackZ: -20
   };
   var MOTORS = [
-    { k: "M1", i: 0, x: D.MX, z: D.MZ, root: [23.4, 50], dir: 1, label: "Motor 1 \xB7 rear right \xB7 CW" },
-    { k: "M2", i: 1, x: D.MX, z: -D.MZ, root: [23.4, -50], dir: -1, label: "Motor 2 \xB7 front right \xB7 CCW" },
-    { k: "M3", i: 2, x: -D.MX, z: D.MZ, root: [-23.4, 50], dir: -1, label: "Motor 3 \xB7 rear left \xB7 CCW" },
-    { k: "M4", i: 3, x: -D.MX, z: -D.MZ, root: [-23.4, -50], dir: 1, label: "Motor 4 \xB7 front left \xB7 CW" }
+    { k: "M1", i: 0, x: D.MX, z: D.MZ, root: [23.4, 50], dir: 1, position: "rear right" },
+    { k: "M2", i: 1, x: D.MX, z: -D.MZ, root: [23.4, -50], dir: -1, position: "front right" },
+    { k: "M3", i: 2, x: -D.MX, z: D.MZ, root: [-23.4, 50], dir: -1, position: "rear left" },
+    { k: "M4", i: 3, x: -D.MX, z: -D.MZ, root: [-23.4, -50], dir: 1, position: "front left" }
   ];
+  // Positive rotation about Y is counterclockwise when viewed from above.
+  function motorSpin(motor, propsOut) {
+    return propsOut ? motor.dir : -motor.dir;
+  }
+  function motorDirection(motor, propsOut = true) {
+    return motorSpin(motor, propsOut) > 0 ? "CCW" : "CW";
+  }
   var S = G2.shape;
   function carbonPlate(name, outer, holes, t) {
     const r = G2.bevelPlate(outer, holes, t, Math.min(0.42, t * 0.16), { uvs: 1 / 16 });
@@ -3851,7 +3858,7 @@ layout(location=0) in vec3 aP; uniform mat4 uM, uVP; out vec3 vW; void main(){ v
     bell.add(bandLabel(18.78, 19.5, 24.5, -1.95, -1.15, lc));
     bell.add(bandLabel(18.78, 19.5, 24.5, 1.15, 1.95, lc));
     mot.add(bell);
-    const prop = buildProp(m.dir, MAT.props[m.i]);
+    const prop = buildProp(-m.dir, MAT.props[m.i]);
     prop.pos = [0, 34.5, 0];
     const nut = N("nut", cg("propnut", () => G2.merge([G2.lathe([[2.5, 0], [4.6, 0], [4.6, 3.6], [4, 4.6], [2.5, 4.6]], 6, { crease: 20 })])), MAT.propNut);
     nut.pos = [0, 34.5 + 8.4, 0];
@@ -4271,7 +4278,7 @@ layout(location=0) in vec3 aP; uniform mat4 uM, uVP; out vec3 vW; void main(){ v
       ctx2.motors[m.k] = mot;
       part(mot, {
         key: "motor" + m.k,
-        name: m.label,
+        name: `Motor ${m.i + 1} · ${m.position} · ${motorDirection(m)}`,
         cat: "hw",
         sys: ["propulsion", "motors"],
         level: 0,
@@ -4290,13 +4297,13 @@ layout(location=0) in vec3 aP; uniform mat4 uM, uVP; out vec3 vW; void main(){ v
       mp("base", "Motor mounting base", mot.ud.base, [0, 3, 18.5], "Mounting interface to the carbon arm", ["Use the approved motor mounting hardware for the installed RUDRA frame.", "Verify screw length against the actual motor before installation."]);
       part(mot.ud.prop, {
         key: "prop" + m.k,
-        name: "Propeller " + (m.dir > 0 ? "5144R (CW)" : "5144 (CCW)"),
+        name: "Propeller " + (m.dir < 0 ? "5144R (CW)" : "5144 (CCW)"),
         cat: "hw",
         sys: ["propulsion", "motors"],
         level: 1,
         anchor: [60, 6, 0],
         short: "5-inch · 5144 / 5144R",
-        lines: ["The aircraft manual specifies 5-inch propellers.", m.dir > 0 ? "5144R is clockwise (CW)." : "5144 is counter-clockwise (CCW).", "The reference aircraft uses a props-out rotation layout.", "Propeller markings should face upwards as shown in the aircraft manual."]
+        lines: ["The aircraft manual specifies 5-inch propellers.", m.dir < 0 ? "5144R is clockwise (CW)." : "5144 is counter-clockwise (CCW).", "The reference aircraft uses a props-out rotation layout.", "Propeller markings should face upwards as shown in the aircraft manual."]
       });
     }
     const cover = buildTopCover(ctx2, standoffXZ, sideXZ);
@@ -7041,16 +7048,21 @@ function buildShowroom(appearance) {
     return svgWrap(900, 250, b);
   }
   function motorDiagram() {
-    const labels = [["M1 · rear right", "CW · 5144R"], ["M2 · front right", "CCW · 5144"], ["M3 · rear left", "CCW · 5144"], ["M4 · front left", "CW · 5144R"]];
-    let b = T(450, 24, "Four 2408 2200KV motors · 5-inch props-out layout", { s: 14, w: 800 });
+    const diagramOrder = [MOTORS[1], MOTORS[0], MOTORS[3], MOTORS[2]];
+    let b = T(450, 24, "Props-out rotation viewed from above · nose left", { s: 14, w: 800 });
     const pts = [[330,100],[570,100],[330,215],[570,215]];
     pts.forEach(([x,y],i)=>{
+      const motor = diagramOrder[i];
+      const direction = motorDirection(motor);
+      const clockwise = direction === "CW";
+      const sweep = clockwise ? 1 : 0;
+      b += `<path d="M${x - 49} ${y} a49 49 0 0 ${sweep} 98 0 a49 49 0 0 ${sweep} -49 ${clockwise ? 49 : -49}" fill="none" stroke="${C.yellow}" stroke-width="3" marker-end="url(#motorArrow)"/>`;
       b += `<circle cx="${x}" cy="${y}" r="42" fill="#25282d" stroke="#c89400" stroke-width="4"/>`;
-      b += T(x,y-4,labels[i][0],{s:13,w:800,c:"#fff"}) + T(x,y+17,labels[i][1],{s:12,w:700,c:C.yellow});
+      b += T(x,y-4,motor.k + " · " + motor.position,{s:13,w:800,c:"#fff"}) + T(x,y+17,direction,{s:12,w:700,c:C.yellow});
     });
     b += `<path d="M372 100 L528 100 M372 215 L528 215 M330 142 L330 173 M570 142 L570 173" stroke="#777" stroke-width="8" stroke-linecap="round"/>`;
     b += T(450, 285, "Propeller lettering faces upward · verify rotation with propellers removed", { s: 11.5, w: 600, c: C.mute });
-    return svgWrap(900, 310, b);
+    return svgWrap(900, 310, '<defs><marker id="motorArrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="#f4c300"/></marker></defs>' + b);
   }
   var G3 = {};
   G3.frame = {
@@ -7073,8 +7085,8 @@ function buildShowroom(appearance) {
     title: "5-inch propellers · props-out",
     intro: "The MRM1-5 reference specifies five-inch propellers and a props-out layout. It identifies propellers marked 5144R as clockwise and 5144 as counter-clockwise.",
     market: [["5144R", "Clockwise (CW)", "Fit at CW motor positions"], ["5144", "Counter-clockwise (CCW)", "Fit at CCW motor positions"]],
-    steps: ["Keep the battery disconnected and remove the propellers during all bench setup.", "Check the marking on each propeller; the lettering should face the top side as shown in the aircraft manual.", "Fit 5144R propellers at the clockwise stations and 5144 propellers at the counter-clockwise stations.", "For this props-out layout, M1 rear-right and M4 front-left rotate CW; M2 front-right and M3 rear-left rotate CCW.", "After fitting, rotate each propeller by hand to confirm there is no contact with the frame, wiring or adjacent propeller arcs."],
-    diagram: () => chain([["M1 rear-right", "CW · 5144R"], ["M2 front-right", "CCW · 5144"], ["M3 rear-left", "CCW · 5144"], ["M4 front-left", "CW · 5144R"]], "Props-out rotation pattern"),
+    steps: ["Keep the battery disconnected and remove the propellers during all bench setup.", "Check the marking on each propeller; the lettering should face the top side as shown in the aircraft manual.", "Fit 5144R propellers at the clockwise stations and 5144 propellers at the counter-clockwise stations.", "For this props-out layout, the classroom diagram shows M2 and M3 rotating CW and M1 and M4 rotating CCW.", "After fitting, rotate each propeller by hand to confirm there is no contact with the frame, wiring or adjacent propeller arcs."],
+    diagram: motorDiagram,
     tips: ["Do not rely on colour or visual blade shape alone; confirm the 5144 / 5144R marking.", "The manual's propeller diagram is the reference for installation direction."]
   };
   G3.battery = {
@@ -7432,7 +7444,7 @@ function buildShowroom(appearance) {
     nav: "GPS module → dedicated GPS/Magnetometer connector on the FC: +5V, GND, SCL, SDA, TX3 and RX3. The aircraft manual does not specify the GPS module brand or chipset.",
     aux: "The FC has an onboard AC beeper. Its 7-pin payload/MFC connector provides GHST passthrough, UART and four GPIOs; check the installed accessory pinout before use.",
     frame: "RUDRA MR1- 5 is represented as a five-inch carbon-fibre quad frame with four replaceable motor/arm assemblies. The supplied aircraft manual does not state wheelbase or plate thicknesses; model dimensions are a visual approximation.",
-    propulsion: "4 × 2408 2200KV brushless motors with 5-inch propellers. The reference aircraft uses props-out: CW on M1 and M4; CCW on M2 and M3. Markings: 5144R = CW, 5144 = CCW.",
+    propulsion: "4 × 2408 2200KV brushless motors with 5-inch propellers. The reference aircraft uses props-out: CW on M2 and M3; CCW on M1 and M4. Markings: 5144R = CW, 5144 = CCW.",
     "power-hw": "P50B 4S1P Li-ion battery is supplied (321g) and connects by XT60. P50B 4S2P or a similar pack is recommended for best range with a typical payload.",
     mounts: "Front camera mount for the Orqa Justice analog camera, elevated GPS module, two sub-GHz antenna paths and one 5.8GHz video antenna path. Maintain clearance from carbon, battery leads and moving propellers.",
     fasteners: "Use the correct supplied mounting hardware. FC isolation gummies reduce propeller-induced sensor noise and help protect the IMU from shock. The supplied manuals do not publish all frame screw lengths or plate thicknesses.",
@@ -7949,7 +7961,7 @@ function buildShowroom(appearance) {
       for (const [k, q] of rows) {
         const p = a.byKey[k];
         if (!p) continue;
-        const r = el("div", "bom", `<div><b>${p.name.replace(/ \((M\d|L|R)\)|Motor 1 · rear right · CW/, (m) => m.includes("Motor") ? "Motor \xB7 2408 2200KV" : "")}</b><span>${p.short}</span></div><em>\xD7 ${q}</em>`);
+        const r = el("div", "bom", `<div><b>${p.name.replace(/ \((M\d|L|R)\)|Motor 1 · rear right · CCW/, (m) => m.includes("Motor") ? "Motor \xB7 2408 2200KV" : "")}</b><span>${p.short}</span></div><em>\xD7 ${q}</em>`);
         r.onclick = () => {
           if (p.cable) return;
           a.focusPart(p);
@@ -8370,7 +8382,7 @@ function buildShowroom(appearance) {
         const sp = R3.project(mo.wp([0, 70, 0]), W, H);
         show(m);
         m.style.transform = `translate(${sp.x - 4}px,${sp.y - 4}px)`;
-        m.querySelector("span").textContent = `${k} ${Math.round(a.motorOut[i] * 100)}% \xB7 ${MOTORS[i].dir * (st2.propsOut ? -1 : 1) > 0 ? "CCW" : "CW"}`;
+        m.querySelector("span").textContent = `${k} ${Math.round(a.motorOut[i] * 100)}% \xB7 ${motorDirection(MOTORS[i], st2.propsOut)}`;
       }
       for (const { d, m } of this.dimMk) {
         if (!s.dims || lab2) {
@@ -10368,10 +10380,12 @@ function buildShowroom(appearance) {
   var att = { r: 0, p: 0, y: 0 };
   function mixer() {
     const T2 = st.sticks ? 0.18 + sticks.thr * 0.72 : st.armed ? 0.35 : 0;
-    const yd = st.propsOut ? -1 : 1;
-    const r = sticks.roll * 0.18, p = sticks.pitch * 0.18, y = sticks.yaw * 0.16 * yd;
-    const mix = [[-1, 1, -1], [-1, -1, 1], [1, 1, 1], [1, -1, -1]];
-    for (let i = 0; i < 4; i++) motorOut[i] = clamp(T2 + mix[i][0] * r + mix[i][1] * p + mix[i][2] * y, 0, 1);
+    const r = sticks.roll * 0.18, p = sticks.pitch * 0.18, y = sticks.yaw * 0.16;
+    MOTORS.forEach((motor, i) => {
+      const roll = motor.x > 0 ? -r : r;
+      const pitch = motor.z > 0 ? p : -p;
+      motorOut[i] = clamp(T2 + roll + pitch - motorSpin(motor, st.propsOut) * y, 0, 1);
+    });
     return motorOut;
   }
   function updateProps(dt, t) {
@@ -10380,7 +10394,7 @@ function buildShowroom(appearance) {
     MOTORS.forEach((m, i) => {
       const mn = ctx.motors[m.k];
       const u = mn.ud;
-      const dir = m.dir * (st.propsOut ? -1 : 1);
+      const dir = motorSpin(m, st.propsOut);
       const spd = armed ? 8 + motorOut[i] * 30 : 0;
       u.spinAng = (u.spinAng || 0) + dir * spd * dt;
       u.spin.rot[1] = u.spinAng;
@@ -10395,7 +10409,7 @@ function buildShowroom(appearance) {
       }
       if (st.propsOut !== !!u.flipped) {
         u.flipped = st.propsOut;
-        prop.scl = [1, 1, st.propsOut ? -1 : 1];
+        prop.ud.mesh.scl = [1, 1, st.propsOut ? -1 : 1];
       }
     });
     const tr = st.sticks ? sticks.roll * 0.22 : 0, tp = st.sticks ? sticks.pitch * 0.2 : 0;
