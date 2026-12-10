@@ -154,26 +154,39 @@
       themes.dark.visible = !light;
     }
   }
+  let activeClassroomTransition;
+  function transitionView(apply, kind = "appearance") {
+    if (!window.__classroomReady || !document.startViewTransition ||
+        matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      apply();
+      return;
+    }
+    const root = document.documentElement;
+    root.dataset.classroomTransition = kind;
+    const transition = document.startViewTransition(() => {
+      if (!apply()) return;
+      // Paint the destination camera and scene before the browser captures the new view.
+      if (inLab()) lab.render(cam);
+      else R2.render(rudra10Active ? rudra10Scene : scene, cam);
+    });
+    activeClassroomTransition = transition;
+    const clear = () => {
+      if (activeClassroomTransition === transition) delete root.dataset.classroomTransition;
+    };
+    transition.finished.then(clear, clear);
+    // A newer selection can supersede a transition before its animation starts.
+    transition.ready.catch(() => {});
+  }
   let requestedAppearance = settings.appearance;
   function switchAppearance(appearance) {
     if (appearance === requestedAppearance) return;
     requestedAppearance = appearance;
-    function apply() {
+    transitionView(() => {
       if (requestedAppearance !== appearance) return false;
       setAppearance(appearance);
       ui.sync();
       return true;
-    }
-    if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      apply();
-      return;
-    }
-    const transition = document.startViewTransition(() => {
-      // Paint the new WebGL theme before the browser captures the updated view.
-      if (apply() && !inLab()) R2.render(rudra10Active ? rudra10Scene : scene, cam);
     });
-    // A newer theme selection can supersede a transition before it starts.
-    transition.ready.catch(() => {});
   }
   var anim = /* @__PURE__ */ new Set();
   var tOff = /* @__PURE__ */ new Map();
@@ -784,32 +797,42 @@
   var pickDirty = true;
   var hoverPart = null;
   const aircraftButtons = [...document.querySelectorAll("#aircraftSwitch button")];
-  function switchAircraft(aircraft) {
+  let requestedAircraft = "rudra5";
+  let rudra10Ready;
+  function prepareRudra10() {
+    if (rudra10Ready) return rudra10Ready;
+    rudra10ShowroomThemes = { dark: buildShowroom("dark", "rudra10"), light: buildShowroom("light", "rudra10") };
+    rudra10Scene.add(rudra10ShowroomThemes.dark, rudra10ShowroomThemes.light);
+    setAppearance(settings.appearance);
+    rudra10Rig = buildRudra10ClassroomScene(rudra10Scene, HOVER);
+    rudra10UI = new Rudra10Classroom(rudra10Rig, { setOrbit, home: rudra10Home, settings, syncSettings: () => ui.sync(),
+      openLab: openRudra10Lab, closeLab: closeRudra10Lab });
+    rudra10Ready = Promise.all([rudra10ShowroomThemes.light.ud.muralReady, rudra10ShowroomThemes.dark.ud.muralReady]);
+    return rudra10Ready;
+  }
+  async function switchAircraft(aircraft) {
+    if (requestedAircraft === aircraft) return;
+    requestedAircraft = aircraft;
     const nextIsRudra10 = aircraft === "rudra10";
-    if (rudra10Active === nextIsRudra10) return;
+    if (nextIsRudra10) await prepareRudra10();
+    if (requestedAircraft !== aircraft || rudra10Active === nextIsRudra10) return;
 
-    if (nextIsRudra10) {
-      if (!rudra10Rig) {
-        rudra10ShowroomThemes = { dark: buildShowroom("dark", "rudra10"), light: buildShowroom("light", "rudra10") };
-        rudra10Scene.add(rudra10ShowroomThemes.dark, rudra10ShowroomThemes.light);
-        setAppearance(settings.appearance);
-        rudra10Rig = buildRudra10ClassroomScene(rudra10Scene, HOVER);
-        rudra10UI = new Rudra10Classroom(rudra10Rig, { setOrbit, home: rudra10Home, settings, syncSettings: () => ui.sync(),
-          openLab: openRudra10Lab, closeLab: closeRudra10Lab });
+    transitionView(() => {
+      if (requestedAircraft !== aircraft || rudra10Active === nextIsRudra10) return false;
+      if (rudra10Active && inLab()) closeRudra10Lab();
+      rudra10Active = nextIsRudra10;
+      orb = rudra10Active ? rudra10Orbit : rudra5Orbit;
+      updateOrbit(0);
+      pickDirty = true;
+      lastPick = -Infinity;
+      canvas.classList.remove("hov");
+      document.body.classList.toggle("rudra10-active", rudra10Active);
+      $3("#rudra10Tools").hidden = !rudra10Active;
+      for (const button of aircraftButtons) {
+        button.setAttribute("aria-pressed", String(button.dataset.aircraft === aircraft));
       }
-    } else if (inLab()) {
-      closeRudra10Lab();
-    }
-    rudra10Active = nextIsRudra10;
-    orb = rudra10Active ? rudra10Orbit : rudra5Orbit;
-    updateOrbit(0);
-    pickDirty = true;
-    canvas.classList.remove("hov");
-    document.body.classList.toggle("rudra10-active", rudra10Active);
-    $3("#rudra10Tools").hidden = !rudra10Active;
-    for (const button of aircraftButtons) {
-      button.setAttribute("aria-pressed", String(button.dataset.aircraft === aircraft));
-    }
+      return true;
+    }, "aircraft");
   }
   for (const button of aircraftButtons) {
     button.addEventListener("click", () => switchAircraft(button.dataset.aircraft));
@@ -1464,6 +1487,9 @@
     }
     if (!window.__classroomReady) {
       window.__classroomReady = true;
+      // Prepare the second exhibit after the first frame so the first switch can fade straight to it.
+      if (window.requestIdleCallback) requestIdleCallback(prepareRudra10, { timeout: 1400 });
+      else setTimeout(prepareRudra10, 0);
       const loader = $3("#loader");
       if (loader) {
         loader.style.opacity = 0;

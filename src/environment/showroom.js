@@ -223,17 +223,21 @@ function buildShowroom(appearance, aircraft = "rudra5") {
       draw(context, image);
       texture.map.dirty = true;
     }
-    if (art) {
-      image.onload = redraw;
+    const ready = art ? new Promise((resolve) => {
+      image.onload = () => {
+        redraw();
+        resolve();
+      };
+      image.onerror = () => resolve();
       image.src = art;
-    }
+    }) : Promise.resolve();
     redraw();
-    return redraw;
+    return { redraw, ready };
   }
 
   if (isRudra10) {
     const art = light ? "{{SHOWROOM_RUDRA10_CINEMATIC}}" : "{{SHOWROOM_RUDRA10_SUNSET}}";
-    const redraw = display("rudra10FlightMural", flightWall, art, (ink, scene) => {
+    const { redraw, ready } = display("rudra10FlightMural", flightWall, art, (ink, scene) => {
       const x = 399, y = 90, width = 1139, height = 514;
       const bottom = y + height;
       const titleColor = light ? "#222b32" : "#f6ecd9";
@@ -281,6 +285,8 @@ function buildShowroom(appearance, aircraft = "rudra5") {
     });
     if (!logo.naturalWidth) logo.addEventListener("load", redraw, { once: true });
 
+    room.ud.muralReady = ready;
+
     display("rudra10EngineeringWall", engineeringWall, null, (ink) => {
       const x = 62, y = 99, width = 1160, height = 507;
       ink.fillStyle = light ? "#eeefe9" : "#101d26";
@@ -312,7 +318,7 @@ function buildShowroom(appearance, aircraft = "rudra5") {
     return room;
   }
 
-  const redrawFlightMural = display("flightMural", flightWall, light ? "{{SHOWROOM_HERO_LIGHT}}" : "{{SHOWROOM_HERO}}", (context, image) => {
+  const { redraw: redrawFlightMural } = display("flightMural", flightWall, light ? "{{SHOWROOM_HERO_LIGHT}}" : "{{SHOWROOM_HERO}}", (context, image) => {
     const x = 439, y = 190, width = 1097, height = 309;
     mural(context, image, x, y, width, height);
     const shade = context.createLinearGradient(x, 0, x + width, 0);

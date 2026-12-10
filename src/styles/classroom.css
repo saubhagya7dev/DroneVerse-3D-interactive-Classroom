@@ -6,6 +6,18 @@ body.dark #bg{background:radial-gradient(120% 90% at 50% 38%,#3a3f47 0%,#25282d 
 canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 ::view-transition{pointer-events:none}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:420ms;animation-timing-function:ease-in-out}
+/* Fade through the room's base color so the two sets of labels and geometry stay distinct. */
+html[data-classroom-transition="aircraft"]::view-transition{background:#10171e}
+html[data-classroom-transition="aircraft"]:has(body.light)::view-transition{background:#e3dcc5}
+html[data-classroom-transition="aircraft"] #aircraftSwitch{view-transition-name:aircraft-switcher}
+html[data-classroom-transition="aircraft"]::view-transition-group(root){animation-duration:480ms}
+html[data-classroom-transition="aircraft"]::view-transition-old(root){animation:aircraft-exit 480ms ease-in both}
+html[data-classroom-transition="aircraft"]::view-transition-new(root){animation:aircraft-enter 480ms ease-out both}
+::view-transition-group(aircraft-switcher){animation:none;z-index:1}
+::view-transition-old(aircraft-switcher){display:none}
+::view-transition-new(aircraft-switcher){animation:none}
+@keyframes aircraft-exit{from{opacity:1}45%,to{opacity:0}}
+@keyframes aircraft-enter{from,40%{opacity:0}to{opacity:1}}
 canvas#gl.hov{cursor:pointer}canvas#gl.drag{cursor:grabbing}
 #mk{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 .mk{position:absolute;left:0;top:0;display:flex;align-items:center;gap:6px;pointer-events:auto;transition:opacity .25s;white-space:nowrap;will-change:transform}
