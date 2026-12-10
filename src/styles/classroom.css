@@ -409,7 +409,7 @@ body.light #aircraftSwitch button[aria-pressed="true"]{background:#fff9;border-c
 body.light #rudra10Title{color:var(--ink)}
 .rudra10-active :is(#cfgPill,#crumb,#master,#rail,#fbar,#co,#hint,#sticks,#pip,#flowLegend,#panel,#svp),
 .rudra10-active:not(.rudra10-lab) :is(#mk,#toast,#labbar,#labtask,#heat,#dlgbg,#dlg),
-.rudra10-active #settings > :not(.appearance-row){display:none!important}
+.rudra10-active #settings > :not(.appearance-row,[data-setting="labels"],[data-setting="density"],[data-setting="designators"]){display:none!important}
 
 #rudra10Tools [hidden]{display:none!important}
 #rudra10Master{left:16px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:10px;z-index:9}
@@ -421,7 +421,15 @@ body.light #rudra10Title{color:var(--ink)}
 #rudra10Rail{right:16px;top:50%;transform:translateY(-50%);display:grid;gap:8px;justify-items:end;z-index:7}
 #rudra10Rail .rlist{max-height:50vh;overflow:auto}
 #rudra10Markers{position:fixed;inset:0;pointer-events:none;overflow:hidden}
-#rudra10Markers .mk{padding:0}
+#rudra10Markers .mk{width:18px;height:18px;padding:0;justify-content:center;gap:0;z-index:1}
+#rudra10Markers .mk span{position:absolute;left:17px;top:50%;transform:translateY(-50%);max-width:230px}
+#rudra10Markers .mk.label-left span{left:auto;right:17px}
+#rudra10Markers .mk:hover,#rudra10Markers .mk:focus-visible{z-index:2;opacity:1!important}
+#rudra10Markers .mk:focus-visible span{display:block}
+#rudra10Markers .mk:hover span small,#rudra10Markers .mk:focus-visible span small{display:inline}
+#rudra10PanelBody .r10-label-detail{margin-top:9px;padding:8px 10px;border-left:2px solid var(--acc)}
+#rudra10PanelBody .r10-label-detail p{margin:4px 0 0}
+.r10-designators[aria-pressed="true"]{background:var(--acc2);color:var(--ink);border-color:var(--acc)}
 #rudra10Panel{right:66px;top:84px;width:min(355px,calc(100vw - 82px));max-height:calc(100vh - 110px);display:flex;flex-direction:column;z-index:8}
 #rudra10Panel header{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line);font-size:13px}
 #rudra10Panel header button{font-size:18px;padding:0 5px}
@@ -463,6 +471,9 @@ body.light #rudra10Rail .rbtn{background:var(--glass);color:var(--ink);border-co
   #rudra10Rail{right:8px}
   #rudra10Master.open #rudra10MasterMenu{width:185px}
   #rudra10Panel{right:55px;top:110px;width:min(330px,calc(100vw - 108px));max-height:calc(100vh - 126px)}
+
+  #rudra10Panel.part-inspection{top:auto;bottom:14px;max-height:38vh}
+  #rudra10Panel.part-inspection.with-flight{bottom:140px;max-height:29vh}
   #rudra10Flight{right:8px;bottom:8px}
   #rudra10Video{right:8px;bottom:111px;width:min(210px,55vw)}
   #rudra10Video.with-flight{bottom:140px;width:min(182px,44vw)}

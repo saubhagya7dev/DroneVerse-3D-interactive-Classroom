@@ -291,6 +291,8 @@
       const tog = (label2, key, after) => {
         const r = el("div", "row", `<label>${label2}</label>`);
         const t = el("button", "tg" + (s[key] ? " on" : ""));
+        r.dataset.setting = key;
+        t.setAttribute("aria-label", label2);
         t.onclick = () => {
           s[key] = !s[key];
           t.classList.toggle("on", s[key]);
@@ -304,8 +306,12 @@
       const seg = (label2, key, opts, after) => {
         const r = el("div", "row", `<label>${label2}</label>`);
         const g = el("div", "seg");
+        r.dataset.setting = key;
+        g.setAttribute("role", "group");
+        g.setAttribute("aria-label", label2);
         for (const [v, t] of opts) {
           const b = el("button", s[key] === v ? "on" : "", t);
+          b.dataset.value = v;
           b.onclick = () => {
             s[key] = v;
             g.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
@@ -437,6 +443,13 @@
     }
     sync() {
       const a = this.a, st2 = a.st, s = a.settings;
+      for (const button of document.querySelectorAll('#settings :is([data-setting="labels"],[data-setting="density"],[data-setting="designators"]) button')) {
+        const key = button.closest("[data-setting]").dataset.setting;
+        const active = button.dataset.value ? s[key] === button.dataset.value : s[key];
+        button.classList.toggle("on", active);
+        button.setAttribute("aria-pressed", String(active));
+      }
+      $("#rudra10Panel .r10-designators")?.setAttribute("aria-pressed", String(s.designators));
       document.querySelectorAll("[data-appearance]").forEach(button => {
         const active = button.dataset.appearance === s.appearance;
         button.classList.toggle("on", active);

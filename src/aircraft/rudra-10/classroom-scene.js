@@ -314,6 +314,6 @@ function buildRudra10ClassroomScene(root, hover) {
     const offset = exploded ? offsets.get(node) || [0, 0, 0] : [0, 0, 0];
     return parent.wp(v3.add(v3.add(node.pos, offset), [0, y, 0]));
   }
-  return { drone, radio, goggles, servoBench, servo, motors, parts, pickTargets, links, servoSignals, updateExplosion, updateLinks, inspectionCenter,
+  return { drone, radio, goggles, servoBench, servo, motors, parts, pickTargets, nodes, harness, links, servoSignals, updateExplosion, updateLinks, inspectionCenter,
     videoScene, fpvCamera: nodes.get("camera")[0] };
 }

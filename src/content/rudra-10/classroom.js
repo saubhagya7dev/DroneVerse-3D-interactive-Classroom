@@ -26,3 +26,131 @@ const RUDRA10_INSPECTIONS = [
   { prompt: "A damaged socket is reported on the rear deck. Select the assembly to check.", target: "power", answer: "The rear connector bank groups the three power sockets." },
   { prompt: "The headset has no simulated video. Locate the aircraft’s video antenna.", target: "video", answer: "The rear antenna is the airframe’s analog video output in the diagram." }
 ];
+
+// Assembly labels have shorter wording than the parts list and point to visible surfaces.
+const RUDRA10_LABELS = {
+  frame: { title: "Carbon frame", anchor: [22, 3.5, 15], key: true },
+  prop: { title: "10-inch propeller", anchor: [25, 3.5, 0], stations: true, key: true, keyStation: 1 },
+  motor: { title: "Brushless motor", anchor: [0, 25, 0], key: true, stations: true },
+  fasteners: { title: "Frame screws", anchor: [0, 1, 0] },
+  strap: { title: "Battery straps", anchorNode: "strapBuckle", anchor: [-24, 105, -29] },
+  battery: { title: "Flight battery", anchor: [0, 30.8, 0], key: true, short: "Li-ion pack" },
+  power: { title: "Rear power bank", anchor: [15, 6.4, 0], key: true },
+  fc: { title: "Flight controller", anchor: [0, 2, 0], key: true, internal: true, short: "H7 QuadCore" },
+  esc: { title: "ESC", anchorNode: "escHeatSink", anchor: [0, 3.3, 0], key: true, internal: true, short: "3030 v2" },
+  stackMounts: { title: "Board mounts", anchor: [-15, 14, -15], internal: true },
+  vtx: { title: "IRONghost Air Unit", anchor: [0, 12.4, 0], key: true, internal: true, short: "DS 5W" },
+  service: { title: "Service access", anchor: [-1.5, 1, 0] },
+  gps: { title: "GPS and compass", anchor: [0, 48.7, 0], key: true },
+  camera: { title: "FPV camera", anchorNode: "camGlass", anchor: [0, 0, 0], key: true, short: "Orqa Justice" },
+  rx: { title: "Control antenna", anchorNode: "antennaSaddle", anchor: [0, 5, 0], key: true, each: true },
+  video: { title: "Video antenna", anchorNode: "roundedAntennaCap", anchor: [0, 5, 0], key: true },
+  radio: { title: "RUDRA 5 Controller", anchor: [0, 60, -8], key: true },
+  goggles: { title: "FPV.One Pilot Goggles", anchor: [0, 62, 0], key: true }
+};
+
+// Targets are component meshes or groups. Offsets are in the target's local coordinates.
+const RUDRA10_DETAIL_LABELS = {
+  frame: [
+    ["Upper plate", "upperCarbonPlate", [18, 3, -27], "Carbon-fibre deck with two pairs of strap slots."],
+    ["Lower plate", "lowerCarbonPlate", [13, 0, 31], "Lower carbon-fibre plate enclosing the central stack."],
+    ["Arm laminate", "armLaminate", [112, 7, 0], "Carbon-fibre arm supporting a motor station."],
+    ["Underside mount", "beveledMount", [0, 0, -18], "Central block below the lower carbon plate."]
+  ],
+  motor: [
+    ["Vented bell", "ventedMotorCrown", [10, 2, 0], "The rotor bell has three openings over the windings."],
+    ["Copper windings", "copperWindings", [11, 14, 0], "Copper coils around the laminated stator teeth."],
+    ["Stator core", "motorStatorCore", [0, 6, 0], "Stationary laminated core inside the rotor."],
+    ["Bearing", "bearingOuterRace", [0, 1.1, 0], "Supports the shaft while the rotor turns."],
+    ["Threaded shaft", "shaftThread", [0, 36, 0], "Retains the propeller hardware."],
+    ["Prop washer", "propWasher", [0, 0.4, 0], "Seats under the locknut."],
+    ["Prop locknut", "propNut", [0, 4.2, 0], "Retains the propeller and washer."]
+  ],
+  prop: [
+    ["Prop washer", "propWasher", [0, 0.4, 0], "Seats under the locknut."],
+    ["Prop locknut", "propNut", [0, 4.2, 0], "Holds the propeller on the motor shaft."],
+    ["Locking insert", "propLockRing", [0, 0.4, 0], "The locking insert sits at the top of the nut."]
+  ],
+  strap: [
+    ["Strap buckle", "strapBuckle", [-24, 105, -28], "The clasp secures the strap over the battery."],
+    ["Grip pad", "batteryPad", [16, 3, 57], "The pads support the pack on the top plate."]
+  ],
+  camera: [
+    ["Camera lens", "camGlass", [0, 0, -5], "Front lens of the Orqa Justice analog camera."],
+    ["Lens guard", "lensBumper", [9.1, 2.9, 0], "The guard projects ahead of the lens."]
+  ],
+  gps: [
+    ["GPS enclosure", "facetedCap", [-14, 6.5, 8], "Protective housing above the navigation sensors."],
+    ["Cover fastener", "coverFastener", [0, 1.5, 0], "Recessed screw retaining the cover."]
+  ],
+  battery: [["Rear power plug", "batteryPowerPlug", [0, 4, 0], "The modeled battery lead terminates at the rear power bank."]],
+  power: [
+    ["Centre XT90", "yellowSocket", [0, 3.2, 0], "The larger socket at the centre of the rear bank."],
+    ["Outer XT60 sockets", "yellowSocket", [-17, 3.1, 0], "The two smaller sockets flank the centre connector."]
+  ],
+  fc: [
+    ["STM32H743", "STM32H743", [0, 1.35, 0], "The main Cortex-M7 flight processor.", { designator: true }],
+    ["ICM-42688 IMU", "ICM42688", [0, 0.9, 0], "The board’s inertial measurement unit.", { designator: true }],
+    ["OSD circuitry", "videoProcessor", [0, 1.12, 0], "Represents the circuitry for the analog on-screen overlay.", { designator: true }],
+    ["USB-C", "usbCShell", [3.6, 0.7, 0], "USB service receptacle on the board edge."],
+    ["BOOT button", "bootActuator", [0, 0.24, 0], "Board-level boot button beside USB-C."],
+    ["Camera connector", "cameraHousing", [-2.7, 1.35, 0], "The board groups its camera inputs here."],
+    ["ESC connector", "escHousing", [2, 1.35, 0], "The modeled interconnect to the ESC."],
+    ["Navigation connector", "navigationHousing", [0, 1.35, 0], "The FC interface for the GPS and compass."],
+    ["Video connector", "vtxHousing", [0, 1.35, 0], "The modeled Air Unit harness connection."],
+    ["microSD holder", "microSDHolder", [0, -0.85, 0], "Storage for Blackbox logs.", { face: "bottom" }],
+    ["Servo connector", "servoHousing", [0, 1.25, 0], "The underside servo interface.", { face: "bottom" }]
+  ],
+  esc: [
+    ["Finned heatsink", "escHeatSink", [0, 4.5, 0], "The removable classroom heatsink exposes the power stages."],
+    ["Power stages", "powerStage", [0, 1.15, 0], "These components switch power for the motors.", { designator: true }],
+    ["Motor pad banks", "edgeContact", [0, 0.24, 0], "The two banks of pads sit along the board edges."],
+    ["Battery power pads", "powerContact", [0, 0.27, 0], "The larger pads are the ESC’s power input."],
+    ["FC connector", "escLockingHousing", [0, 1.45, 0], "The model’s ESC-to-FC interconnect."],
+    ["Gate driver packages", "gateDriver", [0, 0.86, 0], "Modeled switching-stage detail on the underside.", { face: "bottom", designator: true }]
+  ],
+  stackMounts: [
+    ["Socket screw", "stackScrew", [0, 1.45, 0], "An elongated screw represents the board stack mount."],
+    ["Retaining nut", "stackLocknut", [0, 4, 0], "The retaining nut sits above the washer."],
+    ["Flat washer", "stackWasher", [0, 0.4, 0], "The washer spreads load across the mount."],
+    ["Spacer", "stackSpacer", [0, 4.8, 0], "The spacer keeps the avionics boards separated."]
+  ],
+  vtx: [
+    ["Heat-dissipation fins", "airUnitCoolingFins", [0, 12.4, 0], "Fins are modeled from the Air Unit enclosure drawings."],
+    ["Control antenna 1", "airUnitControlSocket", [0, 0.9, 0], "One of the two modeled control antenna fittings.", { index: 0 }],
+    ["Control antenna 2", "airUnitControlSocket", [0, 0.9, 0], "The second modeled control antenna fitting.", { index: 1 }],
+    ["Video antenna socket", "airUnitVideoSocket", [0, 0.9, 0], "Fitting for the rear video antenna lead."],
+    ["Air Unit harness", "airUnitHarnessHousing", [0, 1.4, 0], "The molded connector housing for the aircraft harness."]
+  ],
+  rx: [
+    ["Antenna tip", "whipTip", [0, 4.5, 0], "End of the visible control antenna whip."],
+    ["Antenna saddle", "antennaSaddle", [0, 6.5, 0], "The saddle holds the whip against the support."],
+    ["Threaded mount", "threadedBase", [0, 2.5, 0], "The antenna attaches at the marked front mount."]
+  ],
+  video: [
+    ["Antenna cap", "roundedAntennaCap", [0, 7, 0], "Upper end of the rear video antenna."],
+    ["Hinged mount", "hinge", [0, 9, 0], "The support pivots at the rear bracket."],
+    ["Connector collar", "connectorGrip", [0, 2.5, 0], "The grip sits immediately above the hinge."]
+  ],
+  radio: [
+    ["Left gimbal", "hallGimbal", [0, 14, 0], "Throttle and yaw in the classroom controls.", { index: 0 }],
+    ["Right gimbal", "hallGimbal", [0, 14, 0], "Pitch and roll in the classroom controls.", { index: 1 }],
+    ["Rear radio module", "rearRadioModule", [0, 2, 0], "The shared controller model has a removable rear module.", { face: "rear" }]
+  ],
+  goggles: [
+    ["Receiver bay", "receiverBay", [0, 3, -2.5], "The analog receiver is shown in the side bay."],
+    ["Menu joystick", "menuJoystick", [0, 2, 0], "Menu input on the headset shell."],
+    ["Eyepieces", "opticalAssembly", [0, 0, 0], "The lenses sit inside the padded faceplate.", { face: "rear" }],
+    ["IPD slider", "ipdSlider", [0, 0, 0], "The slider adjusts the distance between the eyepieces.", { face: "rear" }]
+  ]
+};
+
+const RUDRA10_CABLE_LABELS = {
+  FcEsc: ["FC to ESC", "control", true], CameraFc: ["Camera to FC", "video", true],
+  AirUnitFc: ["FC and Air Unit", "control", true], BatteryPower: ["Battery to power bank", "power", true],
+  PowerBankEsc: ["Power bank to ESC", "power"], PowerBankAirUnit: ["Power bank to Air Unit", "power"],
+  GpsFc: ["GPS to FC", "data"], ControlLink1: ["Control antenna 1 lead", "control"],
+  ControlLink2: ["Control antenna 2 lead", "control"], VideoLink: ["Video antenna lead", "video", true],
+  EscMotor1: ["Motor 1 bundle", "control"], EscMotor2: ["Motor 2 bundle", "control"],
+  EscMotor3: ["Motor 3 bundle", "control"], EscMotor4: ["Motor 4 bundle", "control"]
+};

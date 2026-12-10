@@ -416,7 +416,7 @@ body.light #aircraftSwitch button[aria-pressed="true"]{background:#fff9;border-c
 body.light #rudra10Title{color:var(--ink)}
 .rudra10-active :is(#cfgPill,#crumb,#master,#rail,#fbar,#co,#hint,#sticks,#pip,#flowLegend,#panel,#svp),
 .rudra10-active:not(.rudra10-lab) :is(#mk,#toast,#labbar,#labtask,#heat,#dlgbg,#dlg),
-.rudra10-active #settings > :not(.appearance-row){display:none!important}
+.rudra10-active #settings > :not(.appearance-row,[data-setting="labels"],[data-setting="density"],[data-setting="designators"]){display:none!important}
 
 #rudra10Tools [hidden]{display:none!important}
 #rudra10Master{left:16px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:10px;z-index:9}
@@ -428,7 +428,15 @@ body.light #rudra10Title{color:var(--ink)}
 #rudra10Rail{right:16px;top:50%;transform:translateY(-50%);display:grid;gap:8px;justify-items:end;z-index:7}
 #rudra10Rail .rlist{max-height:50vh;overflow:auto}
 #rudra10Markers{position:fixed;inset:0;pointer-events:none;overflow:hidden}
-#rudra10Markers .mk{padding:0}
+#rudra10Markers .mk{width:18px;height:18px;padding:0;justify-content:center;gap:0;z-index:1}
+#rudra10Markers .mk span{position:absolute;left:17px;top:50%;transform:translateY(-50%);max-width:230px}
+#rudra10Markers .mk.label-left span{left:auto;right:17px}
+#rudra10Markers .mk:hover,#rudra10Markers .mk:focus-visible{z-index:2;opacity:1!important}
+#rudra10Markers .mk:focus-visible span{display:block}
+#rudra10Markers .mk:hover span small,#rudra10Markers .mk:focus-visible span small{display:inline}
+#rudra10PanelBody .r10-label-detail{margin-top:9px;padding:8px 10px;border-left:2px solid var(--acc)}
+#rudra10PanelBody .r10-label-detail p{margin:4px 0 0}
+.r10-designators[aria-pressed="true"]{background:var(--acc2);color:var(--ink);border-color:var(--acc)}
 #rudra10Panel{right:66px;top:84px;width:min(355px,calc(100vw - 82px));max-height:calc(100vh - 110px);display:flex;flex-direction:column;z-index:8}
 #rudra10Panel header{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line);font-size:13px}
 #rudra10Panel header button{font-size:18px;padding:0 5px}
@@ -470,6 +478,9 @@ body.light #rudra10Rail .rbtn{background:var(--glass);color:var(--ink);border-co
   #rudra10Rail{right:8px}
   #rudra10Master.open #rudra10MasterMenu{width:185px}
   #rudra10Panel{right:55px;top:110px;width:min(330px,calc(100vw - 108px));max-height:calc(100vh - 126px)}
+
+  #rudra10Panel.part-inspection{top:auto;bottom:14px;max-height:38vh}
+  #rudra10Panel.part-inspection.with-flight{bottom:140px;max-height:29vh}
   #rudra10Flight{right:8px;bottom:8px}
   #rudra10Video{right:8px;bottom:111px;width:min(210px,55vw)}
   #rudra10Video.with-flight{bottom:140px;width:min(182px,44vw)}
@@ -7786,7 +7797,7 @@ function buildRudra10ClassroomScene(root, hover) {
     const offset = exploded ? offsets.get(node) || [0, 0, 0] : [0, 0, 0];
     return parent.wp(v3.add(v3.add(node.pos, offset), [0, y, 0]));
   }
-  return { drone, radio, goggles, servoBench, servo, motors, parts, pickTargets, links, servoSignals, updateExplosion, updateLinks, inspectionCenter,
+  return { drone, radio, goggles, servoBench, servo, motors, parts, pickTargets, nodes, harness, links, servoSignals, updateExplosion, updateLinks, inspectionCenter,
     videoScene, fpvCamera: nodes.get("camera")[0] };
 }
 const tabletopParts = [
@@ -8838,6 +8849,134 @@ const RUDRA10_INSPECTIONS = [
   { prompt: "A damaged socket is reported on the rear deck. Select the assembly to check.", target: "power", answer: "The rear connector bank groups the three power sockets." },
   { prompt: "The headset has no simulated video. Locate the aircraft’s video antenna.", target: "video", answer: "The rear antenna is the airframe’s analog video output in the diagram." }
 ];
+
+// Assembly labels have shorter wording than the parts list and point to visible surfaces.
+const RUDRA10_LABELS = {
+  frame: { title: "Carbon frame", anchor: [22, 3.5, 15], key: true },
+  prop: { title: "10-inch propeller", anchor: [25, 3.5, 0], stations: true, key: true, keyStation: 1 },
+  motor: { title: "Brushless motor", anchor: [0, 25, 0], key: true, stations: true },
+  fasteners: { title: "Frame screws", anchor: [0, 1, 0] },
+  strap: { title: "Battery straps", anchorNode: "strapBuckle", anchor: [-24, 105, -29] },
+  battery: { title: "Flight battery", anchor: [0, 30.8, 0], key: true, short: "Li-ion pack" },
+  power: { title: "Rear power bank", anchor: [15, 6.4, 0], key: true },
+  fc: { title: "Flight controller", anchor: [0, 2, 0], key: true, internal: true, short: "H7 QuadCore" },
+  esc: { title: "ESC", anchorNode: "escHeatSink", anchor: [0, 3.3, 0], key: true, internal: true, short: "3030 v2" },
+  stackMounts: { title: "Board mounts", anchor: [-15, 14, -15], internal: true },
+  vtx: { title: "IRONghost Air Unit", anchor: [0, 12.4, 0], key: true, internal: true, short: "DS 5W" },
+  service: { title: "Service access", anchor: [-1.5, 1, 0] },
+  gps: { title: "GPS and compass", anchor: [0, 48.7, 0], key: true },
+  camera: { title: "FPV camera", anchorNode: "camGlass", anchor: [0, 0, 0], key: true, short: "Orqa Justice" },
+  rx: { title: "Control antenna", anchorNode: "antennaSaddle", anchor: [0, 5, 0], key: true, each: true },
+  video: { title: "Video antenna", anchorNode: "roundedAntennaCap", anchor: [0, 5, 0], key: true },
+  radio: { title: "RUDRA 5 Controller", anchor: [0, 60, -8], key: true },
+  goggles: { title: "FPV.One Pilot Goggles", anchor: [0, 62, 0], key: true }
+};
+
+// Targets are component meshes or groups. Offsets are in the target's local coordinates.
+const RUDRA10_DETAIL_LABELS = {
+  frame: [
+    ["Upper plate", "upperCarbonPlate", [18, 3, -27], "Carbon-fibre deck with two pairs of strap slots."],
+    ["Lower plate", "lowerCarbonPlate", [13, 0, 31], "Lower carbon-fibre plate enclosing the central stack."],
+    ["Arm laminate", "armLaminate", [112, 7, 0], "Carbon-fibre arm supporting a motor station."],
+    ["Underside mount", "beveledMount", [0, 0, -18], "Central block below the lower carbon plate."]
+  ],
+  motor: [
+    ["Vented bell", "ventedMotorCrown", [10, 2, 0], "The rotor bell has three openings over the windings."],
+    ["Copper windings", "copperWindings", [11, 14, 0], "Copper coils around the laminated stator teeth."],
+    ["Stator core", "motorStatorCore", [0, 6, 0], "Stationary laminated core inside the rotor."],
+    ["Bearing", "bearingOuterRace", [0, 1.1, 0], "Supports the shaft while the rotor turns."],
+    ["Threaded shaft", "shaftThread", [0, 36, 0], "Retains the propeller hardware."],
+    ["Prop washer", "propWasher", [0, 0.4, 0], "Seats under the locknut."],
+    ["Prop locknut", "propNut", [0, 4.2, 0], "Retains the propeller and washer."]
+  ],
+  prop: [
+    ["Prop washer", "propWasher", [0, 0.4, 0], "Seats under the locknut."],
+    ["Prop locknut", "propNut", [0, 4.2, 0], "Holds the propeller on the motor shaft."],
+    ["Locking insert", "propLockRing", [0, 0.4, 0], "The locking insert sits at the top of the nut."]
+  ],
+  strap: [
+    ["Strap buckle", "strapBuckle", [-24, 105, -28], "The clasp secures the strap over the battery."],
+    ["Grip pad", "batteryPad", [16, 3, 57], "The pads support the pack on the top plate."]
+  ],
+  camera: [
+    ["Camera lens", "camGlass", [0, 0, -5], "Front lens of the Orqa Justice analog camera."],
+    ["Lens guard", "lensBumper", [9.1, 2.9, 0], "The guard projects ahead of the lens."]
+  ],
+  gps: [
+    ["GPS enclosure", "facetedCap", [-14, 6.5, 8], "Protective housing above the navigation sensors."],
+    ["Cover fastener", "coverFastener", [0, 1.5, 0], "Recessed screw retaining the cover."]
+  ],
+  battery: [["Rear power plug", "batteryPowerPlug", [0, 4, 0], "The modeled battery lead terminates at the rear power bank."]],
+  power: [
+    ["Centre XT90", "yellowSocket", [0, 3.2, 0], "The larger socket at the centre of the rear bank."],
+    ["Outer XT60 sockets", "yellowSocket", [-17, 3.1, 0], "The two smaller sockets flank the centre connector."]
+  ],
+  fc: [
+    ["STM32H743", "STM32H743", [0, 1.35, 0], "The main Cortex-M7 flight processor.", { designator: true }],
+    ["ICM-42688 IMU", "ICM42688", [0, 0.9, 0], "The board’s inertial measurement unit.", { designator: true }],
+    ["OSD circuitry", "videoProcessor", [0, 1.12, 0], "Represents the circuitry for the analog on-screen overlay.", { designator: true }],
+    ["USB-C", "usbCShell", [3.6, 0.7, 0], "USB service receptacle on the board edge."],
+    ["BOOT button", "bootActuator", [0, 0.24, 0], "Board-level boot button beside USB-C."],
+    ["Camera connector", "cameraHousing", [-2.7, 1.35, 0], "The board groups its camera inputs here."],
+    ["ESC connector", "escHousing", [2, 1.35, 0], "The modeled interconnect to the ESC."],
+    ["Navigation connector", "navigationHousing", [0, 1.35, 0], "The FC interface for the GPS and compass."],
+    ["Video connector", "vtxHousing", [0, 1.35, 0], "The modeled Air Unit harness connection."],
+    ["microSD holder", "microSDHolder", [0, -0.85, 0], "Storage for Blackbox logs.", { face: "bottom" }],
+    ["Servo connector", "servoHousing", [0, 1.25, 0], "The underside servo interface.", { face: "bottom" }]
+  ],
+  esc: [
+    ["Finned heatsink", "escHeatSink", [0, 4.5, 0], "The removable classroom heatsink exposes the power stages."],
+    ["Power stages", "powerStage", [0, 1.15, 0], "These components switch power for the motors.", { designator: true }],
+    ["Motor pad banks", "edgeContact", [0, 0.24, 0], "The two banks of pads sit along the board edges."],
+    ["Battery power pads", "powerContact", [0, 0.27, 0], "The larger pads are the ESC’s power input."],
+    ["FC connector", "escLockingHousing", [0, 1.45, 0], "The model’s ESC-to-FC interconnect."],
+    ["Gate driver packages", "gateDriver", [0, 0.86, 0], "Modeled switching-stage detail on the underside.", { face: "bottom", designator: true }]
+  ],
+  stackMounts: [
+    ["Socket screw", "stackScrew", [0, 1.45, 0], "An elongated screw represents the board stack mount."],
+    ["Retaining nut", "stackLocknut", [0, 4, 0], "The retaining nut sits above the washer."],
+    ["Flat washer", "stackWasher", [0, 0.4, 0], "The washer spreads load across the mount."],
+    ["Spacer", "stackSpacer", [0, 4.8, 0], "The spacer keeps the avionics boards separated."]
+  ],
+  vtx: [
+    ["Heat-dissipation fins", "airUnitCoolingFins", [0, 12.4, 0], "Fins are modeled from the Air Unit enclosure drawings."],
+    ["Control antenna 1", "airUnitControlSocket", [0, 0.9, 0], "One of the two modeled control antenna fittings.", { index: 0 }],
+    ["Control antenna 2", "airUnitControlSocket", [0, 0.9, 0], "The second modeled control antenna fitting.", { index: 1 }],
+    ["Video antenna socket", "airUnitVideoSocket", [0, 0.9, 0], "Fitting for the rear video antenna lead."],
+    ["Air Unit harness", "airUnitHarnessHousing", [0, 1.4, 0], "The molded connector housing for the aircraft harness."]
+  ],
+  rx: [
+    ["Antenna tip", "whipTip", [0, 4.5, 0], "End of the visible control antenna whip."],
+    ["Antenna saddle", "antennaSaddle", [0, 6.5, 0], "The saddle holds the whip against the support."],
+    ["Threaded mount", "threadedBase", [0, 2.5, 0], "The antenna attaches at the marked front mount."]
+  ],
+  video: [
+    ["Antenna cap", "roundedAntennaCap", [0, 7, 0], "Upper end of the rear video antenna."],
+    ["Hinged mount", "hinge", [0, 9, 0], "The support pivots at the rear bracket."],
+    ["Connector collar", "connectorGrip", [0, 2.5, 0], "The grip sits immediately above the hinge."]
+  ],
+  radio: [
+    ["Left gimbal", "hallGimbal", [0, 14, 0], "Throttle and yaw in the classroom controls.", { index: 0 }],
+    ["Right gimbal", "hallGimbal", [0, 14, 0], "Pitch and roll in the classroom controls.", { index: 1 }],
+    ["Rear radio module", "rearRadioModule", [0, 2, 0], "The shared controller model has a removable rear module.", { face: "rear" }]
+  ],
+  goggles: [
+    ["Receiver bay", "receiverBay", [0, 3, -2.5], "The analog receiver is shown in the side bay."],
+    ["Menu joystick", "menuJoystick", [0, 2, 0], "Menu input on the headset shell."],
+    ["Eyepieces", "opticalAssembly", [0, 0, 0], "The lenses sit inside the padded faceplate.", { face: "rear" }],
+    ["IPD slider", "ipdSlider", [0, 0, 0], "The slider adjusts the distance between the eyepieces.", { face: "rear" }]
+  ]
+};
+
+const RUDRA10_CABLE_LABELS = {
+  FcEsc: ["FC to ESC", "control", true], CameraFc: ["Camera to FC", "video", true],
+  AirUnitFc: ["FC and Air Unit", "control", true], BatteryPower: ["Battery to power bank", "power", true],
+  PowerBankEsc: ["Power bank to ESC", "power"], PowerBankAirUnit: ["Power bank to Air Unit", "power"],
+  GpsFc: ["GPS to FC", "data"], ControlLink1: ["Control antenna 1 lead", "control"],
+  ControlLink2: ["Control antenna 2 lead", "control"], VideoLink: ["Video antenna lead", "video", true],
+  EscMotor1: ["Motor 1 bundle", "control"], EscMotor2: ["Motor 2 bundle", "control"],
+  EscMotor3: ["Motor 3 bundle", "control"], EscMotor4: ["Motor 4 bundle", "control"]
+};
   // src/ui.js
   var $ = (s) => document.querySelector(s);
   var el = (tag2, cls, html) => {
@@ -9131,6 +9270,8 @@ const RUDRA10_INSPECTIONS = [
       const tog = (label2, key, after) => {
         const r = el("div", "row", `<label>${label2}</label>`);
         const t = el("button", "tg" + (s[key] ? " on" : ""));
+        r.dataset.setting = key;
+        t.setAttribute("aria-label", label2);
         t.onclick = () => {
           s[key] = !s[key];
           t.classList.toggle("on", s[key]);
@@ -9144,8 +9285,12 @@ const RUDRA10_INSPECTIONS = [
       const seg = (label2, key, opts, after) => {
         const r = el("div", "row", `<label>${label2}</label>`);
         const g = el("div", "seg");
+        r.dataset.setting = key;
+        g.setAttribute("role", "group");
+        g.setAttribute("aria-label", label2);
         for (const [v, t] of opts) {
           const b = el("button", s[key] === v ? "on" : "", t);
+          b.dataset.value = v;
           b.onclick = () => {
             s[key] = v;
             g.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
@@ -9277,6 +9422,13 @@ const RUDRA10_INSPECTIONS = [
     }
     sync() {
       const a = this.a, st2 = a.st, s = a.settings;
+      for (const button of document.querySelectorAll('#settings :is([data-setting="labels"],[data-setting="density"],[data-setting="designators"]) button')) {
+        const key = button.closest("[data-setting]").dataset.setting;
+        const active = button.dataset.value ? s[key] === button.dataset.value : s[key];
+        button.classList.toggle("on", active);
+        button.setAttribute("aria-pressed", String(active));
+      }
+      $("#rudra10Panel .r10-designators")?.setAttribute("aria-pressed", String(s.designators));
       document.querySelectorAll("[data-appearance]").forEach(button => {
         const active = button.dataset.appearance === s.appearance;
         button.classList.toggle("on", active);
@@ -9923,8 +10075,8 @@ const RUDRA10_INSPECTIONS = [
   }
 
 class Rudra10Classroom {
-  constructor(rig, { setOrbit, home, openLab, closeLab }) {
-    Object.assign(this, { rig, setOrbit, home, openLab, closeLab });
+  constructor(rig, { setOrbit, home, openLab, closeLab, settings, syncSettings }) {
+    Object.assign(this, { rig, setOrbit, home, openLab, closeLab, settings, syncSettings });
     this.view = "class";
     this.demos = new Set();
     this.focused = null;
@@ -9932,7 +10084,8 @@ class Rudra10Classroom {
     this.explosion = 0;
     this.controls = { thr: 0, yaw: 0, pitch: 0, roll: 0 };
     this.buttons = new Map();
-    this.markers = new Map();
+    this.markers = [];
+    this.markerText = document.createElement("canvas").getContext("2d");
     this.build();
   }
 
@@ -10015,16 +10168,85 @@ class Rudra10Classroom {
       return { text: entry.querySelector("output"), bar: entry.querySelector("i") };
     });
     this.flightHud.append(this.leftStick, this.rightStick, readouts);
-    for (const id of ["frame", "prop", "battery", "power", "gps", "camera", "radio", "goggles", "fc", "esc", "vtx"]) {
-      const part = this.part(id);
-      const marker = el("button", "mk", `<i></i><span>${part.name}</span>`);
-      marker.type = "button";
-      marker.onclick = () => this.select(part);
-      this.markers.set(part, marker);
-      $("#rudra10Markers").append(marker);
-    }
+    this.buildMarkers();
     this.sync();
   }
+
+  buildMarkers() {
+    const { parts, motors, nodes, harness } = this.rig;
+    const layer = $("#rudra10Markers");
+    const colors = { control: "#3a8bff", video: "#ff8a25", power: "#e9c052", data: "#55d1a5" };
+    const add = marker => {
+      const { title, short, kind, part, detail, node, motor, wire, key } = marker;
+      const element = el(wire ? "div" : "button",
+        "mk" + (kind === "detail" ? " minor pt" : kind === "wire" ? " wire minor" : !key ? " minor" : ""));
+      if (!wire) element.type = "button";
+      element.hidden = true;
+      element.dataset.marker = kind;
+      if (part) element.dataset.part = part.id;
+      const dot = document.createElement("i"), text = document.createElement("span");
+      dot.setAttribute("aria-hidden", "true");
+      const labelText = document.createTextNode(title);
+      text.append(labelText);
+      if (short) {
+        const subtitle = document.createElement("small");
+        subtitle.textContent = short;
+        text.append(subtitle);
+      }
+      element.setAttribute("aria-label", short ? title + " · " + short : title);
+      element.append(dot, text);
+      if (wire) {
+        dot.style.borderColor = colors[marker.color];
+      } else {
+        element.onclick = event => {
+          event.stopPropagation();
+          if (detail) {
+            this.markerDetailTitle.textContent = title;
+            this.markerDetailBody.textContent = detail;
+            this.markerDetail.hidden = false;
+          } else {
+            this.select(part || this.part("motor"), motor?.node || node);
+          }
+        };
+      }
+      layer.append(element);
+      this.markers.push({ ...marker, element, labelText });
+    };
+
+    for (const part of parts) {
+      const { title, short, anchor, anchorNode, key, each, stations, internal, keyStation = 0 } = RUDRA10_LABELS[part.id];
+      const occurrences = stations ? motors.map(({ node, name }) =>
+        [part.id === "motor" ? node : node.find("twoBladePropeller"), name]) :
+        (each ? part.objects.map((node, i) => [node, String(i + 1)]) : [[part.objects[0]]]);
+      for (const [index, [node, suffix]] of occurrences.entries()) {
+        const name = suffix ? title + " · " + (stations ? "M" + (index + 1) : suffix) : title;
+        const target = anchorNode ? node.find(anchorNode) || nodes.get(anchorNode)?.[0] : node;
+        add({ kind: "assembly", title: name, short: short || (stations ? suffix : ""), part, node, target, anchor,
+          key: key && index === keyStation, internal });
+
+        const scope = part.id === "prop" ? node.parent : node;
+        for (const [label, targetName, offset, detail, options = {}] of RUDRA10_DETAIL_LABELS[part.id] || []) {
+          const local = [];
+          scope.traverse(item => { if (item.name === targetName) local.push(item); });
+          const target = local[options.index || 0] || nodes.get(targetName)?.[options.index || 0];
+          if (!target) continue;
+          add({ kind: "detail", title: label, part, node, target, anchor: offset, detail,
+            face: options.face, designator: options.designator });
+        }
+      }
+    }
+
+    for (const [index, motor] of motors.entries()) {
+      add({ kind: "flight", title: "M" + (index + 1), motor, target: motor.node, anchor: [0, 52, 0] });
+    }
+    for (const wire of harness.list) {
+      const info = RUDRA10_CABLE_LABELS[wire.key.slice("rudra10".length)];
+      if (!info) continue;
+      const [title, color, key] = info;
+      add({ kind: "wire", title, color, key, wire, target: wire.node });
+    }
+  }
+
 
   part(id) {
     return this.rig.parts.find(part => part.id === id);
@@ -10041,8 +10263,10 @@ class Rudra10Classroom {
       if (toggle) button.setAttribute("aria-pressed", String(active));
     }
     this.xrayButton?.setAttribute("aria-pressed", String(this.xray));
+    this.designatorButton?.setAttribute("aria-pressed", String(this.settings.designators));
     this.legend.hidden = this.video.hidden = !rf;
     this.flightHud.hidden = !flight;
+    this.panel.classList.toggle("with-flight", flight);
     this.legend.classList.toggle("with-flight", flight);
     this.video.classList.toggle("with-flight", flight);
     this.rig.links.visible = rf;
@@ -10091,6 +10315,7 @@ class Rudra10Classroom {
   }
 
   openPanel(title) {
+    this.panel.classList.remove("part-inspection");
     this.panelTitle.textContent = title;
     this.panelBody.replaceChildren();
     this.panel.hidden = false;
@@ -10114,6 +10339,9 @@ class Rudra10Classroom {
     this.focused = null;
     this.inspectNode = null;
     this.boardSide = "top";
+    this.equipmentRear = false;
+    this.markerDetail = null;
+    this.designatorButton = null;
     this.xray = false;
     this.xrayButton = null;
   }
@@ -10134,6 +10362,7 @@ class Rudra10Classroom {
     this.setView("class");
     this.focused = part;
     const panel = this.openPanel(part.name);
+    this.panel.classList.add("part-inspection");
     panel.append(el("p", "", part.detail));
     const node = pickedNode || part.objects[0];
     const equipment = part.type === "Equipment";
@@ -10153,10 +10382,18 @@ class Rudra10Classroom {
       select.add(new Option("Underside", "bottom"));
       select.onchange = () => {
         this.boardSide = select.value;
+        this.markerDetail.hidden = true;
         this.frameInspection();
       };
       sides.append(select);
       panel.append(sides);
+      this.designatorButton = el("button", "btnw r10-designators", "Component designators");
+      this.designatorButton.onclick = () => {
+        this.settings.designators = !this.settings.designators;
+        this.syncSettings();
+        this.sync();
+      };
+      panel.append(this.designatorButton);
     }
     if (id === "motor" || id === "prop") {
       const label = el("label", "r10-station", "Motor station");
@@ -10170,6 +10407,7 @@ class Rudra10Classroom {
       }
       select.onchange = () => {
         this.inspectNode = stations[Number(select.value)][1];
+        this.markerDetail.hidden = true;
         this.frameInspection();
       };
       label.append(select);
@@ -10178,12 +10416,25 @@ class Rudra10Classroom {
     if (equipment) {
       const target = node.wp([0, 35, 0]);
       const alternate = el("button", "btnw", id === "radio" ? "View rear" : "View eyepieces");
-      alternate.onclick = () => this.setOrbit({ theta: node.rot[1] + (id === "radio" ? 0 : Math.PI), phi: 1.18, r: 330, target });
+      alternate.onclick = () => {
+        this.equipmentRear = !this.equipmentRear;
+        alternate.textContent = this.equipmentRear ? "View front" : id === "radio" ? "View rear" : "View eyepieces";
+        this.markerDetail.hidden = true;
+        if (this.equipmentRear) this.setOrbit({ theta: node.rot[1] + (id === "radio" ? 0 : Math.PI), phi: 1.18, r: 330, target });
+        else this.frameInspection();
+      };
       panel.append(alternate);
       const specs = id === "radio" ? [["Size", RUDRA_CONTROLLER.shell], ["Power", RUDRA_CONTROLLER.power],
         ["Module", RUDRA_CONTROLLER.radio]] : PILOT_GOGGLES.specs;
       for (const [label, value] of specs) panel.append(el("div", "hw", `<b>${label}</b><span>${value}</span>`));
     }
+    this.markerDetail = el("section", "r10-label-detail");
+    this.markerDetail.hidden = true;
+    this.markerDetail.setAttribute("aria-live", "polite");
+    this.markerDetailTitle = document.createElement("b");
+    this.markerDetailBody = document.createElement("p");
+    this.markerDetail.append(this.markerDetailTitle, this.markerDetailBody);
+    panel.append(this.markerDetail);
     this.sync();
   }
 
@@ -10366,28 +10617,97 @@ class Rudra10Classroom {
     this.rig.updateLinks(t);
   }
 
-  drawMarkers(renderer) {
-    const placed = [];
-    for (const [part, marker] of this.markers) {
-      const electronics = this.isBoard(part.id);
-      const show = electronics ? this.demos.has("explode") : this.view === "class" && !this.focused && !this.demos.size;
-      marker.hidden = !show;
-      if (!show) continue;
-      const node = part.objects[0];
-      const p = renderer.project(node.wp([0, part.type === "Equipment" ? 66 : 25, 0]), innerWidth, innerHeight);
-      if (!p || p.x < 48 || p.x > innerWidth - 110 || p.y < 110 || p.y > innerHeight - 38) {
-        marker.hidden = true;
+  markerVisible(marker) {
+    const { settings, focused, inspectNode } = this;
+    const { kind, part, node, target, key, internal, face, designator } = marker;
+    if (!settings.labels || this.view === "lab" || this.view === "quiz" || !target) return false;
+    for (let item = target; item; item = item.parent) {
+      if (!item.visible) return false;
+    }
+    const all = settings.density === "all";
+    const exploded = this.demos.has("explode");
+    if (kind === "wire") return !focused && this.rig.links.visible && marker.wire.cur && (key || all);
+    if (kind === "flight") return !focused && this.demos.has("sticks");
+    if (kind === "detail") {
+      if (part !== focused || !this.markerDetail) return false;
+      if ((part.id === "motor" || part.id === "prop" || part.id === "rx") && node !== inspectNode) return false;
+      const side = part.type === "Equipment" && this.equipmentRear ? "rear" : this.boardSide;
+      if ((face || "top") !== side || (designator && !settings.designators)) return false;
+      return this.xray || exploded || !["motor", "prop", "stackMounts"].includes(part.id);
+    }
+    if (focused) return part === focused && (node === inspectNode || !["prop", "motor", "rx"].includes(part.id));
+    if (this.view === "servo") return false;
+    if (part.id === "motor" && this.demos.has("sticks")) return false;
+    if (internal && !exploded && !this.xray && !this.rig.links.visible) return false;
+    return all || key || (exploded && part.type !== "Equipment");
+  }
+
+  drawMarkers(renderer, dragging) {
+    if (!this.settings.labels) {
+      for (const { element } of this.markers) element.hidden = true;
+      return;
+    }
+    const candidates = [];
+    const width = innerWidth, height = innerHeight;
+    const blocked = [this.panel, this.legend, this.video, this.flightHud, $("#aircraftSwitch"), $("#title"),
+      $("#viewControls"), $("#rudra10MasterTab"), $("#rudra10MasterMenu"), $("#rudra10Rail"), $("#settings.open")];
+    const occupied = blocked.filter(Boolean).map(element => element.getBoundingClientRect())
+      .filter(rect => rect.width && rect.height)
+      .map(({ left, right, top, bottom }) => ({ left: left - 5, right: right + 5, top: top - 4, bottom: bottom + 4 }));
+    const placed = occupied.slice();
+    const intersects = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+
+    for (const marker of this.markers) {
+      const { element, anchor, kind, wire, motor } = marker;
+      const target = kind === "assembly" && marker.part.id === "fasteners" && this.focused === marker.part ?
+        this.inspectNode : marker.target;
+      const wp = this.markerVisible(marker) ? (wire ? this.rig.drone.wp(this.rig.harness.mid(wire)) : target.wp(anchor)) : null;
+      const point = wp && renderer.project(wp, width, height);
+      const pin = point && { left: point.x - 8, right: point.x + 8, top: point.y - 8, bottom: point.y + 8 };
+      if (!point || point.behind || point.x < 12 || point.x > width - 12 || point.y < 12 || point.y > height - 12 ||
+          occupied.some(rect => intersects(pin, rect))) {
+        element.hidden = true;
         continue;
       }
-      const width = marker.offsetWidth;
-      const x = Math.min(p.x, innerWidth - width - 56);
-      marker.hidden = placed.some(([left, top, right]) => p.y < top + 21 && p.y > top - 21 && x < right && x + width > left);
-      if (!marker.hidden) {
-        marker.style.transform = `translate(${x}px,${p.y}px)`;
-        placed.push([x, p.y, x + width]);
+      const hit = !dragging && renderer.pickBuf && !wire && !motor && this.rig.pickTargets[renderer.pickAt(point.x, point.y)];
+      const owner = marker.node;
+      const occluded = hit && !isAnc(owner, hit.node) && !isAnc(hit.node, owner) && !isAnc(target, hit.node);
+      const title = motor ? marker.title + ' ' + Math.round(motor.output * 100) + '% · ' +
+        (motor.sign > 0 ? "CCW" : "CW") : marker.title;
+      const priority = this.focused && kind === "assembly" ? 0 : kind === "flight" ? 1 :
+        kind === "detail" || marker.key ? 2 : kind === "assembly" ? 3 : 4;
+      candidates.push({ marker, point, occluded, title, priority });
+    }
+
+    candidates.sort((a, b) => a.priority - b.priority);
+    for (const { marker, point, occluded, title } of candidates) {
+      const { element, labelText, kind } = marker;
+      const { x, y } = point;
+      if (marker.measuredTitle !== title) {
+        this.markerText.font = kind === "assembly" && marker.key ? "600 11px system-ui" : "600 10.5px system-ui";
+        marker.labelWidth = this.markerText.measureText(title).width + 18;
+        marker.measuredTitle = title;
       }
+      const labelWidth = marker.labelWidth;
+      const options = [
+        { left: x + 8, right: x + 8 + labelWidth, top: y - 10, bottom: y + 10 },
+        { left: x - 8 - labelWidth, right: x - 8, top: y - 10, bottom: y + 10 }
+      ];
+      const side = options.findIndex(rect => rect.left >= 5 && rect.right <= width - 5 && !placed.some(q => intersects(rect, q)));
+      const dotOnly = side < 0 || !!occluded;
+      element.hidden = false;
+      element.classList.toggle("nolabel", dotOnly);
+      element.classList.toggle("label-left", side === 1 || (side < 0 && x + labelWidth + 10 > width));
+      element.style.opacity = occluded ? "0.38" : "1";
+      element.style.transform = 'translate(' + (x - 9) + 'px,' + (y - 9) + 'px)';
+      if (labelText.data !== title) {
+        labelText.data = title;
+        element.setAttribute("aria-label", title);
+      }
+      if (!dotOnly) placed.push(options[side]);
     }
   }
+
 
   isBoard(id) {
     return id === "fc" || id === "esc" || id === "vtx" || id === "stackMounts";
@@ -12205,7 +12525,7 @@ class Rudra10Classroom {
         rudra10Scene.add(rudra10ShowroomThemes.dark, rudra10ShowroomThemes.light);
         setAppearance(settings.appearance);
         rudra10Rig = buildRudra10ClassroomScene(rudra10Scene, HOVER);
-        rudra10UI = new Rudra10Classroom(rudra10Rig, { setOrbit, home: rudra10Home,
+        rudra10UI = new Rudra10Classroom(rudra10Rig, { setOrbit, home: rudra10Home, settings, syncSettings: () => ui.sync(),
           openLab: openRudra10Lab, closeLab: closeRudra10Lab });
       }
     } else if (inLab()) {
@@ -12823,7 +13143,11 @@ class Rudra10Classroom {
       rudra10UI.update(dt, t, hoverHeight(t));
       updateOrbit(dt);
       R2.render(rudra10Scene, cam);
-      rudra10UI.drawMarkers(R2);
+      if (settings.labels && !ptr.down && now - lastPick > 220) {
+        R2.renderPick(0.35);
+        lastPick = now;
+      }
+      rudra10UI.drawMarkers(R2, ptr.down);
       if (!rudra10UI.video.hidden) drawCameraPreview(rudra10Rig.fpvCamera, rudra10UI.video, rudra10Rig.videoScene);
     } else if (!inLab()) {
       if (settings.autorot && !ptr.down && !st.focus) orb.t.theta += dt * 0.12;
@@ -12930,6 +13254,10 @@ class Rudra10Classroom {
       if (e.key === "Escape") { rudra10UI.toggleMenu(false); rudra10UI.closePanel(); }
       if (e.key.toLowerCase() === "h") rudra10UI.reset();
       if (e.key.toLowerCase() === "x") rudra10UI.toggleXray();
+      if (e.key.toLowerCase() === "l") {
+        settings.labels = !settings.labels;
+        ui.sync();
+      }
       return;
     }
     if (e.key === "Escape") {

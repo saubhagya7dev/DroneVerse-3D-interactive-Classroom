@@ -773,7 +773,7 @@
         rudra10Scene.add(rudra10ShowroomThemes.dark, rudra10ShowroomThemes.light);
         setAppearance(settings.appearance);
         rudra10Rig = buildRudra10ClassroomScene(rudra10Scene, HOVER);
-        rudra10UI = new Rudra10Classroom(rudra10Rig, { setOrbit, home: rudra10Home,
+        rudra10UI = new Rudra10Classroom(rudra10Rig, { setOrbit, home: rudra10Home, settings, syncSettings: () => ui.sync(),
           openLab: openRudra10Lab, closeLab: closeRudra10Lab });
       }
     } else if (inLab()) {
@@ -1391,7 +1391,11 @@
       rudra10UI.update(dt, t, hoverHeight(t));
       updateOrbit(dt);
       R2.render(rudra10Scene, cam);
-      rudra10UI.drawMarkers(R2);
+      if (settings.labels && !ptr.down && now - lastPick > 220) {
+        R2.renderPick(0.35);
+        lastPick = now;
+      }
+      rudra10UI.drawMarkers(R2, ptr.down);
       if (!rudra10UI.video.hidden) drawCameraPreview(rudra10Rig.fpvCamera, rudra10UI.video, rudra10Rig.videoScene);
     } else if (!inLab()) {
       if (settings.autorot && !ptr.down && !st.focus) orb.t.theta += dt * 0.12;
@@ -1498,6 +1502,10 @@
       if (e.key === "Escape") { rudra10UI.toggleMenu(false); rudra10UI.closePanel(); }
       if (e.key.toLowerCase() === "h") rudra10UI.reset();
       if (e.key.toLowerCase() === "x") rudra10UI.toggleXray();
+      if (e.key.toLowerCase() === "l") {
+        settings.labels = !settings.labels;
+        ui.sync();
+      }
       return;
     }
     if (e.key === "Escape") {

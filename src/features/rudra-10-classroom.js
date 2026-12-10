@@ -1,6 +1,6 @@
 class Rudra10Classroom {
-  constructor(rig, { setOrbit, home, openLab, closeLab }) {
-    Object.assign(this, { rig, setOrbit, home, openLab, closeLab });
+  constructor(rig, { setOrbit, home, openLab, closeLab, settings, syncSettings }) {
+    Object.assign(this, { rig, setOrbit, home, openLab, closeLab, settings, syncSettings });
     this.view = "class";
     this.demos = new Set();
     this.focused = null;
@@ -8,7 +8,8 @@ class Rudra10Classroom {
     this.explosion = 0;
     this.controls = { thr: 0, yaw: 0, pitch: 0, roll: 0 };
     this.buttons = new Map();
-    this.markers = new Map();
+    this.markers = [];
+    this.markerText = document.createElement("canvas").getContext("2d");
     this.build();
   }
 
@@ -91,16 +92,85 @@ class Rudra10Classroom {
       return { text: entry.querySelector("output"), bar: entry.querySelector("i") };
     });
     this.flightHud.append(this.leftStick, this.rightStick, readouts);
-    for (const id of ["frame", "prop", "battery", "power", "gps", "camera", "radio", "goggles", "fc", "esc", "vtx"]) {
-      const part = this.part(id);
-      const marker = el("button", "mk", `<i></i><span>${part.name}</span>`);
-      marker.type = "button";
-      marker.onclick = () => this.select(part);
-      this.markers.set(part, marker);
-      $("#rudra10Markers").append(marker);
-    }
+    this.buildMarkers();
     this.sync();
   }
+
+  buildMarkers() {
+    const { parts, motors, nodes, harness } = this.rig;
+    const layer = $("#rudra10Markers");
+    const colors = { control: "#3a8bff", video: "#ff8a25", power: "#e9c052", data: "#55d1a5" };
+    const add = marker => {
+      const { title, short, kind, part, detail, node, motor, wire, key } = marker;
+      const element = el(wire ? "div" : "button",
+        "mk" + (kind === "detail" ? " minor pt" : kind === "wire" ? " wire minor" : !key ? " minor" : ""));
+      if (!wire) element.type = "button";
+      element.hidden = true;
+      element.dataset.marker = kind;
+      if (part) element.dataset.part = part.id;
+      const dot = document.createElement("i"), text = document.createElement("span");
+      dot.setAttribute("aria-hidden", "true");
+      const labelText = document.createTextNode(title);
+      text.append(labelText);
+      if (short) {
+        const subtitle = document.createElement("small");
+        subtitle.textContent = short;
+        text.append(subtitle);
+      }
+      element.setAttribute("aria-label", short ? title + " · " + short : title);
+      element.append(dot, text);
+      if (wire) {
+        dot.style.borderColor = colors[marker.color];
+      } else {
+        element.onclick = event => {
+          event.stopPropagation();
+          if (detail) {
+            this.markerDetailTitle.textContent = title;
+            this.markerDetailBody.textContent = detail;
+            this.markerDetail.hidden = false;
+          } else {
+            this.select(part || this.part("motor"), motor?.node || node);
+          }
+        };
+      }
+      layer.append(element);
+      this.markers.push({ ...marker, element, labelText });
+    };
+
+    for (const part of parts) {
+      const { title, short, anchor, anchorNode, key, each, stations, internal, keyStation = 0 } = RUDRA10_LABELS[part.id];
+      const occurrences = stations ? motors.map(({ node, name }) =>
+        [part.id === "motor" ? node : node.find("twoBladePropeller"), name]) :
+        (each ? part.objects.map((node, i) => [node, String(i + 1)]) : [[part.objects[0]]]);
+      for (const [index, [node, suffix]] of occurrences.entries()) {
+        const name = suffix ? title + " · " + (stations ? "M" + (index + 1) : suffix) : title;
+        const target = anchorNode ? node.find(anchorNode) || nodes.get(anchorNode)?.[0] : node;
+        add({ kind: "assembly", title: name, short: short || (stations ? suffix : ""), part, node, target, anchor,
+          key: key && index === keyStation, internal });
+
+        const scope = part.id === "prop" ? node.parent : node;
+        for (const [label, targetName, offset, detail, options = {}] of RUDRA10_DETAIL_LABELS[part.id] || []) {
+          const local = [];
+          scope.traverse(item => { if (item.name === targetName) local.push(item); });
+          const target = local[options.index || 0] || nodes.get(targetName)?.[options.index || 0];
+          if (!target) continue;
+          add({ kind: "detail", title: label, part, node, target, anchor: offset, detail,
+            face: options.face, designator: options.designator });
+        }
+      }
+    }
+
+    for (const [index, motor] of motors.entries()) {
+      add({ kind: "flight", title: "M" + (index + 1), motor, target: motor.node, anchor: [0, 52, 0] });
+    }
+    for (const wire of harness.list) {
+      const info = RUDRA10_CABLE_LABELS[wire.key.slice("rudra10".length)];
+      if (!info) continue;
+      const [title, color, key] = info;
+      add({ kind: "wire", title, color, key, wire, target: wire.node });
+    }
+  }
+
 
   part(id) {
     return this.rig.parts.find(part => part.id === id);
@@ -117,8 +187,10 @@ class Rudra10Classroom {
       if (toggle) button.setAttribute("aria-pressed", String(active));
     }
     this.xrayButton?.setAttribute("aria-pressed", String(this.xray));
+    this.designatorButton?.setAttribute("aria-pressed", String(this.settings.designators));
     this.legend.hidden = this.video.hidden = !rf;
     this.flightHud.hidden = !flight;
+    this.panel.classList.toggle("with-flight", flight);
     this.legend.classList.toggle("with-flight", flight);
     this.video.classList.toggle("with-flight", flight);
     this.rig.links.visible = rf;
@@ -167,6 +239,7 @@ class Rudra10Classroom {
   }
 
   openPanel(title) {
+    this.panel.classList.remove("part-inspection");
     this.panelTitle.textContent = title;
     this.panelBody.replaceChildren();
     this.panel.hidden = false;
@@ -190,6 +263,9 @@ class Rudra10Classroom {
     this.focused = null;
     this.inspectNode = null;
     this.boardSide = "top";
+    this.equipmentRear = false;
+    this.markerDetail = null;
+    this.designatorButton = null;
     this.xray = false;
     this.xrayButton = null;
   }
@@ -210,6 +286,7 @@ class Rudra10Classroom {
     this.setView("class");
     this.focused = part;
     const panel = this.openPanel(part.name);
+    this.panel.classList.add("part-inspection");
     panel.append(el("p", "", part.detail));
     const node = pickedNode || part.objects[0];
     const equipment = part.type === "Equipment";
@@ -229,10 +306,18 @@ class Rudra10Classroom {
       select.add(new Option("Underside", "bottom"));
       select.onchange = () => {
         this.boardSide = select.value;
+        this.markerDetail.hidden = true;
         this.frameInspection();
       };
       sides.append(select);
       panel.append(sides);
+      this.designatorButton = el("button", "btnw r10-designators", "Component designators");
+      this.designatorButton.onclick = () => {
+        this.settings.designators = !this.settings.designators;
+        this.syncSettings();
+        this.sync();
+      };
+      panel.append(this.designatorButton);
     }
     if (id === "motor" || id === "prop") {
       const label = el("label", "r10-station", "Motor station");
@@ -246,6 +331,7 @@ class Rudra10Classroom {
       }
       select.onchange = () => {
         this.inspectNode = stations[Number(select.value)][1];
+        this.markerDetail.hidden = true;
         this.frameInspection();
       };
       label.append(select);
@@ -254,12 +340,25 @@ class Rudra10Classroom {
     if (equipment) {
       const target = node.wp([0, 35, 0]);
       const alternate = el("button", "btnw", id === "radio" ? "View rear" : "View eyepieces");
-      alternate.onclick = () => this.setOrbit({ theta: node.rot[1] + (id === "radio" ? 0 : Math.PI), phi: 1.18, r: 330, target });
+      alternate.onclick = () => {
+        this.equipmentRear = !this.equipmentRear;
+        alternate.textContent = this.equipmentRear ? "View front" : id === "radio" ? "View rear" : "View eyepieces";
+        this.markerDetail.hidden = true;
+        if (this.equipmentRear) this.setOrbit({ theta: node.rot[1] + (id === "radio" ? 0 : Math.PI), phi: 1.18, r: 330, target });
+        else this.frameInspection();
+      };
       panel.append(alternate);
       const specs = id === "radio" ? [["Size", RUDRA_CONTROLLER.shell], ["Power", RUDRA_CONTROLLER.power],
         ["Module", RUDRA_CONTROLLER.radio]] : PILOT_GOGGLES.specs;
       for (const [label, value] of specs) panel.append(el("div", "hw", `<b>${label}</b><span>${value}</span>`));
     }
+    this.markerDetail = el("section", "r10-label-detail");
+    this.markerDetail.hidden = true;
+    this.markerDetail.setAttribute("aria-live", "polite");
+    this.markerDetailTitle = document.createElement("b");
+    this.markerDetailBody = document.createElement("p");
+    this.markerDetail.append(this.markerDetailTitle, this.markerDetailBody);
+    panel.append(this.markerDetail);
     this.sync();
   }
 
@@ -442,28 +541,97 @@ class Rudra10Classroom {
     this.rig.updateLinks(t);
   }
 
-  drawMarkers(renderer) {
-    const placed = [];
-    for (const [part, marker] of this.markers) {
-      const electronics = this.isBoard(part.id);
-      const show = electronics ? this.demos.has("explode") : this.view === "class" && !this.focused && !this.demos.size;
-      marker.hidden = !show;
-      if (!show) continue;
-      const node = part.objects[0];
-      const p = renderer.project(node.wp([0, part.type === "Equipment" ? 66 : 25, 0]), innerWidth, innerHeight);
-      if (!p || p.x < 48 || p.x > innerWidth - 110 || p.y < 110 || p.y > innerHeight - 38) {
-        marker.hidden = true;
+  markerVisible(marker) {
+    const { settings, focused, inspectNode } = this;
+    const { kind, part, node, target, key, internal, face, designator } = marker;
+    if (!settings.labels || this.view === "lab" || this.view === "quiz" || !target) return false;
+    for (let item = target; item; item = item.parent) {
+      if (!item.visible) return false;
+    }
+    const all = settings.density === "all";
+    const exploded = this.demos.has("explode");
+    if (kind === "wire") return !focused && this.rig.links.visible && marker.wire.cur && (key || all);
+    if (kind === "flight") return !focused && this.demos.has("sticks");
+    if (kind === "detail") {
+      if (part !== focused || !this.markerDetail) return false;
+      if ((part.id === "motor" || part.id === "prop" || part.id === "rx") && node !== inspectNode) return false;
+      const side = part.type === "Equipment" && this.equipmentRear ? "rear" : this.boardSide;
+      if ((face || "top") !== side || (designator && !settings.designators)) return false;
+      return this.xray || exploded || !["motor", "prop", "stackMounts"].includes(part.id);
+    }
+    if (focused) return part === focused && (node === inspectNode || !["prop", "motor", "rx"].includes(part.id));
+    if (this.view === "servo") return false;
+    if (part.id === "motor" && this.demos.has("sticks")) return false;
+    if (internal && !exploded && !this.xray && !this.rig.links.visible) return false;
+    return all || key || (exploded && part.type !== "Equipment");
+  }
+
+  drawMarkers(renderer, dragging) {
+    if (!this.settings.labels) {
+      for (const { element } of this.markers) element.hidden = true;
+      return;
+    }
+    const candidates = [];
+    const width = innerWidth, height = innerHeight;
+    const blocked = [this.panel, this.legend, this.video, this.flightHud, $("#aircraftSwitch"), $("#title"),
+      $("#viewControls"), $("#rudra10MasterTab"), $("#rudra10MasterMenu"), $("#rudra10Rail"), $("#settings.open")];
+    const occupied = blocked.filter(Boolean).map(element => element.getBoundingClientRect())
+      .filter(rect => rect.width && rect.height)
+      .map(({ left, right, top, bottom }) => ({ left: left - 5, right: right + 5, top: top - 4, bottom: bottom + 4 }));
+    const placed = occupied.slice();
+    const intersects = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+
+    for (const marker of this.markers) {
+      const { element, anchor, kind, wire, motor } = marker;
+      const target = kind === "assembly" && marker.part.id === "fasteners" && this.focused === marker.part ?
+        this.inspectNode : marker.target;
+      const wp = this.markerVisible(marker) ? (wire ? this.rig.drone.wp(this.rig.harness.mid(wire)) : target.wp(anchor)) : null;
+      const point = wp && renderer.project(wp, width, height);
+      const pin = point && { left: point.x - 8, right: point.x + 8, top: point.y - 8, bottom: point.y + 8 };
+      if (!point || point.behind || point.x < 12 || point.x > width - 12 || point.y < 12 || point.y > height - 12 ||
+          occupied.some(rect => intersects(pin, rect))) {
+        element.hidden = true;
         continue;
       }
-      const width = marker.offsetWidth;
-      const x = Math.min(p.x, innerWidth - width - 56);
-      marker.hidden = placed.some(([left, top, right]) => p.y < top + 21 && p.y > top - 21 && x < right && x + width > left);
-      if (!marker.hidden) {
-        marker.style.transform = `translate(${x}px,${p.y}px)`;
-        placed.push([x, p.y, x + width]);
+      const hit = !dragging && renderer.pickBuf && !wire && !motor && this.rig.pickTargets[renderer.pickAt(point.x, point.y)];
+      const owner = marker.node;
+      const occluded = hit && !isAnc(owner, hit.node) && !isAnc(hit.node, owner) && !isAnc(target, hit.node);
+      const title = motor ? marker.title + ' ' + Math.round(motor.output * 100) + '% · ' +
+        (motor.sign > 0 ? "CCW" : "CW") : marker.title;
+      const priority = this.focused && kind === "assembly" ? 0 : kind === "flight" ? 1 :
+        kind === "detail" || marker.key ? 2 : kind === "assembly" ? 3 : 4;
+      candidates.push({ marker, point, occluded, title, priority });
+    }
+
+    candidates.sort((a, b) => a.priority - b.priority);
+    for (const { marker, point, occluded, title } of candidates) {
+      const { element, labelText, kind } = marker;
+      const { x, y } = point;
+      if (marker.measuredTitle !== title) {
+        this.markerText.font = kind === "assembly" && marker.key ? "600 11px system-ui" : "600 10.5px system-ui";
+        marker.labelWidth = this.markerText.measureText(title).width + 18;
+        marker.measuredTitle = title;
       }
+      const labelWidth = marker.labelWidth;
+      const options = [
+        { left: x + 8, right: x + 8 + labelWidth, top: y - 10, bottom: y + 10 },
+        { left: x - 8 - labelWidth, right: x - 8, top: y - 10, bottom: y + 10 }
+      ];
+      const side = options.findIndex(rect => rect.left >= 5 && rect.right <= width - 5 && !placed.some(q => intersects(rect, q)));
+      const dotOnly = side < 0 || !!occluded;
+      element.hidden = false;
+      element.classList.toggle("nolabel", dotOnly);
+      element.classList.toggle("label-left", side === 1 || (side < 0 && x + labelWidth + 10 > width));
+      element.style.opacity = occluded ? "0.38" : "1";
+      element.style.transform = 'translate(' + (x - 9) + 'px,' + (y - 9) + 'px)';
+      if (labelText.data !== title) {
+        labelText.data = title;
+        element.setAttribute("aria-label", title);
+      }
+      if (!dotOnly) placed.push(options[side]);
     }
   }
+
 
   isBoard(id) {
     return id === "fc" || id === "esc" || id === "vtx" || id === "stackMounts";
