@@ -6816,10 +6816,10 @@ function buildRudra10Aircraft() {
   panel(centerBlock, "beveledMount", slot(0, 0, 43, 103, 2), 0.6, 6.4, shell, shellEdge, centerBoltHoles);
   const gripCanvas = cv(64, 512);
   const grip = gripCanvas.getContext("2d");
-  grip.fillStyle = "#44474a";
+  grip.fillStyle = "#727578";
   grip.fillRect(0, 0, 64, 512);
-  grip.strokeStyle = "#22262a";
-  grip.lineWidth = 1.6;
+  grip.strokeStyle = "#2b3034";
+  grip.lineWidth = 2;
   grip.beginPath();
   for (let y = -64; y < 576; y += 8) {
     grip.moveTo(0, y);
@@ -6830,7 +6830,8 @@ function buildRudra10Aircraft() {
   grip.stroke();
   const gripMaterial = M({ color: [1, 1, 1], map: R.tex(gripCanvas, { repeat: false }), rough: 0.92 });
   for (const x of [-12.6, 12.6]) {
-    mesh(centerBlock, "texturedInset", G2.plane(12.3, 95), gripMaterial, [x, 0.54, 0]).rx(Math.PI);
+    mesh(centerBlock, "insetRim", G2.rbox(13.2, 0.65, 96, 0.2, 3), shellInset, [x, 0.64, 0]);
+    mesh(centerBlock, "texturedInset", G2.plane(12, 94.5), gripMaterial, [x, 0.29, 0]).rx(Math.PI);
   }
   const recessedBolt = screwM3(3, "flat", 4);
   for (const z of centerBoltPositions) {
@@ -6846,15 +6847,15 @@ function buildRudra10Aircraft() {
     }
   }
 
-  const coverProfile = [[-1, 14], [-1, 30], [10, 35], [76, 35], [86, 32], [96, 24],
-    [107, 19], [108, 14], [103, 10], [82, 9], [67, 9], [52, 10], [24, 11], [6, 11]];
+  const coverProfile = [[1, 14], [1, 29], [10, 35], [74, 35], [83, 32], [94, 24],
+    [104, 19], [105, 14], [100, 10], [81, 9], [67, 9], [52, 10], [24, 11], [6, 11]];
   const coverWindow = [[34, 17], [29, 21], [30, 25], [39, 27], [58, 27], [66, 24], [64, 19], [57, 17]];
   const coverSides = [[coverWindow], []].map(holes => {
     const cover = G2.extrude(coverProfile, holes, 3.5, { uvs: 1 / 24 });
     return G2.merge([cover.caps, cover.sides]);
   });
-  const coverTop = G2.extrude([[73, 35], [84, 34], [96, 25], [107, 20], [107, 16],
-    [95, 19], [83, 27], [73, 30]], [], 24);
+  const coverTop = G2.extrude([[71, 35], [82, 34], [94, 25], [104, 20], [104, 16],
+    [94, 19], [82, 27], [71, 30]], [], 22);
   const coverNose = G2.merge([coverTop.caps, coverTop.sides]);
   const bolt = screwM3(4, "button");
   const motorBell = G2.lathe([[16.5, 1], [17.4, 1], [18.1, 2.5], [18.1, 21],
@@ -6907,11 +6908,11 @@ function buildRudra10Aircraft() {
       for (const x of [length - 6, length + 9]) {
         for (const z of [-8, 8]) mesh(arm, "motorMountBolt", underBolt, MAT.screwBlack, [x, 8, z]).rx(Math.PI);
       }
-      mesh(arm, "shroudBeam", G2.rbox(67, 13, 24, 3, 3), shellInset, [49, 18, 0]);
-      for (const z of [-18, 14.5]) mesh(arm, "moldedShroud", coverSides[end === -1 ? 0 : 1], shell, [0, 0, z]);
-      mesh(arm, "moldedShroudCap", coverNose, shell, [0, 0, -12]);
+      mesh(arm, "shroudBeam", G2.rbox(67, 13, 19, 3, 3), shellInset, [49, 18, 0]);
+      for (const z of [-12, 8.5]) mesh(arm, "moldedShroud", coverSides[end === -1 ? 0 : 1], shell, [0, 0, z]);
+      mesh(arm, "moldedShroudCap", coverNose, shell, [0, 0, -11]);
       if (end === 1) {
-        for (const z of [-18.2, 18.2]) {
+        for (const z of [-12.2, 12.2]) {
           for (const [x, w] of [[26, 20], [54, 25]]) {
             mesh(arm, "rearShroudInset", G2.rbox(w, 8.5, 1.2, 0.55, 3), shellInset, [x, 23, z]);
           }
