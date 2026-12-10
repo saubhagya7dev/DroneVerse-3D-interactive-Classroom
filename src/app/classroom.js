@@ -105,7 +105,7 @@
   var HOME = { theta: 2.37, phi: 1.22, r: 1100, target: [-95, HOVER - 35, 115] };
   var orb = { theta: 2.6, phi: 0.95, r: 1500, target: [0, 300, 0], t: { ...HOME, target: HOME.target.slice() } };
   const rudra5Orbit = orb;
-  const rudra10Home = { theta: 2.86, phi: 1.15, r: 2170, target: [0, 115, 115] };
+  const rudra10Home = { theta: 2.86, phi: 1.15, r: 2340, target: [0, 55, 45] };
   const rudra10Orbit = { ...rudra10Home, target: rudra10Home.target.slice(), t: { ...rudra10Home } };
   let rudra10Active = false;
   function setOrbit(o, instant = false) {
@@ -122,7 +122,8 @@
     orb.r = damp(orb.r, orb.t.r, k, dt);
     for (let i = 0; i < 3; i++) orb.target[i] = damp(orb.target[i], orb.t.target[i], k, dt);
     const sp = Math.sin(orb.phi);
-    cam.eye = [orb.target[0] + orb.r * sp * Math.sin(orb.theta), orb.target[1] + orb.r * Math.cos(orb.phi), orb.target[2] + orb.r * sp * Math.cos(orb.theta)];
+    const radius = rudra10Active ? Math.min(6000, orb.r * Math.max(1, 1.22 * innerHeight / innerWidth)) : orb.r;
+    cam.eye = [orb.target[0] + radius * sp * Math.sin(orb.theta), orb.target[1] + radius * Math.cos(orb.phi), orb.target[2] + radius * sp * Math.cos(orb.theta)];
     if (!inLab() && cam.eye[1] < 12) {
       cam.eye[1] = 12;
     }
@@ -843,7 +844,7 @@
     const fwd = v3.norm(v3.sub(cam.target, cam.eye));
     const right = v3.norm(v3.cross(fwd, [0, 1, 0]));
     const up = v3.cross(right, fwd);
-    const s = orb.r * 16e-4;
+    const s = (rudra10Active ? v3.dist(cam.eye, cam.target) : orb.r) * 16e-4;
     orb.t.target = v3.add(orb.t.target, v3.add(v3.scale(right, -dx * s), v3.scale(up, dy * s)));
   }
   canvas.addEventListener("pointerup", (e) => {

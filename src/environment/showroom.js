@@ -13,9 +13,9 @@ function buildRudra10Showroom(appearance) {
     room.add(node);
   }
 
-  surface("roomFloor", G2.plane(3600, 3000), [0, -325, 0], light ? "#b6a98c" : "#1b222a", true);
-  surface("blankWall", G2.box(2600, 1400, 30), [0, 375, 790], light ? SHOWROOM_LIGHT_BASE : "#303b47", true);
-  surface("emptyTable", G2.box(1400, 46, 900), [0, -23, 0], light ? "#d3c39e" : "#4a535e");
+  surface("roomFloor", G2.plane(5600, 5200), [0, -325, 0], light ? "#b6a98c" : "#1b222a", true);
+  surface("blankWall", G2.box(4200, 2250, 30), [0, 800, 790], light ? SHOWROOM_LIGHT_BASE : "#303b47", true);
+  surface("emptyTable", G2.box(1400, 46, 900), [0, -23, 0], light ? "#c8b48a" : "#4a535e");
   const support = G2.box(62, 279, 690);
   for (const x of [-565, 565]) {
     surface("tableSupport", support, [x, -185.5, 0], light ? "#a6987b" : "#343d47");
