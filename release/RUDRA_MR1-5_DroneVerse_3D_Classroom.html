@@ -6785,8 +6785,16 @@ function buildRudra10Aircraft() {
     [98, 88], [106, 96], [105, 102], [99, 110], [93, 113], [84, 112], [70, 105],
     [56, 97], [44, 92], [29, 91], [0, 91]]);
   const strapSlots = [-17, 30].flatMap(z => [-34, 34].map(x => slot(x, z, 3.8, 24, 1.8)));
-  deck("lowerCarbonPlate", upperOutline, 8, 3, strapSlots);
   deck("upperCarbonPlate", upperOutline, 35, 3, strapSlots);
+  const lowerOutline = outlineFromHalf([[0, -115], [16, -115], [25, -110], [30, -103], [31, -94],
+    [31, -67], [30, -56], [32, -50], [37, -45], [38, -40], [38, 3], [35, 8], [34, 14],
+    [38, 19], [38, 42], [36, 49], [37, 55], [47, 61], [63, 66], [78, 74], [92, 83],
+    [99, 93], [96, 101], [89, 106], [81, 105], [62, 96], [50, 90], [36, 86], [20, 86],
+    [17, 91], [0, 91]]);
+  const lowerHoles = [[16, -109], [26, -96], [16, -76], [26, -54], [27, -15], [27, 41],
+    [16, 84], [62, 84], [84, 91]].flatMap(([x, z]) => [-1, 1].map(side => G2.shape.circle(side * x, z, 1.85, 18)));
+  const rearSlot = slot(0, 72, 28, 2.6, 1);
+  deck("lowerCarbonPlate", lowerOutline, 5.8, 2.8, [...strapSlots, ...lowerHoles, rearSlot]);
   mesh(aircraft, "enclosedBody", G2.rbox(60, 24, 151, 6, 3), shellInset, [0, 23, -8]);
   for (const [z, length, radius] of [[-49, 31, 5.5], [6, 33, 1], [56, 27, 5.5]]) {
     const cutouts = z === 6 ? [] : [-13, 13].map(x => G2.shape.circle(x, -z, 2.7, 20));
@@ -6796,6 +6804,43 @@ function buildRudra10Aircraft() {
   mesh(aircraft, "sideAccessFrame", G2.rbox(2.6, 10, 22, 1.1, 3), shell, [-30, 21, -10]);
   mesh(aircraft, "sideAccessRecess", G2.rbox(1.4, 5.3, 13, 0.65, 3), MAT.hole, [-31.4, 21, -13]);
   mesh(aircraft, "sideAccessRim", G2.rbox(0.8, 0.65, 11, 0.15, 2), MAT.steelDark, [-32, 19, -13]);
+
+  const centerBlock = N("undersideCenterBlock");
+  aircraft.add(centerBlock);
+  const centerBoltPositions = [-35, 0, 35];
+  const centerBoltHoles = centerBoltPositions.map(z => G2.shape.circle(0, -z, 4.6, 24));
+  panel(centerBlock, "beveledMount", slot(0, 0, 43, 103, 2), 0.6, 6.4, shell, shellEdge, centerBoltHoles);
+  const gripCanvas = cv(64, 512);
+  const grip = gripCanvas.getContext("2d");
+  grip.fillStyle = "#44474a";
+  grip.fillRect(0, 0, 64, 512);
+  grip.strokeStyle = "#22262a";
+  grip.lineWidth = 1.6;
+  grip.beginPath();
+  for (let y = -64; y < 576; y += 8) {
+    grip.moveTo(0, y);
+    grip.lineTo(64, y + 64);
+    grip.moveTo(64, y);
+    grip.lineTo(0, y + 64);
+  }
+  grip.stroke();
+  const gripMaterial = M({ color: [1, 1, 1], map: R.tex(gripCanvas, { repeat: false }), rough: 0.92 });
+  for (const x of [-12.6, 12.6]) {
+    mesh(centerBlock, "texturedInset", G2.plane(12.3, 95), gripMaterial, [x, 0.54, 0]).rx(Math.PI);
+  }
+  const recessedBolt = screwM3(3, "flat", 4);
+  for (const z of centerBoltPositions) {
+    mesh(centerBlock, "recessedMountBolt", recessedBolt, MAT.steelDark, [0, 1.25, z]).rx(Math.PI);
+  }
+  const underBolt = screwM3(4, "button");
+  for (const [x, z] of [[16, -109], [16, 84], [62, 84]]) {
+    for (const side of [-1, 1]) mesh(aircraft, "lowerPlateFastener", underBolt, MAT.screwBlack, [side * x, 5.8, z]).rx(Math.PI);
+  }
+  for (const side of [-1, 1]) {
+    for (const z of [-26, 13, 38]) {
+      mesh(aircraft, "sideRetainer", G2.rbox(4.5, 6, 11, 0.9, 3), shell, [side * 34, 12, z]);
+    }
+  }
 
   const coverProfile = [[-1, 14], [-1, 30], [10, 35], [76, 35], [86, 32], [96, 24],
     [107, 19], [108, 14], [103, 10], [82, 9], [67, 9], [52, 10], [24, 11], [6, 11]];
@@ -6846,6 +6891,9 @@ function buildRudra10Aircraft() {
         [length - 8, 14], [length - 15, 11], [length - 25, 9], [100, 11.5], [82, 15],
         [61, 18], [24, 20], [-12, 19]];
       panel(arm, "armLaminate", armOutline, 8, 7, carbon, MAT.carbonEdge);
+      for (const x of [length - 6, length + 9]) {
+        for (const z of [-8, 8]) mesh(arm, "motorMountBolt", underBolt, MAT.screwBlack, [x, 8, z]).rx(Math.PI);
+      }
       mesh(arm, "shroudBeam", G2.rbox(67, 13, 24, 3, 3), shellInset, [49, 18, 0]);
       for (const z of [-18, 14.5]) mesh(arm, "moldedShroud", coverSides[end === -1 ? 0 : 1], shell, [0, 0, z]);
       mesh(arm, "moldedShroudCap", coverNose, shell, [0, 0, -12]);
