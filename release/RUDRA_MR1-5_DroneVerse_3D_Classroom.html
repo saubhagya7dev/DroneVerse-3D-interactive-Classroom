@@ -7227,6 +7227,31 @@ function buildRudra10ClassroomScene(root, hover) {
   const vtx = buildRudra10AirUnit().at(0, 14, 61);
   fc.visible = esc.visible = vtx.visible = false;
   drone.add(esc, fc, vtx);
+
+  // These links show the signal relationships in the exploded classroom
+  // model. Their curves serve the display and follow the moving parts.
+  const antennaHarness = new Harness(drone);
+  const antennaBases = drone.children.filter(node => node.name === "receiverAntenna");
+  const rearAntenna = drone.find("rearVideoAntenna");
+  const linkMats = ["#4c92cb", "#55a885", "#d68540"].map(color => M({ color: hex(color), rough: 0.6 }));
+  const controlLeads = antennaBases.map((antenna, index) => {
+    const side = Math.sign(antenna.pos[0]);
+    const port = vtx.ud.controlPorts[index];
+    return antennaHarness.add({
+      key: `rudra10ControlLink${index + 1}`, mat: linkMats[index], r: 0.64, cast: false,
+      pts: [[antenna, [0, 0, 0]], [antenna, [-side * 9, -8, 6]], [side * 24, 21, -22],
+        [side * 24, 20, 58], [port, [side * 7, 4, 0]], [port, [0, 0.85, 0]]]
+    });
+  });
+  const videoLead = antennaHarness.add({
+    key: "rudra10VideoLink", mat: linkMats[2], r: 0.72, cast: false,
+    pts: [[vtx.ud.videoPort, [0, 0.85, 0]], [vtx.ud.videoPort, [0, 6, 0]], [23, 20, 43],
+      [24, 22, 78], [rearAntenna, [9, -9, 0]], [rearAntenna, [0, 0, 0]]]
+  });
+  for (const { node } of antennaHarness.list) {
+    node.visible = false;
+    node.ud.nopick = true;
+  }
   const nodes = new Map();
   root.traverse(node => {
     const list = nodes.get(node.name) || [];
@@ -7273,8 +7298,8 @@ function buildRudra10ClassroomScene(root, hover) {
   const video = M({ color: hex("#ff8a25"), unlit: true, emis: [0.52, 0.12, 0] });
   const pulseShape = G2.sphere(2.9, 10, 8);
   const controlSource = () => radio.ud.antenna.wp([0, 9, 0]);
-  function pulseRoute(group, from, to, rise, material) {
-    return { group, from, to, rise, dots: Array.from({ length: 12 }, () => {
+  function pulseRoute(group, from, to, rise, material, lead = null) {
+    return { group, from, to, rise, lead, dots: Array.from({ length: 12 }, () => {
       const dot = N("rudra10Pulse", pulseShape, material);
       dot.cast = false;
       dot.ud.nopick = true;
@@ -7285,24 +7310,32 @@ function buildRudra10ClassroomScene(root, hover) {
 
   const routes = [
     ...nodes.get("whipTip").map((antenna, index) => [controlSource, () => antenna.wp(), 88 + index * 35, control]),
-    ...nodes.get("mountMarker").map(mount => [() => mount.wp(), () => fc.wp(), 12, control]),
+    ...controlLeads.map(lead => [null, null, 0, control, lead]),
+    [() => vtx.wp([0, 9, 0]), () => fc.wp([0, 4, 0]), 11, control],
     [() => nodes.get("camGlass")[0].wp(), () => vtx.wp(), 35, video],
-    [() => vtx.wp(), () => nodes.get("roundedAntennaCap")[0].wp(), 22, video],
+    [null, null, 0, video, videoLead],
     [() => nodes.get("roundedAntennaCap")[0].wp(), () => goggles.ud.receiver.wp([-14, 7.5, -2.85]), 88, video]
   ].map(route => pulseRoute(links, ...route));
   routes.push(pulseRoute(servoSignals, () => fc.wp(), () => servo.wp([0, 22, 0]), 35,
     M({ color: hex("#ffdc58"), unlit: true })));
 
   function updateLinks(time) {
-    if (!links.visible && !servoSignals.visible) return;
+    if (!links.visible && !servoSignals.visible && !antennaHarness.list[0].node.visible) return;
     root.update(null);
-    for (const { group, from, to, rise, dots } of routes) {
+    antennaHarness.update();
+    for (const { group, from, to, rise, lead, dots } of routes) {
       if (!group.visible) continue;
-      const start = from(), end = to();
+      const path = lead ? G2.catmull(antennaHarness.resolve(lead), 4) : null;
+      const start = path ? null : from(), end = path ? null : to();
       for (const [i, dot] of dots.entries()) {
         const t = (time * 0.55 + i / dots.length) % 1;
-        dot.pos = v3.lerp(start, end, t);
-        dot.pos[1] += 4 * rise * t * (1 - t);
+        if (path) {
+          const step = t * (path.length - 1), index = Math.floor(step);
+          dot.pos = drone.wp(v3.lerp(path[index], path[index + 1], step - index));
+        } else {
+          dot.pos = v3.lerp(start, end, t);
+          dot.pos[1] += 4 * rise * t * (1 - t);
+        }
       }
     }
   }
@@ -7311,6 +7344,7 @@ function buildRudra10ClassroomScene(root, hover) {
     for (const [node, delta] of offsets) node.off = v3.scale(delta, amount);
     nodes.get("enclosedBody")[0].fade = 1 - 0.84 * amount;
     fc.visible = esc.visible = vtx.visible = revealBoards || amount > 0.045;
+    for (const { node } of antennaHarness.list) node.visible = revealBoards || amount > 0.12;
   }
 
   const videoScene = N("rudra10VideoCourse");
@@ -8182,7 +8216,7 @@ const RUDRA10_COMPONENTS = [
   { id: "power", nodes: ["rearPowerPanel"], name: "Power connector bank", qty: "3", type: "Electronics", detail: "A central XT90 and two smaller XT60 connectors sit across the rear plate." },
   { id: "fc", nodes: ["rudra10FlightController"], name: "Flight controller · FC", qty: "1", type: "Electronics", detail: "Temporary 3D model from RUDRA 5. Update it when the RUDRA 10 board reference arrives. The RUDRA 10 aircraft manual lists an H7 QuadCore flight controller with an STM32H743 processor." },
   { id: "esc", nodes: ["rudra10ESC"], name: "Electronic speed controller · ESC", qty: "1 assembly", type: "Electronics", detail: "Temporary 3D model from RUDRA 5. Update it when the RUDRA 10 board reference arrives. The RUDRA 10 aircraft manual describes a 30 × 30 AM32 system." },
-  { id: "vtx", nodes: ["rudra10VideoTransmitter"], name: "IRONghost Air Unit DS 5W", qty: "1", type: "Electronics", detail: "Combined control receiver and analog video transmitter beside the rear power ports. The enclosure follows the Air Unit user manual v1.1." },
+  { id: "vtx", nodes: ["rudra10VideoTransmitter"], name: "IRONghost Air Unit DS 5W", qty: "1", type: "Electronics", detail: "Combined control receiver and analog video transmitter beside the rear power ports. Exploded View shows two control antenna leads and a separate video antenna lead. Lead curves are schematic." },
   { id: "service", nodes: ["sideAccessFrame"], name: "Service access", qty: "1 area", type: "Electronics", detail: "The component drawing identifies USB-C, DFU, and Bind controls along the body." },
   { id: "gps", nodes: ["gpsCover"], name: "GPS cover and sensors", qty: "1", type: "Electronics", detail: "The GPS module includes a compass and the aircraft has an auxiliary barometer." },
   { id: "camera", nodes: ["cameraAssembly"], name: "Orqa Justice FPV camera", qty: "1", type: "Electronics", detail: "Front-mounted 1200 TVL analog camera. The simulated video preview uses its viewpoint." },
